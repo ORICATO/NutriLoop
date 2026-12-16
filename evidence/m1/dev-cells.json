@@ -1,0 +1,405 @@
+{
+  "scope": "development_only",
+  "human_reviewed": false,
+  "eligible_for_training": false,
+  "detection": "fixed_visual_boxes",
+  "normalization": "NFKC; remove whitespace; case-sensitive",
+  "device": "gpu:0",
+  "training_steps": 0,
+  "model_sha256": "04745475b97a1faf029c7442a4c4421b156249b9395814e509bf4a9804e37750",
+  "config_sha256": "5ddff9182fd97fc7694089153311092025f563ea04aa444d938222a1bded1845",
+  "compared": 48,
+  "equal": 47,
+  "same_by_kind": {
+    "basis": 3,
+    "name": 15,
+    "amount": 14,
+    "reference_pct": 15
+  },
+  "records": [
+    {
+      "preview": "A03",
+      "kind": "basis",
+      "visual_note": "每100克",
+      "prediction": "每100克",
+      "equal": true,
+      "confidence": 0.99872
+    },
+    {
+      "preview": "A03",
+      "kind": "name",
+      "visual_note": "能量",
+      "prediction": "能量",
+      "equal": true,
+      "confidence": 0.99826
+    },
+    {
+      "preview": "A03",
+      "kind": "amount",
+      "visual_note": "2857千焦",
+      "prediction": "2857千焦",
+      "equal": true,
+      "confidence": 0.99715
+    },
+    {
+      "preview": "A03",
+      "kind": "reference_pct",
+      "visual_note": "34%",
+      "prediction": "34%",
+      "equal": true,
+      "confidence": 0.9798
+    },
+    {
+      "preview": "A03",
+      "kind": "name",
+      "visual_note": "蛋白质",
+      "prediction": "蛋白质",
+      "equal": true,
+      "confidence": 0.99908
+    },
+    {
+      "preview": "A03",
+      "kind": "amount",
+      "visual_note": "2.7克",
+      "prediction": "2.7克",
+      "equal": true,
+      "confidence": 0.9977
+    },
+    {
+      "preview": "A03",
+      "kind": "reference_pct",
+      "visual_note": "5%",
+      "prediction": "5%",
+      "equal": true,
+      "confidence": 0.98485
+    },
+    {
+      "preview": "A03",
+      "kind": "name",
+      "visual_note": "脂肪",
+      "prediction": "脂肪",
+      "equal": true,
+      "confidence": 0.99274
+    },
+    {
+      "preview": "A03",
+      "kind": "amount",
+      "visual_note": "71.2克",
+      "prediction": "71.2克",
+      "equal": true,
+      "confidence": 0.9971
+    },
+    {
+      "preview": "A03",
+      "kind": "reference_pct",
+      "visual_note": "119%",
+      "prediction": "119%",
+      "equal": true,
+      "confidence": 0.99868
+    },
+    {
+      "preview": "A03",
+      "kind": "name",
+      "visual_note": "碳水化合物",
+      "prediction": "碳水化合物",
+      "equal": true,
+      "confidence": 0.99138
+    },
+    {
+      "preview": "A03",
+      "kind": "amount",
+      "visual_note": "10.4克",
+      "prediction": "10.4克",
+      "equal": true,
+      "confidence": 0.99776
+    },
+    {
+      "preview": "A03",
+      "kind": "reference_pct",
+      "visual_note": "3%",
+      "prediction": "3%",
+      "equal": true,
+      "confidence": 0.99225
+    },
+    {
+      "preview": "A03",
+      "kind": "name",
+      "visual_note": "钠",
+      "prediction": "钠",
+      "equal": true,
+      "confidence": 0.99835
+    },
+    {
+      "preview": "A03",
+      "kind": "amount",
+      "visual_note": "4437毫克",
+      "prediction": "4437毫克",
+      "equal": true,
+      "confidence": 0.9986
+    },
+    {
+      "preview": "A03",
+      "kind": "reference_pct",
+      "visual_note": "222%",
+      "prediction": "222%",
+      "equal": true,
+      "confidence": 0.99724
+    },
+    {
+      "preview": "A12",
+      "kind": "basis",
+      "visual_note": "每100克(g)",
+      "prediction": "每100克（g）",
+      "equal": true,
+      "confidence": 0.90471
+    },
+    {
+      "preview": "A12",
+      "kind": "name",
+      "visual_note": "能量",
+      "prediction": "能量",
+      "equal": true,
+      "confidence": 0.99939
+    },
+    {
+      "preview": "A12",
+      "kind": "amount",
+      "visual_note": "1071千焦(kJ)",
+      "prediction": "1071干焦(kJ)",
+      "equal": false,
+      "confidence": 0.91126
+    },
+    {
+      "preview": "A12",
+      "kind": "reference_pct",
+      "visual_note": "13%",
+      "prediction": "13%",
+      "equal": true,
+      "confidence": 0.99841
+    },
+    {
+      "preview": "A12",
+      "kind": "name",
+      "visual_note": "蛋白质",
+      "prediction": "蛋白质",
+      "equal": true,
+      "confidence": 0.99753
+    },
+    {
+      "preview": "A12",
+      "kind": "amount",
+      "visual_note": "16.8克(g)",
+      "prediction": "16.8克(g）",
+      "equal": true,
+      "confidence": 0.91602
+    },
+    {
+      "preview": "A12",
+      "kind": "reference_pct",
+      "visual_note": "28%",
+      "prediction": "28%",
+      "equal": true,
+      "confidence": 0.99779
+    },
+    {
+      "preview": "A12",
+      "kind": "name",
+      "visual_note": "脂肪",
+      "prediction": "脂肪",
+      "equal": true,
+      "confidence": 0.99704
+    },
+    {
+      "preview": "A12",
+      "kind": "amount",
+      "visual_note": "19.0克(g)",
+      "prediction": "19.0克(g）",
+      "equal": true,
+      "confidence": 0.90055
+    },
+    {
+      "preview": "A12",
+      "kind": "reference_pct",
+      "visual_note": "32%",
+      "prediction": "32%",
+      "equal": true,
+      "confidence": 0.99762
+    },
+    {
+      "preview": "A12",
+      "kind": "name",
+      "visual_note": "碳水化合物",
+      "prediction": "碳水化合物",
+      "equal": true,
+      "confidence": 0.99922
+    },
+    {
+      "preview": "A12",
+      "kind": "amount",
+      "visual_note": "4.5克(g)",
+      "prediction": "4.5克(g）",
+      "equal": true,
+      "confidence": 0.90085
+    },
+    {
+      "preview": "A12",
+      "kind": "reference_pct",
+      "visual_note": "2%",
+      "prediction": "2%",
+      "equal": true,
+      "confidence": 0.99564
+    },
+    {
+      "preview": "A12",
+      "kind": "name",
+      "visual_note": "钠",
+      "prediction": "钠",
+      "equal": true,
+      "confidence": 0.99762
+    },
+    {
+      "preview": "A12",
+      "kind": "amount",
+      "visual_note": "568毫克(mg)",
+      "prediction": "568毫克(mg)",
+      "equal": true,
+      "confidence": 0.91161
+    },
+    {
+      "preview": "A12",
+      "kind": "reference_pct",
+      "visual_note": "28%",
+      "prediction": "28%",
+      "equal": true,
+      "confidence": 0.99709
+    },
+    {
+      "preview": "A16",
+      "kind": "basis",
+      "visual_note": "每100g",
+      "prediction": "每100g",
+      "equal": true,
+      "confidence": 0.99768
+    },
+    {
+      "preview": "A16",
+      "kind": "name",
+      "visual_note": "能量",
+      "prediction": "能量",
+      "equal": true,
+      "confidence": 0.99974
+    },
+    {
+      "preview": "A16",
+      "kind": "amount",
+      "visual_note": "2334kJ",
+      "prediction": "2334kJ",
+      "equal": true,
+      "confidence": 0.99193
+    },
+    {
+      "preview": "A16",
+      "kind": "reference_pct",
+      "visual_note": "28%",
+      "prediction": "28%",
+      "equal": true,
+      "confidence": 0.99733
+    },
+    {
+      "preview": "A16",
+      "kind": "name",
+      "visual_note": "蛋白质",
+      "prediction": "蛋白质",
+      "equal": true,
+      "confidence": 0.99985
+    },
+    {
+      "preview": "A16",
+      "kind": "amount",
+      "visual_note": "11.2g",
+      "prediction": "11.2g",
+      "equal": true,
+      "confidence": 0.99168
+    },
+    {
+      "preview": "A16",
+      "kind": "reference_pct",
+      "visual_note": "19%",
+      "prediction": "19%",
+      "equal": true,
+      "confidence": 0.99661
+    },
+    {
+      "preview": "A16",
+      "kind": "name",
+      "visual_note": "脂肪",
+      "prediction": "脂肪",
+      "equal": true,
+      "confidence": 0.98555
+    },
+    {
+      "preview": "A16",
+      "kind": "amount",
+      "visual_note": "49.8g",
+      "prediction": "49.8g",
+      "equal": true,
+      "confidence": 0.99702
+    },
+    {
+      "preview": "A16",
+      "kind": "reference_pct",
+      "visual_note": "83%",
+      "prediction": "83%",
+      "equal": true,
+      "confidence": 0.9983
+    },
+    {
+      "preview": "A16",
+      "kind": "name",
+      "visual_note": "碳水化合物",
+      "prediction": "碳水化合物",
+      "equal": true,
+      "confidence": 0.99834
+    },
+    {
+      "preview": "A16",
+      "kind": "amount",
+      "visual_note": "17.7g",
+      "prediction": "17.7g",
+      "equal": true,
+      "confidence": 0.99652
+    },
+    {
+      "preview": "A16",
+      "kind": "reference_pct",
+      "visual_note": "6%",
+      "prediction": "6%",
+      "equal": true,
+      "confidence": 0.99511
+    },
+    {
+      "preview": "A16",
+      "kind": "name",
+      "visual_note": "钠",
+      "prediction": "钠",
+      "equal": true,
+      "confidence": 0.99939
+    },
+    {
+      "preview": "A16",
+      "kind": "amount",
+      "visual_note": "2160mg",
+      "prediction": "2160mg",
+      "equal": true,
+      "confidence": 0.99904
+    },
+    {
+      "preview": "A16",
+      "kind": "reference_pct",
+      "visual_note": "108%",
+      "prediction": "108%",
+      "equal": true,
+      "confidence": 0.9954
+    }
+  ]
+}

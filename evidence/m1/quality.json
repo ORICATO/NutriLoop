@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "stage": "M1",
+  "formal_split_frozen": false,
+  "registered_for_training": 0,
+  "human_reviewed": 0,
+  "files": 4559,
+  "distinct_products": 4481,
+  "distinct_sha256": 4555,
+  "distinct_pixels": 4555,
+  "exclusions_sha256": "44d1d1868582fcc521c5206e0162b4910539cbf8d9454b87790e75305c39994d",
+  "objects_sha256": "736d9fa3f9d0c50f9ac944a234430fe94a7ecb244552b8722766e60d8c6cbe61",
+  "notes_sha256": "8b0797de45cb2f414ea54491d7b606599eb8abe106ceec7841bc2e2f992baeec",
+  "sources": {
+    "nutrition-table-detection": {
+      "source_id": "nutrition-table-detection",
+      "revision": "d59dcee85ecb44831831a85f7b345501db2b4071",
+      "images": 1083,
+      "groups": 1011,
+      "unique_files": 1083,
+      "unique_pixels": 1083,
+      "scope": {
+        "crop": 3,
+        "package": 7,
+        "unknown": 1073
+      },
+      "language": {
+        "en": 9,
+        "multilingual": 1,
+        "unverified": 1073
+      },
+      "label_origin": {
+        "source_table": 1083
+      },
+      "approved_labels": 0,
+      "reserved": 14,
+      "viewed": 12
+    },
+    "nutrient-detection-layout": {
+      "source_id": "nutrient-detection-layout",
+      "revision": "7d3245ca596f0c8f41dc740ca0fa5987b1e0fd4d",
+      "images": 2884,
+      "groups": 2884,
+      "unique_files": 2884,
+      "unique_pixels": 2884,
+      "scope": {
+        "crop": 3,
+        "package": 7,
+        "unknown": 2874
+      },
+      "language": {
+        "en": 1,
+        "en-fr": 1,
+        "fr": 3,
+        "multilingual": 4,
+        "nl-fr": 1,
+        "unverified": 2874
+      },
+      "label_origin": {
+        "source_value_machine_text": 2884
+      },
+      "approved_labels": 0,
+      "reserved": 0,
+      "viewed": 10
+    },
+    "off-aws": {
+      "source_id": "off-aws",
+      "revision": "7b9391b63eba5dabd0d14608065ae79484da225be9206f14785ff25551778247",
+      "images": 592,
+      "groups": 592,
+      "unique_files": 592,
+      "unique_pixels": 592,
+      "scope": {
+        "crop": 7,
+        "package": 12,
+        "partial": 1,
+        "unknown": 572
+      },
+      "language": {
+        "unverified": 572,
+        "zh": 19,
+        "zh-en": 1
+      },
+      "label_origin": {
+        "machine": 592
+      },
+      "approved_labels": 0,
+      "reserved": 0,
+      "viewed": 20
+    }
+  },
+  "duplicates": {
+    "connected_groups": 4478,
+    "near_links": [
+      [
+        "D0592",
+        "D0635",
+        6
+      ],
+      [
+        "L0306",
+        "L0751",
+        6
+      ],
+      [
+        "L0335",
+        "L2701",
+        6
+      ]
+    ],
+    "phash_max_hamming": 6,
+    "quarantined_components": 14
+  },
+  "excluded_records": 14,
+  "cross_source": {
+    "nutrition-table-detection + nutrient-detection-layout": {
+      "common_groups": 6,
+      "common_image_ids": 4,
+      "same_file": 4,
+      "same_pixels": 4
+    },
+    "nutrition-table-detection + off-aws": {
+      "common_groups": 0,
+      "common_image_ids": 0,
+      "same_file": 0,
+      "same_pixels": 0
+    },
+    "nutrient-detection-layout + off-aws": {
+      "common_groups": 0,
+      "common_image_ids": 0,
+      "same_file": 0,
+      "same_pixels": 0
+    }
+  },
+  "detection": {
+    "tables_per_photo": {
+      "1": 1045,
+      "2": 30,
+      "3": 8
+    },
+    "invalid_boxes": 1,
+    "size_mismatch": 0
+  },
+  "layout": {
+    "value_categories_per_image": {
+      "1": 1,
+      "2": 8,
+      "3": 82,
+      "4": 2566,
+      "5": 227
+    },
+    "words": 287130,
+    "invalid_boxes": 68,
+    "images_with_invalid_box": 46,
+    "han_hint": 24,
+    "five_chinese_signal": 0,
+    "source_checked": 2882,
+    "source_text_hint": 494,
+    "source_no_table": 1
+  },
+  "raw_images": {
+    "ocr_keys": 7200,
+    "http_status": {
+      "404": 12,
+      "ok": 7188
+    },
+    "obtained": 592,
+    "bytes": 567479237,
+    "matching_ocr_size": 592,
+    "unviewed": 572,
+    "basis_and_nrv": 518,
+    "packaging_context": 370,
+    "possible_multiple": 5,
+    "priority_images": 328,
+    "priority_groups": 328,
+    "priority_long_edge_ge_1000": 312
+  },
+  "inspection": {
+    "seed": 17,
+    "images": 40,
+    "all_exposed_images": 42,
+    "viewed_groups": 40,
+    "per_source": {
+      "nutrition-table-detection": {
+        "crop": 3,
+        "package": 7
+      },
+      "nutrient-detection-layout": {
+        "crop": 3,
+        "package": 7
+      },
+      "off-aws": {
+        "crop": 7,
+        "package": 12,
+        "partial": 1
+      }
+    },
+    "aws_disposition": {
+      "auxiliary": 7,
+      "edge": 1,
+      "multiple": 2,
+      "single": 10
+    },
+    "aws_hint_crosscheck": {
+      "single_and_priority": 8,
+      "total_priority": 10,
+      "total_single": 10
+    }
+  }
+}

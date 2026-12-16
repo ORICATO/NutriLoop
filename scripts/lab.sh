@@ -19,7 +19,9 @@ case "$mode" in
  doctor) exec "$py" -m scripts.doctor "$@" ;;
  status) exec "$py" -m scripts.doctor --status ;;
  platform) exec "$py" -m scripts.platform_check "$@" ;;
+ read-cells) exec "$py" -m scripts.read_cells "$@" ;;
+ public) exec "$py" -m nutri.data.off "$@" ;;
  fetch) exec "$py" -m scripts.assets "$@" ;;
  audit) exec "$py" -m scripts.audit_data "$@" ;;
- *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|audit}'; exit 2 ;;
+ *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells}'; exit 2 ;;
 esac
