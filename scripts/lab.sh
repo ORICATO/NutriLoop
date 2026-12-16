@@ -24,5 +24,6 @@ case "$mode" in
  fetch) exec "$py" -m scripts.assets "$@" ;;
  audit) exec "$py" -m scripts.audit_data "$@" ;;
  fields) exec "$py" -m scripts.field_check "$@" ;;
- *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields}'; exit 2 ;;
+ m1) exec "$py" -m scripts.verify_m1 "$@" ;;
+ *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1}'; exit 2 ;;
 esac

@@ -30,8 +30,15 @@ def test_foreground_check_is_short_and_never_crosses_midnight():
         TrainingWindow.check(at("23:58"), 100, "boot")
 
 
-def test_exclusive_controller_creates_receipt_and_closes_on_error(tmp_path):
+def test_exclusive_controller_creates_receipt_and_closes_on_error(tmp_path, monkeypatch):
     from nutri.train.supervise import session
+
+    class FixedClock:
+        @staticmethod
+        def now(tz):
+            return at("10:00").astimezone(tz)
+
+    monkeypatch.setattr("nutri.train.supervise.datetime", FixedClock)
 
     with pytest.raises(RuntimeError, match="failed"):
         with session(tmp_path):

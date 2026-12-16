@@ -105,7 +105,11 @@ class TrainingWindow:
         if (
             boot_id != self.boot_id
             or not math.isfinite(elapsed)
-            or min(wall, elapsed) < 0
+            or elapsed < 0
+            or local(now).date() != self.started.date()
+            # WSL may resync wall time slightly just after the guard opens.
+            # Only a foreground check may use monotonic elapsed in that case.
+            or (wall < 0 and self.mode != "check")
             or abs(elapsed - wall) > 5
         ):
             return 0.0
