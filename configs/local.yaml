@@ -1,0 +1,19 @@
+# Local-only runtime. A valid session and an explicit operator action are both required.
+ports:
+  api: 8811
+  studio: 8812
+  predictor: 8813
+gpu:
+  timezone: Asia/Shanghai
+  start_hour: 8
+  stop_hour: 22
+  default_hours: 6
+  maximum_hours: 8
+  reserve_minutes: 15
+  probe_minutes: 5
+  allow_auto_start: false
+probe:
+  device: gpu
+  threads: 2
+  seed: 17
+  steps: 2

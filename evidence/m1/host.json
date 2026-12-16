@@ -1,0 +1,190 @@
+{
+  "checked_at": "2026-12-16T22:53:05.658841+08:00",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu_logical": 14,
+  "linux_free_bytes": 882011353088,
+  "project_drive_free_bytes": 119697981440,
+  "ports": {
+    "api": {
+      "port": 8811,
+      "free": true
+    },
+    "studio": {
+      "port": 8812,
+      "free": true
+    },
+    "predictor": {
+      "port": 8813,
+      "free": true
+    }
+  },
+  "uv": "uv 0.12.2 (x86_64-unknown-linux-gnu)",
+  "environments": {
+    "det": {
+      "ok": true,
+      "python": "3.12.3",
+      "packages": 64,
+      "mismatches": [],
+      "lock_sha256": "91e57b2e87d378b62fc7b07e3b31493dceec0da88f7d0790bae1d19e2721ffc0",
+      "pip_check": 0,
+      "versions": {
+        "torch": "2.8.0",
+        "torchvision": "0.23.0",
+        "ultralytics": "8.4.171"
+      }
+    },
+    "rec": {
+      "ok": true,
+      "python": "3.12.3",
+      "packages": 62,
+      "mismatches": [],
+      "lock_sha256": "a17eee8334f34043f64d60316186ced49876f18f7617087eef99ee8befa6acc6",
+      "pip_check": 0,
+      "versions": {
+        "paddlepaddle-gpu": "3.2.2",
+        "numpy": "1.26.4"
+      }
+    },
+    "web": {
+      "ok": true,
+      "python": "3.12.3",
+      "packages": 43,
+      "mismatches": [],
+      "lock_sha256": "b8554c4b94806c01f5c9061848a3fcb228513b17c7c500deea59f589f159b2ba",
+      "pip_check": 0,
+      "versions": {
+        "fastapi": "0.168.1",
+        "onnxruntime": "1.23.2",
+        "pyarrow": "18.1.0",
+        "opencv-python-headless": "4.11.0.86"
+      }
+    },
+    "ls": {
+      "ok": true,
+      "python": "3.12.3",
+      "packages": 158,
+      "mismatches": [],
+      "lock_sha256": "7b14bbdd0ea48e611c3d4d4a03866c693f8295a4e0272b844533f9c10c4fe7af",
+      "pip_check": 0,
+      "versions": {
+        "label-studio": "1.23.2"
+      }
+    }
+  },
+  "assets": {
+    "weights/yolo11n.pt": {
+      "verified": true,
+      "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "bytes": 5613764
+    },
+    "weights/PP-OCRv5_mobile_rec_pretrained.pdparams": {
+      "verified": true,
+      "sha256": "04745475b97a1faf029c7442a4c4421b156249b9395814e509bf4a9804e37750",
+      "bytes": 133890015
+    },
+    "cache/paddleocr-v3.3.2.tar.gz": {
+      "verified": true,
+      "sha256": "7b789050d5fea9db03804537dc9b2ff17b37165b86ba19a9c37140c4e1106966",
+      "bytes": 114868423
+    },
+    "ppocrv5_dict.txt": {
+      "verified": true,
+      "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
+      "expected": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b"
+    },
+    "PP-OCRv5_mobile_rec.yml": {
+      "verified": true,
+      "sha256": "833ffa1b802beb9d89115f8bb9695533c3231ea551b0b8acd5efd19eb4320151",
+      "expected": "833ffa1b802beb9d89115f8bb9695533c3231ea551b0b8acd5efd19eb4320151"
+    }
+  },
+  "device": "gpu",
+  "probes": {
+    "torch": {
+      "model": "YOLO11n",
+      "version": "2.8.0+cu128",
+      "cuda_build": "12.8",
+      "device": "gpu",
+      "loss": 14.121564865112305,
+      "grad_norm": 481.70538330078125,
+      "resumed_loss": 14.083222389221191,
+      "pretrained_tensors": 448,
+      "updated_tensors": 215,
+      "resumed_step": 1,
+      "optimizer_restored": true,
+      "resumed_updated_tensors": 226,
+      "save_s": 0.07871482200062019,
+      "restore_s": 0.2061617280014616,
+      "inference_max_abs_diff": 0.0,
+      "shape": [
+        2,
+        9,
+        756
+      ],
+      "finite": true,
+      "peak_allocated_bytes": 191899648,
+      "framework": "torch",
+      "steps": 2,
+      "fixture": "synthetic-only",
+      "weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "checkpoint_bytes": 20994155,
+      "checkpoint_sha256": "b45bcc1f4e69effb5ca5e8c05988dd174367c95bcf1984e54e503d15dd574896",
+      "duration_s": 6.042,
+      "parameters_changed": true,
+      "reload_ok": true,
+      "pid": 13176,
+      "process_exited": true
+    },
+    "paddle": {
+      "model": "PP-OCRv5_mobile_rec/CTC",
+      "version": "3.2.2",
+      "cuda_build": "12.6",
+      "device": "gpu",
+      "loss": 36.784385681152344,
+      "grad_norm": 59.97164535522461,
+      "resumed_loss": 33.649696350097656,
+      "pretrained_tensors": 884,
+      "updated_tensors": 580,
+      "resumed_step": 1,
+      "optimizer_restored": true,
+      "resumed_updated_tensors": 575,
+      "save_s": 0.3481434529967373,
+      "restore_s": 0.2677593059997889,
+      "inference_max_abs_diff": 0.0,
+      "shape": [
+        2,
+        20,
+        18385
+      ],
+      "finite": true,
+      "dict_size": 18385,
+      "required_characters": "能量蛋白质脂肪碳水化合物钠毫升千克每份0123456789.mgkJ%<",
+      "missing_characters": [],
+      "peak_allocated_bytes": 463369472,
+      "framework": "paddle",
+      "steps": 2,
+      "fixture": "synthetic-only",
+      "weights_sha256": "04745475b97a1faf029c7442a4c4421b156249b9395814e509bf4a9804e37750",
+      "checkpoint_bytes": 92833136,
+      "checkpoint_sha256": "2fb2b9d8e1cf38cfd1c289461107a8d08c8bc945354242f24f2776daa327589e",
+      "duration_s": 5.568,
+      "parameters_changed": true,
+      "reload_ok": true,
+      "pid": 13187,
+      "process_exited": true
+    }
+  },
+  "window": {
+    "uid": "c821d94acc2c46f185b7fb110879cdd4",
+    "started": "2026-12-16T22:53:06.360100+08:00",
+    "hours": 0.08333333333333333,
+    "deadline": "2026-12-16T22:58:06.360100+08:00",
+    "monotonic_start": 22879.95826511,
+    "boot_id": "redacted",
+    "mode": "check"
+  },
+  "gpu_before": "NVIDIA GeForce RTX 4070 Ti SUPER, 621.24, 16376, 13399",
+  "gpu_after": "NVIDIA GeForce RTX 4070 Ti SUPER, 621.24, 16376, 13526",
+  "ok": true,
+  "completed_at": "2026-12-16T22:53:19.743697+08:00"
+}

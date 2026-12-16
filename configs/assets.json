@@ -1,0 +1,59 @@
+{
+  "models": [
+    {
+      "path": "weights/yolo11n.pt",
+      "url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt",
+      "size": 5613764,
+      "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1"
+    },
+    {
+      "path": "weights/PP-OCRv5_mobile_rec_pretrained.pdparams",
+      "url": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_pretrained_model/PP-OCRv5_mobile_rec_pretrained.pdparams",
+      "size": 133890015,
+      "sha256": "04745475b97a1faf029c7442a4c4421b156249b9395814e509bf4a9804e37750"
+    },
+    {
+      "path": "cache/paddleocr-v3.3.2.tar.gz",
+      "url": "https://codeload.github.com/PaddlePaddle/PaddleOCR/tar.gz/refs/tags/v3.3.2",
+      "revision": "95dc316a8490a350c1d1fcf3bc80bf83d4e52450",
+      "size": 114868423,
+      "sha256": "7b789050d5fea9db03804537dc9b2ff17b37165b86ba19a9c37140c4e1106966"
+    }
+  ],
+  "paddle_files": {
+    "ppocr/utils/dict/ppocrv5_dict.txt": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
+    "configs/rec/PP-OCRv5/PP-OCRv5_mobile_rec.yml": "833ffa1b802beb9d89115f8bb9695533c3231ea551b0b8acd5efd19eb4320151"
+  },
+  "sources": [
+    {
+      "name": "nutrition-table-detection",
+      "revision": "d59dcee85ecb44831831a85f7b345501db2b4071",
+      "rows": 1083,
+      "train": [
+        [
+          290656520,
+          "b300a67b1bceaa73e8a2396b7b597f84e0fcfdef1cdd346cd3d1ff09dff44fb0"
+        ],
+        [
+          285092571,
+          "aca7a7d2442c3706f015b1f5b85a4d6f17fd38f049a4aebd4b8a891d50f69d1b"
+        ]
+      ]
+    },
+    {
+      "name": "nutrient-detection-layout",
+      "revision": "7d3245ca596f0c8f41dc740ca0fa5987b1e0fd4d",
+      "rows": 2884,
+      "train": [
+        [
+          289100740,
+          "1bb7d4ef1d77313302eb55300e3805e1543ef16886dc416ac49af06c3b31fde9"
+        ],
+        [
+          304846294,
+          "b13f189eba62e22691cc306abb58ec58ec9896d656937bb75d7e66dd0e9cd068"
+        ]
+      ]
+    }
+  ]
+}

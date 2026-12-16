@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-12-16T22:50:52.006804+08:00",
+  "fastapi_testclient": true,
+  "onnxruntime_providers": [
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "label_studio": {
+    "ok": true,
+    "http": 200,
+    "endpoint": "http://127.0.0.1:8812/health",
+    "stopped": true,
+    "temporary_project": true,
+    "elapsed_s": 26.607
+  }
+}

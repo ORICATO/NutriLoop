@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd -P)"
+cd "$root"
+export NUTRI_HOME="${NUTRI_HOME:-$HOME/nutri-loop}"
+export PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1
+export PATH="$HOME/.local/bin:$PATH"
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export NO_ALBUMENTATIONS_UPDATE=1 YOLO_CONFIG_DIR="$NUTRI_HOME/cache/yolo" YOLO_OFFLINE=true
+export LD_LIBRARY_PATH="/usr/lib/wsl/lib:${LD_LIBRARY_PATH:-}"
+py="$NUTRI_HOME/env/web/bin/python"
+mode="${1:-status}"
+if [ "$#" -gt 0 ]; then shift; fi
+# Only the foreground controller exposes device 0 to one model runner at a time.
+export CUDA_VISIBLE_DEVICES="" NVIDIA_VISIBLE_DEVICES=void
+case "$mode" in
+ bootstrap) exec bash scripts/bootstrap.sh "$@" ;;
+ test) exec "$py" -m pytest -q "$@" ;;
+ doctor) exec "$py" -m scripts.doctor "$@" ;;
+ status) exec "$py" -m scripts.doctor --status ;;
+ platform) exec "$py" -m scripts.platform_check "$@" ;;
+ fetch) exec "$py" -m scripts.assets "$@" ;;
+ audit) exec "$py" -m scripts.audit_data "$@" ;;
+ *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|audit}'; exit 2 ;;
+esac
