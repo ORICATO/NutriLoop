@@ -1,0 +1,240 @@
+{
+  "source": "synthetic",
+  "training_eligible": false,
+  "baseline": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "coverage": 1.0,
+    "reference_fields": 5,
+    "emitted": 5,
+    "ignored_unreadable": 0,
+    "nrv_count": 5,
+    "nrv_accuracy": 1.0
+  },
+  "swapped": {
+    "fields": {
+      "tp": 3,
+      "fp": 2,
+      "fn": 2,
+      "precision": 0.6,
+      "recall": 0.6,
+      "f1": 0.6,
+      "coverage": 1.0,
+      "reference_fields": 5,
+      "emitted": 5,
+      "ignored_unreadable": 0,
+      "nrv_count": 5,
+      "nrv_accuracy": 1.0
+    },
+    "text": {
+      "accuracy": 1.0,
+      "cer": 0.0,
+      "correct": 16,
+      "cells": 16,
+      "errors": 0,
+      "reference_characters": 59
+    }
+  },
+  "per_100g": "8.4",
+  "volume_as_mass": null,
+  "invalid_unit": {
+    "image_id": "demo-01",
+    "nutrient": "energy",
+    "basis": {
+      "kind": "per100",
+      "quantity": "100",
+      "unit": "g"
+    },
+    "operator": null,
+    "value": null,
+    "unit": null,
+    "nrv_percent": "20",
+    "status": "review",
+    "reference_status": "ok",
+    "issues": [
+      "unknown_amount"
+    ],
+    "raw_text": {
+      "name": "能量",
+      "amount": "1071干焦(kJ)",
+      "basis": "每100克",
+      "reference": "20%"
+    },
+    "evidence": {
+      "table": "tab",
+      "name": "n1",
+      "amount": "a1",
+      "basis": "b",
+      "reference": "p1"
+    },
+    "row_id": "n1",
+    "confidence": {},
+    "needs_review": true
+  },
+  "rows": [
+    {
+      "image_id": "demo-01",
+      "nutrient": "energy",
+      "basis": {
+        "kind": "per100",
+        "quantity": "100",
+        "unit": "g"
+      },
+      "operator": "=",
+      "value": "1680",
+      "unit": "kJ",
+      "nrv_percent": "20",
+      "status": "ok",
+      "reference_status": "ok",
+      "issues": [],
+      "raw_text": {
+        "name": "能量",
+        "amount": "1,680 千焦",
+        "basis": "每100克",
+        "reference": "20%"
+      },
+      "evidence": {
+        "table": "tab",
+        "name": "n1",
+        "amount": "a1",
+        "basis": "b",
+        "reference": "p1"
+      },
+      "row_id": "n1",
+      "confidence": {},
+      "needs_review": false
+    },
+    {
+      "image_id": "demo-01",
+      "nutrient": "protein",
+      "basis": {
+        "kind": "per100",
+        "quantity": "100",
+        "unit": "g"
+      },
+      "operator": "=",
+      "value": "8.4",
+      "unit": "g",
+      "nrv_percent": "14",
+      "status": "ok",
+      "reference_status": "ok",
+      "issues": [],
+      "raw_text": {
+        "name": "蛋白质",
+        "amount": "8.4 克",
+        "basis": "每100克",
+        "reference": "14%"
+      },
+      "evidence": {
+        "table": "tab",
+        "name": "n2",
+        "amount": "a2",
+        "basis": "b",
+        "reference": "p2"
+      },
+      "row_id": "n2",
+      "confidence": {},
+      "needs_review": false
+    },
+    {
+      "image_id": "demo-01",
+      "nutrient": "fat",
+      "basis": {
+        "kind": "per100",
+        "quantity": "100",
+        "unit": "g"
+      },
+      "operator": "=",
+      "value": "12.0",
+      "unit": "g",
+      "nrv_percent": "20",
+      "status": "ok",
+      "reference_status": "ok",
+      "issues": [],
+      "raw_text": {
+        "name": "脂肪",
+        "amount": "12.0 克",
+        "basis": "每100克",
+        "reference": "20%"
+      },
+      "evidence": {
+        "table": "tab",
+        "name": "n3",
+        "amount": "a3",
+        "basis": "b",
+        "reference": "p3"
+      },
+      "row_id": "n3",
+      "confidence": {},
+      "needs_review": false
+    },
+    {
+      "image_id": "demo-01",
+      "nutrient": "carbohydrate",
+      "basis": {
+        "kind": "per100",
+        "quantity": "100",
+        "unit": "g"
+      },
+      "operator": "=",
+      "value": "64.0",
+      "unit": "g",
+      "nrv_percent": "21",
+      "status": "ok",
+      "reference_status": "ok",
+      "issues": [],
+      "raw_text": {
+        "name": "碳水化合物",
+        "amount": "64.0 克",
+        "basis": "每100克",
+        "reference": "21%"
+      },
+      "evidence": {
+        "table": "tab",
+        "name": "n4",
+        "amount": "a4",
+        "basis": "b",
+        "reference": "p4"
+      },
+      "row_id": "n4",
+      "confidence": {},
+      "needs_review": false
+    },
+    {
+      "image_id": "demo-01",
+      "nutrient": "sodium",
+      "basis": {
+        "kind": "per100",
+        "quantity": "100",
+        "unit": "g"
+      },
+      "operator": "=",
+      "value": "320",
+      "unit": "mg",
+      "nrv_percent": "16",
+      "status": "ok",
+      "reference_status": "ok",
+      "issues": [],
+      "raw_text": {
+        "name": "钠",
+        "amount": "320 毫克",
+        "basis": "每100克",
+        "reference": "16%"
+      },
+      "evidence": {
+        "table": "tab",
+        "name": "n5",
+        "amount": "a5",
+        "basis": "b",
+        "reference": "p5"
+      },
+      "row_id": "n5",
+      "confidence": {},
+      "needs_review": false
+    }
+  ]
+}

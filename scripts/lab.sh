@@ -23,5 +23,6 @@ case "$mode" in
  public) exec "$py" -m nutri.data.off "$@" ;;
  fetch) exec "$py" -m scripts.assets "$@" ;;
  audit) exec "$py" -m scripts.audit_data "$@" ;;
- *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells}'; exit 2 ;;
+ fields) exec "$py" -m scripts.field_check "$@" ;;
+ *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields}'; exit 2 ;;
 esac
