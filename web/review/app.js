@@ -8,6 +8,7 @@ let mode="",op="",task=null,pic=null,idx=0,available=0,loaded=false,busy=false,d
 let entries=[],focus="table",history=[],pan=false,pressSpace=false,drag=null,single=false,seq=5;
 let w=0,h=0,scale=1,tx=0,ty=0;
 function message(s,bad=false){$("message").textContent=s;$("message").classList.toggle("error",bad);}
+// BEGIN ONLINE TRANSPORT
 function counts(c){$("status").textContent=`待标 ${c.new}　　退回 ${c.returned}　　待复核 ${c.submitted}　　已通过 ${c.approved} / ${c.total}`;}
 async function call(path,data){
   const res=await fetch("/work/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
@@ -15,6 +16,16 @@ async function call(path,data){
   if(!res.ok)throw Error(body.detail||"本机服务未能保存，请保留页面再重试");
   return body;
 }
+function connectDesk(){
+  fetch("/work/counts").then(r=>r.json()).then(data=>{
+    counts(data);
+    if(data.local_actor){
+      for(const b of document.querySelectorAll("[data-op]"))b.hidden=b.dataset.op!==data.local_actor;
+      $("who").querySelector("p").textContent="本机处理 01 的初标和交叉复核。02、03 使用各自的离线包。上方为全组进度，进入后只显示分配给你的任务。";
+    }
+  }).catch(()=>message("服务未就绪",true));
+}
+// END ONLINE TRANSPORT
 function current(){return entries.find(r=>r.region_id===focus);}
 function enable(){
   const blocked=busy||!loaded;
@@ -219,6 +230,32 @@ async function load(index=0){
     pic=newPic;loaded=true;$("empty").hidden=true;setPan(mode==="review");viewport();draw();
   }catch(e){message(e.message,true);$("empty").textContent="加载失败，请切换成员或刷新重试";}finally{busy=false;enable();}
 }
+// A crossed pair can be caused by a misplaced name even when the API flags
+// the amount column. Compare all three orders before recommending a box.
+// This only highlights a possible cause. It never changes submitted geometry.
+function rowHint(){
+  const kinds=["name","amount","reference_pct"];
+  const complete=entries.filter(r=>r.kind==="name"&&r.box).map(name=>
+    kinds.map(k=>entries.find(r=>r.kind===k&&r.row_id===name.row_id&&r.box))
+  ).filter(row=>row.every(Boolean));
+  if(complete.length<2)return null;
+  const ranks=kinds.map((_,k)=>{
+    const cy=i=>complete[i][k].box[1]+complete[i][k].box[3];
+    const order=complete.map((_,i)=>i).sort((a,b)=>cy(a)-cy(b));
+    if(order.some((idx,i)=>i>0&&cy(idx)===cy(order[i-1])))return null;
+    return complete.map((_,i)=>order.indexOf(i));
+  });
+  if(ranks.some(x=>x===null))return null;
+  const suspect=kinds.findIndex((_,i)=>ranks[(i+1)%3].join()===ranks[(i+2)%3].join()
+    &&ranks[i].join()!==ranks[(i+1)%3].join());
+  if(suspect<0)return null;
+  const dist=ranks[suspect].map((v,i)=>Math.abs(v-ranks[(suspect+1)%3][i]));
+  const peak=Math.max(...dist);
+  const rows=complete.filter((_,i)=>dist[i]===peak);
+  const label=rows.map(row=>"「"+row[0].text+"」").join("、");
+  return {id:rows[0][suspect].region_id,
+    text:label+["蓝色名称框","橙色含量框","粉色百分比框"][suspect]+"与另两列顺序不符，请看放大图后核对或重画。"};
+}
 async function send(accept){
   if(busy||!task||!loaded)return;
   if(accept&&!$("confirm").checked)return message("请先对图核对每一行，确认后再提交",true);
@@ -243,7 +280,16 @@ async function send(accept){
     counts(data.counts);dirty=false;busy=false;
     message(old+(mode==="label"?" 已提交，等待另一成员复核":accept?" 已通过独立复核":" 已退回原标注者"));
     await load(0);
-  }catch(e){message(e.message,true);}
+  }catch(e){
+    if(mode==="label"&&e.message.includes("上下顺序冲突")){
+      const hint=rowHint();
+      if(hint){
+        select(hint.id);
+        document.querySelector("[data-region].on")?.scrollIntoView({block:"nearest"});
+        message(hint.text,true);
+      }else message("行顺序有冲突，请比较蓝色名称框、橙色含量框、粉色百分比框的上下顺序。",true);
+    }else message(e.message,true);
+  }
   finally{busy=false;enable();}
 }
 function enter(m){
@@ -294,5 +340,4 @@ window.onkeyup=e=>{if(e.code==="Space"){pressSpace=false;setPan(pan);}};
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue="";}};
 new ResizeObserver(draw).observe($("stage"));
 new ResizeObserver(draw).observe($("crop"));
-fetch("/work/counts").then(r=>r.json()).then(counts).catch(()=>message("服务未就绪",true));
-enable();$("who").showModal();
+enable();$("who").showModal();connectDesk();

@@ -8,7 +8,6 @@ from dataclasses import replace
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
-from playwright.sync_api import expect, sync_playwright
 
 from nutri.data.intake import ingest, media_path
 from nutri.fields.fixtures import synthetic
@@ -66,6 +65,8 @@ def sample_set(h):
 
 
 def exercise():
+    from playwright.sync_api import expect, sync_playwright
+
     out = ROOT / "outputs/m2"
     out.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=HOME / "m2/tmp") as tmp, sync_playwright() as pw:

@@ -93,13 +93,24 @@ def now():
 class Book:
     """Append-only signed-off revisions over the platform's public API on one local workstation."""
 
-    def __init__(self, root, split, clients, jobs):
+    def __init__(self, root, split, clients, jobs, *, roster=None):
         self.split = split
         self.root = Path(root)
         self.root.mkdir(parents=True, mode=0o700, exist_ok=True)
         self.db_path = self.root / "workflow.db"
         self.clients = clients
         self.jobs = jobs
+        path = self.root / "roster.json"
+        if path.is_file():
+            saved = json.loads(path.read_text())
+            if roster is not None and roster != saved:
+                raise ValueError("已有分工不可覆盖")
+            roster = saved
+        self.roster = None
+        if roster is not None:
+            from nutri.handoff.roster import validate
+
+            self.roster = validate(roster, split, jobs)
         with self.db() as db:
             db.executescript("""
             CREATE TABLE IF NOT EXISTS metadata (id INTEGER PRIMARY KEY, version TEXT, jobs TEXT);
@@ -164,8 +175,12 @@ class Book:
                 result["new"] -= n
         return result
 
-    @staticmethod
-    def _allowed(s, op, mode):
+    def _allowed(self, s, op, mode):
+        if (
+            self.roster
+            and self.roster["authors" if mode == "label" else "reviewers"][s["uid"]] != op
+        ):
+            return False
         if s.get("pending_op"):
             return mode == "label" and op == s["pending_op"]
         if mode == "label":
@@ -185,7 +200,12 @@ class Book:
         ]
 
     def _edit(self, db, uid, op, revision, mode):
-        actor(op)
+        if op == "AI" and mode == "label" and revision == 0:
+            from nutri.studio.pilot import verify_pair
+
+            verify_pair(self, uid)
+        else:
+            actor(op)
         db.execute("BEGIN IMMEDIATE")
         state = self.state(uid, db)
         if (
@@ -226,8 +246,12 @@ class Book:
         return obj
 
     def label(self, uid, op, revision, regions, confirmed):
+        actor(op)
         if confirmed is not True:
             raise ValueError("必须由标注者逐项核对后确认")
+        return self._queue_label(uid, op, revision, regions)
+
+    def _queue_label(self, uid, op, revision, regions):
         with self.db() as db:
             state, sample, task_id, client = self._edit(db, uid, op, revision, "label")
             truth(sample, regions)

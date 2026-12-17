@@ -36,10 +36,19 @@ def review_app(book, entries, secret, port=8813):
 
     @app.get("/work/counts")
     def counts():
-        return book.counts()
+        return {**book.counts(), "local_actor": "01" if book.roster else None}
+
+    @app.get("/work/policy")
+    def policy():
+        return {"local_actor": "01" if book.roster else None}
+
+    def local_actor(body):
+        if book.roster and body.get("operator") != "01":
+            raise HTTPException(403, "分工已固定，本机只处理 01。02 和 03 请使用个人离线包。")
 
     @app.post("/work/next")
     def choose(body: dict):
+        local_actor(body)
         try:
             op, mode = body["operator"], body["mode"]
             todo = book.pending(op, mode)
@@ -71,6 +80,7 @@ def review_app(book, entries, secret, port=8813):
 
     @app.post("/work/label")
     def label(body: dict):
+        local_actor(body)
         try:
             uid = body["uid"]
             regions = []
@@ -100,6 +110,7 @@ def review_app(book, entries, secret, port=8813):
 
     @app.post("/work/review")
     def review(body: dict):
+        local_actor(body)
         try:
             rev = book.review(
                 body["uid"], body["operator"], body["revision"], body["accept"], body["message"]

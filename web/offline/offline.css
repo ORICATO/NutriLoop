@@ -1,0 +1,11 @@
+#who{width:min(540px,95vw);padding:24px 28px}
+#who label{display:block;color:#264648;font-weight:600;margin:12px 0}
+#who input{display:block;width:100%;margin-top:5px;font-weight:400;font-size:13px}
+#who .primary{width:100%;padding:10px}
+#who p,#who details{font-size:13px;overflow-wrap:anywhere}
+#offlineError{color:#9e371d;min-height:18px}
+#resumePick{max-width:138px;border:1px solid #dce7e5;background:#fff;padding:6px;border-radius:8px;font-size:13px;color:#234843}
+#status{font-weight:bold;color:#086750}
+#switch{background:#087965;color:white;border:1px solid #045d4d}
+#switch:hover{background:#005e50;color:white}
+@media(max-width:1050px){#resumePick{max-width:96px}.brand{font-size:15px}.brand svg{display:none}header{flex-wrap:wrap;height:auto;min-height:64px;gap:6px;padding:8px 10px}header #status{display:block}}
