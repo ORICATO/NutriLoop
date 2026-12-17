@@ -1,0 +1,32 @@
+{
+  "source": "read-only verification of the two encrypted review deliveries",
+  "browser": "151.0.7922.34",
+  "offline_http_requests": 0,
+  "browser_errors": 0,
+  "photos_loaded": 68,
+  "regions_displayed": 1322,
+  "editable_check": true,
+  "overlap": 0,
+  "review_decisions_created": 0,
+  "counts_before_and_after": {
+    "total": 70,
+    "new": 0,
+    "submitted": 68,
+    "returned": 0,
+    "approved": 2
+  },
+  "deliveries": [
+    {
+      "member": "02",
+      "images": 34,
+      "regions": 637,
+      "zip_sha256": "a67cd24302b1918eb16879421c0ea5f2c14c3e7683174dcbe97c703ee37053f4"
+    },
+    {
+      "member": "03",
+      "images": 34,
+      "regions": 685,
+      "zip_sha256": "17f4f6c5b56fb2ba05588112d8130e001361a0e2afe6d43374858659050d5f4f"
+    }
+  ]
+}

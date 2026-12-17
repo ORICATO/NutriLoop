@@ -176,6 +176,14 @@ class Book:
         return result
 
     def _allowed(self, s, op, mode):
+        if self.roster and self.roster.get("purpose") == "review_only":
+            baseline = self.roster["open"].get(s["uid"])
+            if (
+                mode != "review"
+                or baseline != [s["revision"], s.get("result_sha")]
+                or s["operator"] != self.roster["authors"][s["uid"]]
+            ):
+                return False
         if (
             self.roster
             and self.roster["authors" if mode == "label" else "reviewers"][s["uid"]] != op

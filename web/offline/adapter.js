@@ -63,10 +63,19 @@ async function unlock(){
   }else if(cache){offline.done=await readResult(un64(cache));}
   $("pin").value="";
   op=meta.actor;
+  editReview=meta.mode==="review"&&meta.edit_review===true;
+  if(editReview)installReview();
   enter(meta.mode);
   $("switch").textContent="导出进度";
   $("submit").textContent=meta.mode==="label"?"保存本张并继续":"确认通过并继续";
   $("role").textContent="成员 "+op+(meta.mode==="label"?" · 初标":" · 复核");
+  if(editReview){
+    $("title").textContent="核对并修正原稿";
+    $("tip").textContent="点单元格修改文字，在左图重画或拖动角点。滚轮放大，按住空格拖图。";
+    $("reason").placeholder="备注选填。读不清时写明图片中的具体问题后退回。";
+    $("submit").textContent="确认通过并保存";
+    $("return").textContent="存为退回";
+  }
   $("message").textContent="当前为离线版，保存后还需导出回传文件。";
   $("resumePick").disabled=false;
   regenerateChoices();
@@ -74,17 +83,79 @@ async function unlock(){
 function regenerateChoices(){
   const picker=$("resumePick");
   picker.replaceChildren(new Option("修改已保存",""));
-  for(const k of offline.done.keys())picker.add(new Option(k,k));
+  for(const [k,v] of offline.done)picker.add(new Option(k+(editReview?(v.accept?" · 通过":" · 退回"):""),k));
 }
 function counts(){
   if(!offline.meta)return;
   $("status").textContent="成员 "+op+"　已保存 "+offline.done.size+" / "+offline.meta.tasks.length;
+  if(editReview){
+    const yes=[...offline.done.values()].filter(r=>r.accept).length;
+    $("status").textContent+="　通过 "+yes+" · 退回 "+(offline.done.size-yes);
+  }
+}
+// Compare with the encrypted package's immutable source, never a later saved draft.
+function originalRegions(){
+  return offline.meta?.tasks.find(t=>t.uid===task?.uid)?.regions||[];
+}
+function changedRegions(){
+  const raw=originalRegions();
+  const before=new Map(raw.map(r=>[r.region_id,r]));
+  const changed=new Set();
+  for(const r of entries){
+    const orig=before.get(r.region_id);
+    if(orig){
+      if(r.text!==orig.text||r.readability!==orig.readability||JSON.stringify(r.box)!==JSON.stringify(orig.box))changed.add(r.region_id);
+    }else if(r.box||r.text||r.readability==="unreadable")changed.add(r.region_id);
+    before.delete(r.region_id);
+  }
+  for(const k of before.keys())changed.add(k);
+  return changed;
+}
+function refreshDiff(){
+  const changed=changedRegions(),raw=originalRegions().find(r=>r.region_id===focus);
+  $("changeCount").textContent="已改 "+changed.size+" 处";
+  $("originText").textContent=!task?"":!raw?"新增区域":raw.kind==="table"?"原稿 · 整表范围":"原稿 · "+(raw.text||"不可读");
+  $("originText").title=raw?.box?"原框（像素） "+raw.box.join("，"):"";
+  $("resetSelected").disabled=busy||!loaded||!raw||!changed.has(focus);
+  $("resetOriginal").disabled=busy||!loaded||!history.length&&!changed.size;
+  for(const el of document.querySelectorAll("[data-region]"))el.classList.toggle("changed",changed.has(el.dataset.region));
+}
+function installReview(){
+  const bar=document.createElement("div");
+  bar.id="changes";
+  bar.innerHTML='<strong id="changeCount"></strong><span id="originText"></span><button id="resetSelected">还原此格</button><button id="resetOriginal">还原整张</button>';
+  $("edit").after(bar);
+  $("resetSelected").onclick=()=>{
+    const raw=originalRegions().find(r=>r.region_id===focus);
+    if(!raw||!loaded||busy)return;
+    checkpoint();entries=entries.map(r=>r.region_id===focus?structuredClone(raw):r);layout();draw();
+  };
+  $("resetOriginal").onclick=()=>{
+    if(!loaded||busy||!confirm("还原到本张分发时的原稿？可点「撤销」撤回。"))return;
+    checkpoint();entries=normalize({regions:originalRegions()});focus=entries[0].region_id;layout();viewport();
+  };
+  $("reason").oninput=()=>{dirty=true;};
+  const rules=$("guide").querySelectorAll("li");
+  rules[2].textContent="本包显示已提交的初标稿。核对五项和附加行。附加行缺百分比可留空。原图无法确认时请写明原因并存为退回。";
+  rules[4].textContent="橙色标记指已修改的格。还原此格或整张可以找回原稿。确认通过会保存修改，退回只保存原因。右上角可重新打开已保存的图片，改完需要再次确认并重新导出。";
+}
+function resumeReview(){
+  const saved=offline.done.get(task.uid);
+  $("reason").value=saved?.message||"";
+  if(saved)message("上次已存为"+(saved.accept?"通过":"退回")+"，修改后请重新保存并导出。");
+  refreshDiff();
 }
 function checkLocal(rows){
   const compact=s=>s.normalize("NFKC").replace(/\s/g,"");
   const header=rows.find(r=>r.kind==="basis"),table=rows.find(r=>r.kind==="table");
   const basis=compact(header.text).replace(/^每(?:一)?百/,"每100").replace(/^每份:/,"每份");
-  if(!/^(每份|每(?:份)?\(?\d+(?:\.\d+)?(?:克|公克|g|毫升|ml)(?:\((?:克|公克|g|毫升|ml)\))?\)?)$/i.test(basis))throw Error("请核实计量基准的数值、单位和原文");
+  if(basis!=="每份"){
+    const m=basis.match(/^每(份)?\(?(\d+(?:\.\d+)?)(克|公克|g|毫升|ml)(?:\((克|公克|g|毫升|ml)\))?\)?$/i);
+    const unit=s=>/^(毫升|ml)$/i.test(s)?"ml":"g";
+    if(!m||(basis.match(/\(/g)||[]).length!==(basis.match(/\)/g)||[]).length||
+      Number(m[2])<=0||(!m[1]&&Number(m[2])!==100)||(m[4]&&unit(m[3])!==unit(m[4])))
+      throw Error("基准应为每100克、每100毫升或每份。请核实原图上的份量和单位。");
+  }
   const cy=r=>(r.box[1]+r.box[3])/2, cx=r=>(r.box[0]+r.box[2])/2;
   for(const r of rows){
     if(!r.box||r.box[0]<0||r.box[1]<0||r.box[2]>task.width||r.box[3]>task.height||r.box[2]<=r.box[0]||r.box[3]<=r.box[1])throw Error("存在空框或越界区域");
@@ -108,7 +179,7 @@ function checkLocal(rows){
     if(!q||!p||group.some(r=>r.readability!=="readable"))throw Error(name+" 必须有完整的三格");
     if(!(cx(n)<cx(q)&&cx(q)<cx(p)))throw Error("请核对 "+name+" 的三列位置");
     const units={"千焦":"kj","千焦耳":"kj","千卡":"kcal","大卡":"kcal","毫克":"mg","克":"g","公克":"g"};
-    const m=compact(q.text).toLowerCase().match(/^[=<>≤≥]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?([^()\d.,]+)(?:\(([^()]+)\))?$/);
+    const m=compact(q.text).toLowerCase().match(/^[=<>≤≥]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?([^()\d.,%<>≤≥]+)(?:\(([^()]+)\))?$/);
     const u=m&&(units[m[1]]||m[1]),allowed=name==="钠"?["mg"]:name==="能量"?["kj","kcal"]:["g"];
     if(!m||!allowed.includes(u)||(m[2]&&(units[m[2]]||m[2])!==u))throw Error(name+" 的数值或单位需要确认");
     if(!/^\d+(?:\.\d+)?%$/.test(compact(p.text)))throw Error(name+" 的参考值须保留 %");
@@ -135,7 +206,7 @@ async function call(path,body){
            available:remaining.length,counts:{total:list.length,approved:offline.done.size}};
   }
   if(!list.some(t=>t.uid===body.uid&&t.revision===body.revision)||path!==mode)throw Error("任务不属于此批次");
-  if(mode==="label")checkLocal(body.regions);
+  if(mode==="label"||(editReview&&body.accept))checkLocal(body.regions);
   if(mode==="review"&&!body.accept&&!body.message.trim())throw Error("退回时请注明原因");
   offline.done.set(body.uid,structuredClone(body));
   offline.backedUp=false;regenerateChoices();counts();
@@ -150,7 +221,9 @@ async function downloadProgress(){
   a.href=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
   a.download="NutriLoop-"+op+"-"+mode+"-"+offline.meta.id.slice(0,8)+"-"+offline.done.size+".nlreturn";
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
-  offline.backedUp=true;message("已触发下载，请在下载目录核实 .nlreturn 文件，并将它发给组长。");
+  offline.backedUp=true;
+  message(offline.done.size===offline.meta.tasks.length?
+    "已触发下载，请核实 .nlreturn 文件，只将最后一份发给组长。":"请检查下载目录里的 .nlreturn 备份。完成全部图片后再导出最终稿发给组长。");
 }
 function connectDesk(){
   const dialog=$("who");

@@ -92,6 +92,9 @@ def apply_return(book, batch, reply, *, dry_run=False):
     if any(reply.get(k) != batch[k] for k in ("split", "actor", "mode", "id")):
         raise ValueError("成员、用途、分区或批次不匹配")
     actor, mode = batch["actor"], batch["mode"]
+    review_only = book.roster.get("purpose") == "review_only"
+    if review_only and (mode != "review" or batch.get("roster") != book.roster["version"]):
+        raise ValueError("复核分工与回传批次不一致")
     if actor not in ("02", "03"):
         raise ValueError("本机编号不接受离线回传")
     if not isinstance(reply.get("items"), list) or not 1 <= len(reply["items"]) <= len(
@@ -113,6 +116,8 @@ def apply_return(book, batch, reply, *, dry_run=False):
             ):
                 raise ValueError("存在重复、越权或过期任务")
             seen.add(uid)
+            if review_only and (item.get("operator") != actor or uid not in book.roster["open"]):
+                raise ValueError("当前组员不能处理该任务")
             sample = book.jobs[uid][0]
             rows = None
             expected = None
@@ -132,18 +137,49 @@ def apply_return(book, batch, reply, *, dry_run=False):
                 or (not item["accept"] and not item["message"].strip())
             ):
                 raise ValueError("复核决定不完整")
+            if review_only:
+                allowed = {"uid", "operator", "revision", "accept", "message"}
+                if item["accept"] and batch.get("edit_review"):
+                    allowed.update(("regions", "confirmed"))
+                    if item.get("confirmed") is not True:
+                        raise ValueError("未勾选本人核对声明")
+                    rows = regions_for(uid, item.get("regions"))
+                    try:
+                        truth(sample, rows)
+                    except ValueError as exc:
+                        raise ValueError(f"{uid} 需要修正。{exc}") from exc
+                    expected = encode(rows, sample.width, sample.height)
+                if set(item) != allowed:
+                    raise ValueError("回传内容超出本批权限")
             if same_action(db, uid, actor, mode, item, expected):
+                if review_only and expected is not None:
+                    from nutri.handoff.revisions import difference
+
+                    prior = db.execute(
+                        "SELECT payload FROM actions WHERE uid=? AND revision=?",
+                        (uid, item["revision"] + 1),
+                    ).fetchone()[0]
+                    if difference(uid, sample, json.loads(prior), expected):
+                        raise ValueError(f"{uid} 已合并不同的修订，不能覆盖")
                 continue
             state = book.state(uid, db)
             if state["revision"] != item["revision"] or not book._allowed(state, actor, mode):
                 raise ValueError(f"{uid} 已有不同版本，禁止覆盖")
-            todo.append((uid, item, rows))
+            if review_only and batch.get("edit_review"):
+                from nutri.handoff.revisions import check_revision
+
+                check_revision(book, db, actor, item, expected, batch)
+            todo.append((uid, item, rows, expected))
     # All local checks before the first platform write. A subsequent connection
     # error is retry-safe because Book reconciles its durable outbox.
     if not dry_run:
-        for uid, item, rows in todo:
+        for uid, item, rows, expected in todo:
             if mode == "label":
                 book.label(uid, actor, item["revision"], rows, True)
+            elif review_only and batch.get("edit_review"):
+                from nutri.handoff.revisions import commit_revision
+
+                commit_revision(book, actor, item, expected, batch)
             else:
                 book.review(uid, actor, item["revision"], item["accept"], item["message"])
     return dict(applied=len(todo), already_applied=len(seen) - len(todo))

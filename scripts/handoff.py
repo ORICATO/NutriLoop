@@ -120,13 +120,18 @@ def make_packages(book, entries, private, desk, mode, *, initial=False):
     return outputs
 
 
-def apply_file(book, private, path, dry_run):
+def apply_file(book, private, path, dry_run, *, expected_sha=None):
     if not path.is_file() or path.is_symlink() or path.stat().st_size > 12 * 1024 * 1024:
         raise ValueError("回传文件大小或路径有误")
     data = path.read_bytes()
+    file_sha = hashlib.sha256(data).hexdigest()
+    if expected_sha is not None and file_sha != expected_sha:
+        raise ValueError("回传文件在核对后已变化，请重新核对")
     if data[6:8] not in {b"02", b"03"}:
         raise ValueError("成员编号不符")
     actor = data[6:8].decode("ascii")
+    if not (private / (actor + ".key")).is_file():
+        raise ValueError("缺少原始发包口令，请找回原始记录")
     reply = read_return(member_key(private, actor), data)
     if not re.fullmatch(r"[a-f0-9]{24}", reply.get("id", "")):
         raise ValueError("批次编号有误")
@@ -136,15 +141,22 @@ def apply_file(book, private, path, dry_run):
     batch = json.loads(reg.read_text())
     if batch.get("roster") != book.roster["version"]:
         raise ValueError("原始分工不一致")
+    if book.roster.get("purpose") == "review_only" and batch.get("edit_review") is not True:
+        raise ValueError("该文件不属于本次可编辑复核")
     stats = apply_return(book, batch, reply, dry_run=dry_run)
     receipt = dict(
-        file_sha256=hashlib.sha256(data).hexdigest(),
+        file_sha256=file_sha,
         actor=actor,
         batch=batch["id"],
         mode=batch["mode"],
         dry_run=dry_run,
         **stats,
     )
+    if batch["mode"] == "review":
+        approved = sum(row["accept"] for row in reply["items"])
+        receipt["outcomes"] = dict(
+            approved=approved, returned=len(reply["items"]) - approved, assigned=len(batch["jobs"])
+        )
     if not dry_run:
         record = private / "receipts" / (receipt["file_sha256"] + ".json")
         if not record.exists():

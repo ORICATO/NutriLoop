@@ -1,0 +1,20 @@
+{
+  "scenario": "browser review with two synthetic images and two disposable Label Studio projects",
+  "real_tasks_changed": 0,
+  "mode": "editable_review",
+  "offline_http_requests": 0,
+  "browser_errors": 0,
+  "wrong_key_rejected": true,
+  "edit_text": true,
+  "redraw_box": true,
+  "resize_corner": true,
+  "undo_and_reset": true,
+  "original_preserved": true,
+  "history_verified": true,
+  "owner_controls_verified": true,
+  "restore_in_new_context": true,
+  "approval": true,
+  "return_with_comment": true,
+  "duplicate_import_skipped": true,
+  "browser": "151.0.7922.34"
+}

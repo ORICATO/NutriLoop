@@ -7,6 +7,8 @@ const colors={table:"#087965",basis:"#744dcc",name:"#1968b7",amount:"#c65e10",re
 let mode="",op="",task=null,pic=null,idx=0,available=0,loaded=false,busy=false,dirty=false;
 let entries=[],focus="table",history=[],pan=false,pressSpace=false,drag=null,single=false,seq=5;
 let w=0,h=0,scale=1,tx=0,ty=0;
+let editReview=false;
+function editable(){return mode==="label"||(mode==="review"&&editReview);}
 function message(s,bad=false){$("message").textContent=s;$("message").classList.toggle("error",bad);}
 // BEGIN ONLINE TRANSPORT
 function counts(c){$("status").textContent=`待标 ${c.new}　　退回 ${c.returned}　　待复核 ${c.submitted}　　已通过 ${c.approved} / ${c.total}`;}
@@ -33,7 +35,8 @@ function enable(){
   $("undo").disabled=blocked||!history.length;
   $("skip").disabled=busy||available<2;$("switch").disabled=busy;
   $("unreadable").disabled=blocked||!current()?.row_id||!current()?.row_id.startsWith("extra");
-  $("draw").disabled=mode!=="label"||blocked;
+  $("draw").disabled=!editable()||blocked;
+  if(editReview)refreshDiff();
   for(const el of document.querySelectorAll(".cell input,.remove"))el.disabled=blocked;
 }
 function checkpoint(){
@@ -65,7 +68,7 @@ function cell(r,placeholder){
   const wrap=document.createElement("div");
   wrap.className="cell";wrap.dataset.region=r.region_id;wrap.style.setProperty("--color",colors[r.kind]);
   const input=document.createElement("input");input.type="text";input.maxLength=130;
-  input.autocomplete="off";input.readOnly=mode==="review";
+  input.autocomplete="off";input.readOnly=!editable();
   input.value=r.text;input.placeholder=r.readability==="unreadable"?"不可读":placeholder;
   input.ariaLabel=(r.row_id||"")+" "+tags[r.kind];
   input.onfocus=()=>select(r.region_id);
@@ -91,9 +94,9 @@ function layout(){
     const cols=["name","amount","reference_pct"].map(kind=>entries.find(r=>r.row_id===n.row_id&&r.kind===kind));
     if(!cols.every(Boolean))continue;
     row.append(cell(n,names[i]||"其他营养素"),cell(cols[1],"含量和单位"),cell(cols[2],"百分比"));
-    if(i>=5 && mode==="label"){
+    if(i>=5 && editable()){
       const b=document.createElement("button");b.className="remove";b.title="移除附加行";b.textContent="×";
-      b.onclick=()=>{checkpoint();entries=entries.filter(t=>t.row_id!==n.row_id);focus="table";layout();draw();};
+      b.onclick=()=>{checkpoint();entries=entries.filter(t=>t.row_id!==n.row_id);focus=entries[0].region_id;layout();draw();};
       row.append(b);
     }
     $("rows").append(row);
@@ -110,10 +113,11 @@ function decorations(){
     if(r?.box)count++;
   }
   $("pos").textContent=count+" 个框";
+  if(editReview)refreshDiff();
 }
 function select(id){
   focus=id;
-  if(mode==="label")setPan(false);
+  if(editable())setPan(false);
   decorations();draw();enable();
   $("unreadable").textContent=current()?.readability==="unreadable"?"恢复可读":"不可读";
 }
@@ -150,7 +154,7 @@ function draw(){
     ctx.strokeStyle=colors[r.kind];ctx.lineWidth=(r===selected?3:1.55)/scale;
     if(r===selected){ctx.fillStyle=colors[r.kind]+"21";ctx.fillRect(a,b,c-a,d-b);}
     ctx.strokeRect(a,b,c-a,d-b);
-    if(r===selected&&mode==="label"){
+    if(r===selected&&editable()){
       ctx.fillStyle=colors[r.kind];
       for(const [x,y] of [[a,b],[a,d],[c,d],[c,b]])ctx.fillRect(x-4/scale,y-4/scale,8/scale,8/scale);
     }
@@ -183,7 +187,7 @@ main.onpointerdown=e=>{
       if(Math.hypot(x-p,y-q)*scale<10)base=[u,v];
   }
   main.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,tx,ty,base,pan:mode==="review"||pan||pressSpace||e.button!==0};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,tx,ty,base,pan:!editable()||pan||pressSpace||e.button!==0};
 };
 main.onpointermove=e=>{
   if(e.pointerId!==drag?.id)return;
@@ -227,7 +231,8 @@ async function load(index=0){
     const newPic=new Image();newPic.src=task.image;
     await newPic.decode();
     if(newPic.naturalWidth!==task.width||newPic.naturalHeight!==task.height)throw Error("图像尺寸与任务不符");
-    pic=newPic;loaded=true;$("empty").hidden=true;setPan(mode==="review");viewport();draw();
+    pic=newPic;loaded=true;$("empty").hidden=true;setPan(!editable());viewport();draw();
+    if(editReview)resumeReview();
   }catch(e){message(e.message,true);$("empty").textContent="加载失败，请切换成员或刷新重试";}finally{busy=false;enable();}
 }
 // A crossed pair can be caused by a misplaced name even when the API flags
@@ -263,7 +268,9 @@ async function send(accept){
   if(mode==="review"){
     body.accept=accept;body.message=$("reason").value.trim();
     if(!accept&&!body.message)return message("请写明具体的退回原因",true);
-  }else{
+    if(editReview&&!accept&&changedRegions().size&&!confirm("退回仅保存原因，不采用当前框和文字修改。确认退回吗？"))return;
+  }
+  if(editable()&&accept){
     body.confirmed=true;body.regions=[];
     for(const r of entries){
       if(!r.box&&!r.text&&r.row_id?.startsWith("extra")&&r.kind==="reference_pct")continue;
@@ -278,10 +285,10 @@ async function send(accept){
     const old=task.uid;
     const data=await call(mode,body);
     counts(data.counts);dirty=false;busy=false;
-    message(old+(mode==="label"?" 已提交，等待另一成员复核":accept?" 已通过独立复核":" 已退回原标注者"));
+    message(editReview?old+(accept?" 通过已保存":" 退回原因已保存")+"，请记得导出进度":old+(mode==="label"?" 已提交，等待另一成员复核":accept?" 已通过独立复核":" 已退回原标注者"));
     await load(0);
   }catch(e){
-    if(mode==="label"&&e.message.includes("上下顺序冲突")){
+    if(editable()&&e.message.includes("上下顺序冲突")){
       const hint=rowHint();
       if(hint){
         select(hint.id);
@@ -298,7 +305,7 @@ function enter(m){
   $("title").textContent=label?"核对框和表内原文":"对照原图，逐行检查";
   $("tip").textContent=label?"点单元格选择区域，在左图重画或拖动角点。空格拖图，滚轮放大。":"复核时不能改动他人的结果。发现任一错误请填写具体原因并退回。";
   $("switch").textContent="成员 "+op+" · 切换";
-  $("edit").hidden=!label;$("reason").hidden=label;$("return").hidden=label;
+  $("edit").hidden=!editable();$("reason").hidden=label;$("return").hidden=label;
   $("submit").textContent=label?"提交标注":"复核通过";
   message(label?"仅提交成功后保存。切换成员前请提交。":"请核对图片、文字、单位和行号。");
   load();
@@ -325,15 +332,18 @@ $("skip").onclick=()=>{if(canLeave())load((idx+1)%available);};
 $("help").onclick=()=>$("guide").showModal();$("close").onclick=()=>$("guide").close();
 $("boxes").onclick=()=>{single=!single;$("boxes").textContent=single?"显示所有框":"隐藏其他框";draw();};
 $("add").onclick=()=>{
-  if(mode!=="label"||!loaded)return;
-  checkpoint();entries.push(...defaultRow(++seq));layout();
+  if(!editable()||!loaded)return;
+  checkpoint();
+  // Undo can restore rows created after the last reset. Never reuse their IDs.
+  do{seq++;}while(entries.some(r=>r.row_id==="extra"+seq||r.region_id==="n"+seq));
+  entries.push(...defaultRow(seq));layout();
   $("rows").lastElementChild.querySelector("input").focus();
 };
 $("unreadable").onclick=()=>{
-  const r=current();if(mode!=="label"||!r||!r.row_id?.startsWith("extra"))return;
+  const r=current();if(!editable()||!r||!r.row_id?.startsWith("extra"))return;
   checkpoint();r.readability=r.readability==="readable"?"unreadable":"readable";r.text="";layout();select(r.region_id);
 };
-$("clearBox").onclick=()=>{if(mode==="label"&&current()){checkpoint();current().box=null;decorations();draw();}};
+$("clearBox").onclick=()=>{if(editable()&&current()){checkpoint();current().box=null;decorations();draw();}};
 $("undo").onclick=()=>{if(history.length){entries=history.pop();if(!current())focus=entries[0].region_id;dirty=true;$("confirm").checked=false;layout();draw();}};
 window.onkeydown=e=>{if(e.code==="Space"&&!["INPUT","TEXTAREA","BUTTON"].includes(e.target.tagName)){e.preventDefault();pressSpace=true;main.classList.add("pan");}};
 window.onkeyup=e=>{if(e.code==="Space"){pressSpace=false;setPan(pan);}};

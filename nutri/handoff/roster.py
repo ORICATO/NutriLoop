@@ -24,6 +24,10 @@ def roster_for(split, authors):
 
 
 def validate(plan, split, ids):
+    if plan and plan.get("purpose") == "review_only":
+        from .review import validate_reviews
+
+        return validate_reviews(plan, split, ids)
     if not plan or set(plan["authors"]) != set(ids) or plan != roster_for(split, plan["authors"]):
         raise ValueError("分工清单、版本或交叉复核关系不匹配")
     return plan

@@ -8,4 +8,12 @@
 #status{font-weight:bold;color:#086750}
 #switch{background:#087965;color:white;border:1px solid #045d4d}
 #switch:hover{background:#005e50;color:white}
+#changes{display:flex;align-items:center;gap:7px;background:#edf7f4;padding:5px 8px;border-radius:8px;font-size:12px;color:#0e6658;min-width:0}
+#changeCount{white-space:nowrap}#originText{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#changes button{font-size:12px;padding:2px 6px;min-height:27px}
+.cell.changed,.ctrl.changed{border-bottom:2px solid #d87b28;background-color:#fff8ee}
+#reason{min-height:43px;max-height:90px;padding:6px 9px}
+@media(min-width:1051px) and (max-height:950px){aside{gap:7px;padding:12px 15px}.cell,.ctrl{min-height:33px}.cell input{min-height:30px;font-size:13px}.crop{height:65px}#rows{gap:4px;max-height:211px}.gridHead{margin-bottom:-6px}#decision{gap:5px;padding-top:1px}#reason{height:46px}.bottom button{min-height:37px}.workbar{min-height:30px}}
+@media(min-width:1051px) and (max-height:785px){.brand span{display:none}aside{gap:6px}#title{font-size:17px}.crop{height:54px}.cell,.ctrl,.cell input{min-height:28px}.cell input{padding-block:3px}#rows{max-height:178px}.bottom button{min-height:33px;padding:4px}.check{font-size:11px}}
+@media(max-width:1250px){.brand span{display:none}}
 @media(max-width:1050px){#resumePick{max-width:96px}.brand{font-size:15px}.brand svg{display:none}header{flex-wrap:wrap;height:auto;min-height:64px;gap:6px;padding:8px 10px}header #status{display:block}}

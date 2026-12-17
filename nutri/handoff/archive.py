@@ -27,7 +27,7 @@ def _photo_tag(batch, uid):
     return ("NutriLoop/M2/photo-v2/" + batch + "/" + safe_id(uid)).encode()
 
 
-def write_packet(path, batch_id, actor, mode, split, tasks, key):
+def write_packet(path, batch_id, actor, mode, split, tasks, key, *, edit_review=False):
     """Encrypt the index and each page separately so the browser only opens one image at a time."""
     offset = 0
     metadata = []
@@ -46,13 +46,17 @@ def write_packet(path, batch_id, actor, mode, split, tasks, key):
         }
         metadata.append(dict(entry, offset=offset, length=length))
         offset += length
-    header = dict(id=batch_id, actor=actor, mode=mode, split=split, tasks=metadata)
+    header = dict(
+        id=batch_id, actor=actor, mode=mode, split=split, tasks=metadata, edit_review=edit_review
+    )
     data = seal(key, _json(header), HEADER_AAD)
     with path.open("xb") as f:
         f.write(PACK + struct.pack("<I", len(data)) + data)
         for t in tasks:
             f.write(seal(key, t["path"].read_bytes(), _photo_tag(batch_id, t["uid"])))
-    return dict(id=batch_id, actor=actor, mode=mode, split=split, jobs=roster)
+    return dict(
+        id=batch_id, actor=actor, mode=mode, split=split, jobs=roster, edit_review=edit_review
+    )
 
 
 def inspect_packet(source, key):
@@ -153,6 +157,9 @@ def issue(book, entries, private, output, actor, mode):
     """Version and verify every issued packet, and make re-running the same action idempotent."""
     if not book.roster or actor not in {"02", "03"} or mode not in {"label", "review"}:
         raise ValueError("不允许下发该编号或用途")
+    edit_review = book.roster.get("purpose") == "review_only"
+    if edit_review and mode != "review":
+        raise ValueError("此分工只能发复核包")
     ids = book.pending(actor, mode)
     if not ids:
         return None
@@ -198,10 +205,19 @@ def issue(book, entries, private, output, actor, mode):
         if batch["archive_sha256"] != sha(target):
             raise ValueError("已生成的分工包被修改")
     else:
-        text = (ROOT / "web/offline/instructions.txt").read_text()
+        text = (
+            ROOT
+            / (
+                "web/offline/review-instructions.txt"
+                if edit_review
+                else "web/offline/instructions.txt"
+            )
+        ).read_text()
         with tempfile.TemporaryDirectory(dir=private) as temp:
             payload = Path(temp) / "tasks.nlpack"
-            batch = write_packet(payload, batch_id, actor, mode, book.split, tasks, key)
+            batch = write_packet(
+                payload, batch_id, actor, mode, book.split, tasks, key, edit_review=edit_review
+            )
             staging = target.with_suffix(".partial")
             with zipfile.ZipFile(staging, "w", compression=zipfile.ZIP_STORED) as z:
                 z.writestr("START.html", offline_page().encode("utf-8"))
