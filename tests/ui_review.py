@@ -108,6 +108,7 @@ def exercise():
                 submit()
                 expect(page.locator("#message")).to_contain_text("缺框")
                 page.locator("#undo").click()
+                expect(page.locator("#confirm")).not_to_be_checked()
                 page.locator('[data-region="a2"] input').fill("8.4 克")
                 submit()
                 expect(page.locator("#ident")).to_contain_text("exercise2")

@@ -288,7 +288,7 @@ $("unreadable").onclick=()=>{
   checkpoint();r.readability=r.readability==="readable"?"unreadable":"readable";r.text="";layout();select(r.region_id);
 };
 $("clearBox").onclick=()=>{if(mode==="label"&&current()){checkpoint();current().box=null;decorations();draw();}};
-$("undo").onclick=()=>{if(history.length){entries=history.pop();if(!current())focus="table";layout();draw();}};
+$("undo").onclick=()=>{if(history.length){entries=history.pop();if(!current())focus=entries[0].region_id;dirty=true;$("confirm").checked=false;layout();draw();}};
 window.onkeydown=e=>{if(e.code==="Space"&&!["INPUT","TEXTAREA","BUTTON"].includes(e.target.tagName)){e.preventDefault();pressSpace=true;main.classList.add("pan");}};
 window.onkeyup=e=>{if(e.code==="Space"){pressSpace=false;setPan(pan);}};
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue="";}};

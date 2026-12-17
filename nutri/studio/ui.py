@@ -51,7 +51,7 @@ def review_app(book, entries, secret, port=8813):
             state = book.state(uid)
             if not book._allowed(state, op, mode):
                 raise ValueError("队列已变化，请刷新")
-            if state["state"] == "new":
+            if state["state"] == "new" and not state.get("pending_op"):
                 regions = entries[uid][1]
             else:
                 regions = decode(uid, json.loads(state["payload"]), sample.width, sample.height)

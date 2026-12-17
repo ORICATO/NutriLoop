@@ -1,0 +1,87 @@
+{
+  "when": "2026-12-17T14:31:02.793782+08:00",
+  "profile": "public240",
+  "version": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "counts": {
+    "cold": 30,
+    "pool": 120,
+    "validation": 30,
+    "test": 40,
+    "timing": 12,
+    "demo": 8
+  },
+  "seed": 17,
+  "hashes": {
+    "cold": "29ed490ffdb12b345cb36616e982961b7b700876ee3c870cbed17682d5361488",
+    "pool": "b7b186c0362e1b08ec48c25b3cbba8106a9960ac79cf4cca08a78aa36d94479b",
+    "validation": "b51e5105549582acd264e725c32cdbbe92b625597ae0a7e26cfc8b6e18775baf",
+    "test": "47bfef918b03bb8d0ec4fc58bb143fb6de554d2ffed3caee772eb672c7664c1a",
+    "timing": "07f67bcc6eaf97013c8098b688794935cd5513f19e63fb8eed688a8b68f8c8ed",
+    "demo": "e2dc29d2158cbc9bb28165f3e538159f08b29d533a37ba98c92e469fd9cdf6a6"
+  },
+  "conditions": {
+    "cold": {
+      "curve": 11,
+      "clear": 7,
+      "small": 6,
+      "dim": 2,
+      "glare": 4
+    },
+    "pool": {
+      "glare": 14,
+      "small": 26,
+      "clear": 23,
+      "curve": 46,
+      "dim": 9,
+      "tilt": 2
+    },
+    "validation": {
+      "curve": 12,
+      "glare": 4,
+      "clear": 6,
+      "dim": 2,
+      "small": 6
+    },
+    "test": {
+      "small": 8,
+      "curve": 16,
+      "clear": 8,
+      "glare": 5,
+      "dim": 3
+    },
+    "timing": {
+      "curve": 5,
+      "small": 3,
+      "dim": 1,
+      "clear": 2,
+      "glare": 1
+    },
+    "demo": {
+      "clear": 2,
+      "small": 2,
+      "glare": 1,
+      "curve": 3
+    }
+  },
+  "sources": {
+    "off-aws": 240
+  },
+  "language": {
+    "zh": 240
+  },
+  "group_count": 240,
+  "overlap": 0,
+  "files_verified": true,
+  "exposed_cold_only": 1,
+  "pool_batches": {
+    "R1": 40,
+    "R2": 40,
+    "R3": 40
+  },
+  "cold_batches": {
+    "start": 10,
+    "prefill": 20
+  },
+  "masked": 0,
+  "rotated": 10
+}

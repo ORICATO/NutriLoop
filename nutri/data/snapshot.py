@@ -124,7 +124,13 @@ def _write(parent, records, *, home, training):
         for uid, rec in sorted(by_id.items()):
             sample = rec.sample
             regions = sorted(rec.regions, key=lambda r: r.region_id)
-            values = validate_regions(sample, regions)
+            if training:
+                # Cross-checked human row IDs are the reference, not an algorithm's guess.
+                from nutri.studio.reference import truth
+
+                values = truth(sample, regions)
+            else:
+                values = validate_regions(sample, regions)
             src = media_path(home, sample)
             if not src.is_file() or sha(src) != sample.sanitized_sha256:
                 raise ValueError("脱敏副本不存在或不一致")

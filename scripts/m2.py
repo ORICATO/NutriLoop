@@ -135,7 +135,7 @@ def progress(home=HOME):
     sealed = False
     projects = 0
     role_counts = dict(total=70, new=70, submitted=0, returned=0, approved=0)
-    frozen = check_frozen(q.path.parent / "frozen", verify_files=False) if q.frozen() else None
+    frozen = check_frozen(q.path.parent / "frozen", verify_files=True) if q.frozen() else None
     screen = partition_summary(q, frozen["profile"] if frozen else "public240")
     local = home / "audit/development" / sample["diagnostic_version"]
     if local.is_dir():

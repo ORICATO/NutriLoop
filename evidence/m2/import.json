@@ -1,0 +1,27 @@
+{
+  "when": "2026-12-17T14:32:02.588481+08:00",
+  "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "method": "official_api",
+  "projects": {
+    "validation": 1,
+    "test": 2
+  },
+  "per_project": {
+    "validation": 30,
+    "test": 40
+  },
+  "initial": {
+    "total": 70,
+    "new": 70,
+    "submitted": 0,
+    "returned": 0,
+    "approved": 0
+  },
+  "suggestions": {
+    "source": "OFF public word boxes - not reviewed",
+    "frames": 1096,
+    "with_suggestions": 70,
+    "with_17_boxes": 38
+  },
+  "mapping_sha256": "1ed1403348639ba0024e7cd1ec83c05006d2c19a0a7a68cef78d6a2b381a5c6e"
+}

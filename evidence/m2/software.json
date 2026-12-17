@@ -1,10 +1,10 @@
 {
-  "when": "2026-12-17T14:22:53.271198+08:00",
-  "code_sha256": "bee9f01ed7f9401535f7298169fb0bb23107d785efc0e79b9dbca7e7f5af8081",
-  "tests_passed": 215,
+  "when": "2026-12-17T14:35:19.548558+08:00",
+  "code_sha256": "c183206274f44f3f33c629351ca3be33d0e9ec03a9b8a58b908606a31730868d",
+  "tests_passed": 223,
   "m1": 124,
-  "m2": 91,
-  "suite_sha256": "e19045e74ad47eb8034efd050d9291979bee9e5a8cdc64380c3fa6928a446c69",
+  "m2": 99,
+  "suite_sha256": "0bcefe81057dfa86420ee13aac3372a6dd9b1a2c7e48e0c321de6ec526562ed1",
   "modules": {
     "tests/test_assets.py": 3,
     "tests/test_clock_adjust.py": 1,
@@ -14,6 +14,7 @@
     "tests/test_final_audit.py": 20,
     "tests/test_host.py": 6,
     "tests/test_inventory.py": 3,
+    "tests/test_m2_review_cases.py": 8,
     "tests/test_m2_status.py": 3,
     "tests/test_milestone.py": 8,
     "tests/test_partition_m2.py": 19,

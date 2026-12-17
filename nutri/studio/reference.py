@@ -103,6 +103,8 @@ class Book:
         with self.db() as db:
             db.executescript("""
             CREATE TABLE IF NOT EXISTS metadata (id INTEGER PRIMARY KEY, version TEXT, jobs TEXT);
+            CREATE TABLE IF NOT EXISTS outbox (
+              uid TEXT PRIMARY KEY, revision INTEGER, operator TEXT, stamp TEXT, payload TEXT);
             CREATE TABLE IF NOT EXISTS actions (
               uid TEXT, revision INTEGER, state TEXT, stamp TEXT, operator TEXT, reviewer TEXT,
               message TEXT, annotation_id INTEGER, result_sha TEXT, payload TEXT,
@@ -117,6 +119,11 @@ class Book:
             version, roster = db.execute("SELECT version,jobs FROM metadata WHERE id=1").fetchone()
             if (version, roster) != (self.split, fingerprint):
                 raise ValueError("标注库已绑定其他分区或任务")
+            unfinished = list(db.execute("SELECT uid,revision,operator FROM outbox"))
+        # A previous command may have died between the public API write and the
+        # local commit. Reconcile only the explicitly submitted payload and actor.
+        for uid, revision, op in unfinished:
+            self._publish(uid, op, revision)
 
     @contextmanager
     def db(self):
@@ -135,13 +142,19 @@ class Book:
             with self.db() as db:
                 return self.state(uid, db)
         r = db.execute("SELECT * FROM latest WHERE uid=?", (uid,)).fetchone()
-        return (
+        state = (
             dict(r)
             if r
             else dict(
                 uid=uid, revision=0, state="new", operator="", reviewer="", message="", payload="[]"
             )
         )
+        pending = db.execute("SELECT * FROM outbox WHERE uid=?", (uid,)).fetchone()
+        if pending:
+            if pending["revision"] != state["revision"]:
+                raise ValueError("未完成请求的版本不符")
+            state.update(pending_op=pending["operator"], payload=pending["payload"])
+        return state
 
     def counts(self):
         result = dict(total=len(self.jobs), new=len(self.jobs), submitted=0, returned=0, approved=0)
@@ -153,6 +166,8 @@ class Book:
 
     @staticmethod
     def _allowed(s, op, mode):
+        if s.get("pending_op"):
+            return mode == "label" and op == s["pending_op"]
         if mode == "label":
             return s["state"] == "new" or (s["state"] == "returned" and s["operator"] == op)
         if mode == "review":
@@ -217,6 +232,23 @@ class Book:
             state, sample, task_id, client = self._edit(db, uid, op, revision, "label")
             truth(sample, regions)
             encoded = encode(regions, sample.width, sample.height)
+            if state.get("pending_op"):
+                if json.loads(state["payload"]) != encoded:
+                    raise ValueError("上次提交正在对账，请先重新打开该任务")
+            else:
+                # This transaction must reach disk before a POST or PATCH can leave.
+                db.execute(
+                    "INSERT INTO outbox VALUES(?,?,?,?,?)",
+                    (uid, revision, op, now(), json.dumps(encoded, ensure_ascii=False)),
+                )
+        return self._publish(uid, op, revision)
+
+    def _publish(self, uid, op, revision):
+        with self.db() as db:
+            state, sample, task_id, client = self._edit(db, uid, op, revision, "label")
+            if state.get("pending_op") != op:
+                raise ValueError("没有绑定本人的待提交记录")
+            encoded = json.loads(state["payload"])
             task = self._platform_task(client, task_id, uid)
             existing = [r for r in task["annotations"] if not r.get("was_cancelled")]
             if len(existing) > 1:
@@ -241,7 +273,9 @@ class Book:
                 or annotation["result"] != encoded
             ):
                 raise ValueError("平台未按原文保存本次标注")
-            return self._insert(db, state, "submitted", op, "", "", annotation)
+            new_rev = self._insert(db, state, "submitted", op, "", "", annotation)
+            db.execute("DELETE FROM outbox WHERE uid=? AND revision=?", (uid, revision))
+            return new_rev
 
     def review(self, uid, op, revision, accept, message):
         if type(accept) is not bool or not isinstance(message, str) or len(message) > 160:

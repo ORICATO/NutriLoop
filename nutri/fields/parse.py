@@ -69,6 +69,8 @@ def parse_basis(text):
     # Some packages place the serving weight next to the title, e.g. 每份：30克.
     if t.startswith("每份:"):
         t = "每份" + t[3:]
+    # Normalize only the numeric basis for comparison. The region keeps its printed wording.
+    t = re.sub(r"^每(?:一)?百(?=克|毫升|公克|g|ml)", "每100", t, flags=re.I)
     if t.count("(") != t.count(")"):
         return None
     m = HEADER.fullmatch(t)
