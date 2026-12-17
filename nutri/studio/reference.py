@@ -203,7 +203,14 @@ class Book:
         if op == "AI" and mode == "label" and revision == 0:
             from nutri.studio.pilot import verify_pair
 
-            verify_pair(self, uid)
+            # Keep the original pilot grant narrow. Subsequent owner-approved
+            # work is bound to an explicit list of the remaining jobs.
+            if (self.root.parent / "assisted-batch" / "plan.json").is_file():
+                from nutri.studio.batch import verify_assignment
+
+                verify_assignment(self, uid)
+            else:
+                verify_pair(self, uid)
         else:
             actor(op)
         db.execute("BEGIN IMMEDIATE")

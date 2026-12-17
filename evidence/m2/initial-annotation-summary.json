@@ -1,0 +1,41 @@
+{
+  "verified_at": "2026-12-17T15:52:02.058493+08:00",
+  "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "stage": "M2",
+  "scope": "owner-authorized remaining initial annotations",
+  "actor": "AI",
+  "human_approval_written": false,
+  "images": 65,
+  "verified_api_readbacks": 65,
+  "prior_records_preserved": 5,
+  "boxes": 1271,
+  "texts": 1206,
+  "classes": {
+    "table": 65,
+    "basis": 65,
+    "name": 389,
+    "amount": 389,
+    "reference_pct": 363
+  },
+  "primary_fields": 325,
+  "extra_rows": 64,
+  "role_counts": {
+    "test": 38,
+    "validation": 27
+  },
+  "remaining_by_operator": {
+    "01": 65,
+    "02": 68,
+    "03": 68
+  },
+  "progress": {
+    "total": 70,
+    "new": 0,
+    "submitted": 68,
+    "returned": 0,
+    "approved": 2
+  },
+  "receipt_digest": "cc4f9f44f950d477a1e74263b16782934daadf9bfb7aac7d15d493e417d48f97",
+  "web_readback_verified": 65,
+  "web_boxes_verified": 1271
+}
