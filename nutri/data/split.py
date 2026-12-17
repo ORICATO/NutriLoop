@@ -1,7 +1,10 @@
 """Stratified assignment of independently screened product groups. No OCR answers."""
 
+import json
 import random
 from collections import Counter, defaultdict
+
+from scripts.assets import ROOT
 
 from .sources import normalize_product
 
@@ -130,9 +133,18 @@ def partition(samples, budget, seed=17):
     target = sum(budget.values())
     if len(rows) < target:
         raise ValueError(f"独立合格商品不足，现有 {len(rows)}，目标 {target}")
+    # A user may show a photo during screening. Its prior exposure overrides the
+    # random assignment. Beyond cold-start capacity it must remain unused.
+    discussed = set(json.loads((ROOT / "configs/m2-discussed.json").read_text())["cold_only"])
+    forced = [r for r in rows if r["uid"] in discussed][: budget["cold"]]
+    others = [r for r in rows if r["uid"] not in discussed]
     sizes = {name: budget[name] for name in required}
-    sizes["unselected"] = len(rows) - target
-    selected = _draw(rows, sizes, rng)
+    sizes["cold"] -= len(forced)
+    if len(others) < target - len(forced):
+        raise ValueError("已讨论样本超过冷启动容量，需要更多未接触商品")
+    sizes["unselected"] = len(others) + len(forced) - target
+    selected = _draw(others, sizes, rng)
+    selected["cold"].extend(forced)
     result = {}
     for name in required:
         result[name] = []

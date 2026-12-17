@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NutriLoop · 标注与独立复核</title>
+  <link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#087965"/><path d="M10 15V9h6m4 0h6v6m0 6v6h-6m-4 0h-6v-6M15 22v-8l6 8v-8" stroke="#fff" stroke-width="2.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> NutriLoop <span>标注与复核</span></div>
+  <div id="status">正在核对任务</div>
+  <div class="tools"><button id="help">操作说明</button><button id="switch">切换成员</button></div>
+</header>
+<main>
+<section class="viewer">
+  <div class="tools bar">
+    <strong id="ident">包装原图</strong>
+    <div><button id="hand">拖动</button><button id="draw" class="selected">画框</button></div>
+    <div><button id="fit">全图</button><button id="tableView">看整表</button><button id="focus">看选中框</button></div>
+  </div>
+  <div id="stage">
+    <canvas id="canvas" aria-label="原图和当前区域框"></canvas>
+    <span id="empty">请选择成员编号</span>
+    <div class="zoom"><button id="less">−</button><span id="scale">100%</span><button id="more">＋</button><button id="boxes">隐藏其他框</button></div>
+  </div>
+  <div class="tools legend"><i class="c0">整表</i><i class="c1">基准</i><i class="c2">名称</i><i class="c3">含量</i><i class="c4">参考值</i><span id="pos"></span></div>
+</section>
+<aside>
+  <div class="workbar"><small id="role">等待进入</small><span id="queue"></span><button id="skip">暂看下一张 ›</button></div>
+  <div id="ret" hidden></div>
+  <h1 id="title">核对营养表</h1>
+  <p id="tip">点右侧单元格选择区域，在左图拖出新框。滚轮放大，按住空格拖动。</p>
+  <div class="gridTop"><button id="table" class="ctrl">整表范围</button><div id="header"></div></div>
+  <div class="gridRow gridHead"><span>名称</span><span>含量及单位</span><span>NRV%</span><span></span></div>
+  <div id="rows"></div>
+  <div class="tools actions" id="edit">
+    <button id="add">＋ 附加行</button><button id="unreadable">不可读</button><button id="clearBox">移除选框</button><button id="undo">撤销</button>
+  </div>
+  <div class="crop"><canvas id="crop" aria-label="选中框局部放大"></canvas><span id="cropInfo"></span></div>
+  <div id="decision">
+    <label class="check"><input type="checkbox" id="confirm"> 我已对照图片逐项核对文字、单位、百分比、框和对应行</label>
+    <textarea id="reason" placeholder="退回时请注明有分歧的行和需要修正的内容" maxlength="160" hidden></textarea>
+    <div class="bottom"><button id="return" hidden>退回修改</button><button id="submit" class="primary">提交标注</button></div>
+    <div id="message" role="status">只有提交成功后才保存。请勿使用他人编号。</div>
+  </div>
+</aside>
+</main>
+<footer><span>Open Food Facts contributors · CC BY-SA 3.0　匿名分时操作</span><span>Label Studio 公开接口 · 本机保存</span></footer>
+<dialog id="who">
+  <small>NutriLoop　/　小组工作台</small><h2>用自己的成员编号进入</h2>
+  <p>首次标注和复核必须分人。复核队列仅展示他人已提交的标注。看到错误先退回，原标注者修改后再复核。</p>
+  <div id="operators"><button data-op="01">成员 01</button><button data-op="02">成员 02</button><button data-op="03">成员 03</button></div>
+  <div class="bottom"><button id="doLabel" class="primary" disabled>开始标注</button><button id="doReview" disabled>独立复核</button></div>
+</dialog>
+<dialog id="guide">
+  <small>核查规则</small><h2>每个区域都要看原图</h2>
+  <ol>
+    <li>先点「整表范围」，在左图圈住整张表。选基准栏，框住「每100克」「每100毫升」「每份」等原文。若表上另给每份重量，优先使用含重量的完整表述。</li>
+    <li>点右侧输入框编辑，左图拖动可以重画该区域。名称、含量与单位、参考值各用一个框。不要漏掉小数点、小于号、单位和百分号。一格有且仅有一个区域。</li>
+    <li>画面上的框和文字是公开 OCR 给的建议。必须逐项校正。先完成五项，再补其他可见营养素。附加行没有百分比可留空。无法确认的核心字段切勿猜测，请暂看下一张并向负责人登记图片编号。</li>
+    <li>右侧彩色小点表示有框，空心圈表示缺框。按空格拖动或切换「拖动」移动图片。「看选中框」与下方放大窗可以核对小字。</li>
+    <li>提交后由不同成员逐张复核。复核模式只读，有误时写明原因并退回。未提交的编辑在换人或刷新后不会保留。</li>
+  </ol>
+  <button id="close" class="primary">知道了</button>
+</dialog>
+<script src="/app.js"></script>
+</body></html>

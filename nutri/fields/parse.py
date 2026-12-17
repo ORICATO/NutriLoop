@@ -46,7 +46,7 @@ UNITS = {
 NUMBER = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?"
 AMOUNT = re.compile(rf"([=<>≤≥]?)({NUMBER})([^()0-9.%<>≤≥,]+)(?:\(([^()]+)\))?")
 HEADER = re.compile(
-    r"每(份)?(?:\(?)([0-9]+(?:\.[0-9]+)?)(克|公克|g|毫升|ml)(?:\((g|ml)\))?\)?", re.I
+    r"每(份)?(?:\(?)([0-9]+(?:\.[0-9]+)?)(克|公克|g|毫升|ml)(?:\((g|ml|克|公克|毫升)\))?\)?", re.I
 )
 
 
@@ -66,6 +66,9 @@ def parse_basis(text):
     t = compact(text)
     if t == "每份":
         return Basis("serving", None, None)
+    # Some packages place the serving weight next to the title, e.g. 每份：30克.
+    if t.startswith("每份:"):
+        t = "每份" + t[3:]
     if t.count("(") != t.count(")"):
         return None
     m = HEADER.fullmatch(t)

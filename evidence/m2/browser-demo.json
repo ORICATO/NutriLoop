@@ -1,0 +1,27 @@
+{
+  "scope": "two_synthetic_exercises_only",
+  "human_reviewed": false,
+  "label_studio_projects": 2,
+  "submitted_before_restart": 2,
+  "restored_after_restart": 2,
+  "returns": 1,
+  "approved_in_sandbox": 2,
+  "passed_browser_checks": true,
+  "script_errors": [],
+  "browser": "151.0.7922.34",
+  "roles": {
+    "validation": {
+      "count": 1,
+      "fields": 5,
+      "version": "a99861b78271f085657818238abc9fe19040ddaf32c81b5d432e4d7f04b626f9",
+      "project_id": 1
+    },
+    "test": {
+      "count": 1,
+      "fields": 5,
+      "version": "d673d351cace9bb54a3defe99c39979ba4ac340d233ca160a1c23d14c70cfba8",
+      "project_id": 2
+    }
+  },
+  "real_tasks_created": 0
+}

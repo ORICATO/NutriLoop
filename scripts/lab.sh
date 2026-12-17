@@ -28,5 +28,7 @@ case "$mode" in
  roundtrip) exec "$py" -m scripts.roundtrip "$@" ;;
  screen) exec "$py" -m scripts.screen "$@" ;;
  split) exec "$py" -m scripts.split "$@" ;;
- *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split}'; exit 2 ;;
+ review) exec "$py" -m scripts.review "$@" ;;
+ m2) exec "$py" -m scripts.m2 "$@" ;;
+ *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2}'; exit 2 ;;
 esac

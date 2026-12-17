@@ -44,6 +44,8 @@ def validate_regions(sample, regions):
     if len(tables) != 1 or len(headers) != 1:
         raise ValueError("首版仅支持一张整表，一个基准")
     table = tables[0]
+    if table.readability != "readable":
+        raise ValueError("整表区域无法核对")
     names = [r for r in regions if r.kind == "name"]
     mapping = {r.row_id: r for r in names}
     if not names or None in mapping or len(mapping) != len(names):
@@ -65,11 +67,21 @@ def validate_regions(sample, regions):
             if (
                 r.row_id not in mapping
                 or r.basis_id != headers[0].region_id
-                or not same_line(mapping[r.row_id], r)
                 or (r.row_id, r.kind) in pairs
             ):
                 raise ValueError("行号、基准悬空或同行重复")
             pairs.add((r.row_id, r.kind))
+    # Independent reference annotations may be tilted or curved. Use the
+    # manually assigned rows, checking column order instead of forcing the
+    # ground truth to satisfy a horizontal model's matching heuristic.
+    for kind in ("amount", "reference_pct"):
+        column = sorted((r for r in regions if r.kind == kind), key=lambda r: mapping[r.row_id].y)
+        if any(a.y >= b.y for a, b in zip(column, column[1:])):
+            raise ValueError(
+                "同行标记与上下顺序冲突，请检查" + ("含量" if kind == "amount" else "百分比") + "列"
+            )
+        if len(column) < 3 and any(not same_line(mapping[r.row_id], r) for r in column):
+            raise ValueError("不足三行的零散框未与名称对齐")
     return parse(list(regions))
 
 

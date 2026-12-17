@@ -1,0 +1,4 @@
+{
+  "purpose": "Images already seen in development discussions may only enter cold start after a human keep vote. Never use for blind assessment.",
+  "cold_only": ["A0555"]
+}

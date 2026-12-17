@@ -14,7 +14,7 @@ from nutri.data.split import PROFILES, assert_disjoint, partition, representativ
 from nutri.fields.types import Sample
 from nutri.studio.client import digest
 from nutri.train.supervise import atomic_json
-from scripts.assets import sha
+from scripts.assets import ROOT, sha
 
 
 def partition_summary(queue, profile):
@@ -129,6 +129,10 @@ def freeze(queue, profile, seed):
                 groups=sum(counts.values()),
                 counts=counts,
                 hashes=hashes,
+                cold_only_ids=sorted(
+                    set(json.loads((ROOT / "configs/m2-discussed.json").read_text())["cold_only"])
+                    & {r["uid"] for r in data["cold"]}
+                ),
                 language={"zh": sum(counts.values())},
                 conditions=condition,
                 sources=dict(Counter(r["source_id"] for items in data.values() for r in items)),
