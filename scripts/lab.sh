@@ -25,5 +25,6 @@ case "$mode" in
  audit) exec "$py" -m scripts.audit_data "$@" ;;
  fields) exec "$py" -m scripts.field_check "$@" ;;
  m1) exec "$py" -m scripts.verify_m1 "$@" ;;
- *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1}'; exit 2 ;;
+ roundtrip) exec "$py" -m scripts.roundtrip "$@" ;;
+ *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip}'; exit 2 ;;
 esac

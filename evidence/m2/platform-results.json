@@ -1,0 +1,3025 @@
+{
+  "task": 1,
+  "project": 1,
+  "prediction": [
+    {
+      "id": "table",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 44.0625,
+        "y": 41.470588235294116,
+        "width": 36.953125,
+        "height": 20.88235294117647,
+        "rotation": 0,
+        "rectanglelabels": [
+          "table"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "basis",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 59.375,
+        "y": 45.23529411764706,
+        "width": 9.140625,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "basis"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "basis",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "basis",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "每100gp"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 48.294117647058826,
+        "width": 5.390625,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell1",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "能量"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r1"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 58.828125,
+        "y": 48.294117647058826,
+        "width": 9.609375,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell2",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "2334kJ"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r1"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 73.125,
+        "y": 48.23529411764706,
+        "width": 6.171875,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell3",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "28%"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r1"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 50.88235294117647,
+        "width": 7.578125,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell4",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "蛋白质"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r2"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 61.171875,
+        "y": 50.88235294117647,
+        "width": 7.421875,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell5",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "11.2g"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r2"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 73.4375,
+        "y": 50.76470588235294,
+        "width": 5.78125,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell6",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "19%"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r2"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 53.529411764705884,
+        "width": 5.390625,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell7",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "脂肪"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r3"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 60.9375,
+        "y": 53.529411764705884,
+        "width": 7.734375,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell8",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "49.8gp"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r3"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 73.359375,
+        "y": 53.470588235294116,
+        "width": 6.09375,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell9",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "83%"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r3"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 56.23529411764706,
+        "width": 11.875,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell10",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "碳水化合物"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r4"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 61.171875,
+        "y": 56.23529411764706,
+        "width": 7.578125,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell11",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "17.7g"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r4"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 74.84375,
+        "y": 56.1764705882353,
+        "width": 4.765625,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell12",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "6%"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r4"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 59.0,
+        "width": 3.28125,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell13",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "钠"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r5"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 58.515625,
+        "y": 59.0,
+        "width": 10.46875,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell14",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "2160mg"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r5"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 72.734375,
+        "y": 58.94117647058823,
+        "width": 7.03125,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell15",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "108%"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r5"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    }
+  ],
+  "before": [
+    {
+      "id": "table",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 44.0625,
+        "y": 41.470588235294116,
+        "width": 36.953125,
+        "height": 20.88235294117647,
+        "rotation": 0,
+        "rectanglelabels": [
+          "table"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "basis",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 59.375,
+        "y": 45.23529411764706,
+        "width": 9.140625,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "basis"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "basis",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "basis",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "每100gp"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 48.294117647058826,
+        "width": 5.390625,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell1",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "能量"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r1"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 58.828125,
+        "y": 48.294117647058826,
+        "width": 9.609375,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell2",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "2334kJ"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r1"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 73.125,
+        "y": 48.23529411764706,
+        "width": 6.171875,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell3",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "28%"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r1"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 50.88235294117647,
+        "width": 7.578125,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell4",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "蛋白质"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r2"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 61.171875,
+        "y": 50.88235294117647,
+        "width": 7.421875,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell5",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "11.2g"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r2"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 73.4375,
+        "y": 50.76470588235294,
+        "width": 5.78125,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell6",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "19%"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r2"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 53.529411764705884,
+        "width": 5.390625,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell7",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "脂肪"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r3"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 60.9375,
+        "y": 53.529411764705884,
+        "width": 7.734375,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell8",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "49.8gp"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r3"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 73.359375,
+        "y": 53.470588235294116,
+        "width": 6.09375,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell9",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "83%"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r3"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 56.23529411764706,
+        "width": 11.875,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell10",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "碳水化合物"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r4"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 61.171875,
+        "y": 56.23529411764706,
+        "width": 7.578125,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell11",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "17.7g"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r4"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 74.84375,
+        "y": 56.1764705882353,
+        "width": 4.765625,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell12",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "6%"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r4"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 59.0,
+        "width": 3.28125,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell13",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "钠"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r5"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 58.515625,
+        "y": 59.0,
+        "width": 10.46875,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell14",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "2160mg"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r5"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 72.734375,
+        "y": 58.94117647058823,
+        "width": 7.03125,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell15",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "108%"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r5"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    }
+  ],
+  "after": [
+    {
+      "id": "table",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 44.0625,
+        "y": 41.470588235294116,
+        "width": 36.953125,
+        "height": 20.88235294117647,
+        "rotation": 0,
+        "rectanglelabels": [
+          "table"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "basis",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 59.375,
+        "y": 45.23529411764706,
+        "width": 9.140625,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "basis"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "basis",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "basis",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "每100g"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 48.294117647058826,
+        "width": 5.390625,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell1",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "能量"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r1"
+        ]
+      }
+    },
+    {
+      "id": "cell1",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 58.828125,
+        "y": 48.294117647058826,
+        "width": 9.609375,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell2",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "2334kJ"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r1"
+        ]
+      }
+    },
+    {
+      "id": "cell2",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 73.125,
+        "y": 48.23529411764706,
+        "width": 6.171875,
+        "height": 2.5294117647058822,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell3",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "28%"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r1"
+        ]
+      }
+    },
+    {
+      "id": "cell3",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 50.88235294117647,
+        "width": 7.578125,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell4",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "蛋白质"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r2"
+        ]
+      }
+    },
+    {
+      "id": "cell4",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 61.171875,
+        "y": 50.88235294117647,
+        "width": 7.421875,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell5",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "11.2g"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r2"
+        ]
+      }
+    },
+    {
+      "id": "cell5",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 73.4375,
+        "y": 50.76470588235294,
+        "width": 5.78125,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell6",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "19%"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r2"
+        ]
+      }
+    },
+    {
+      "id": "cell6",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 53.529411764705884,
+        "width": 5.390625,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell7",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "脂肪"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r3"
+        ]
+      }
+    },
+    {
+      "id": "cell7",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 60.9375,
+        "y": 53.529411764705884,
+        "width": 7.734375,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell8",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "49.8g"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r3"
+        ]
+      }
+    },
+    {
+      "id": "cell8",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 73.359375,
+        "y": 53.470588235294116,
+        "width": 6.09375,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell9",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "83%"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r3"
+        ]
+      }
+    },
+    {
+      "id": "cell9",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 56.23529411764706,
+        "width": 11.875,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell10",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "碳水化合物"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r4"
+        ]
+      }
+    },
+    {
+      "id": "cell10",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 61.171875,
+        "y": 56.23529411764706,
+        "width": 7.578125,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell11",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "17.7g"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r4"
+        ]
+      }
+    },
+    {
+      "id": "cell11",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 74.84375,
+        "y": 56.1764705882353,
+        "width": 4.765625,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell12",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "6%"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r4"
+        ]
+      }
+    },
+    {
+      "id": "cell12",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 45.15625,
+        "y": 59.0,
+        "width": 3.28125,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "name"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell13",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "钠"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r5"
+        ]
+      }
+    },
+    {
+      "id": "cell13",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 58.515625,
+        "y": 59.0,
+        "width": 10.46875,
+        "height": 2.6470588235294117,
+        "rotation": 0,
+        "rectanglelabels": [
+          "amount"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell14",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "2160mg"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r5"
+        ]
+      }
+    },
+    {
+      "id": "cell14",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "box",
+      "to_name": "photo",
+      "type": "rectanglelabels",
+      "value": {
+        "x": 72.734375,
+        "y": 58.94117647058823,
+        "width": 7.03125,
+        "height": 2.7058823529411766,
+        "rotation": 0,
+        "rectanglelabels": [
+          "reference_pct"
+        ]
+      },
+      "original_width": 1280,
+      "original_height": 1700,
+      "image_rotation": 0
+    },
+    {
+      "id": "cell15",
+      "from_name": "readability",
+      "to_name": "photo",
+      "type": "choices",
+      "value": {
+        "choices": [
+          "readable"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "text",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "108%"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "row",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "r5"
+        ]
+      }
+    },
+    {
+      "id": "cell15",
+      "from_name": "basis_ref",
+      "to_name": "photo",
+      "type": "textarea",
+      "value": {
+        "text": [
+          "basis"
+        ]
+      }
+    }
+  ]
+}

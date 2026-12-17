@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parent": null,
+  "training_eligible": false,
+  "scope": "isolated_diagnostic",
+  "ids": [
+    "A4242"
+  ],
+  "stats": {
+    "images": 1,
+    "boxes": 17,
+    "readable_texts": 16,
+    "classes": {
+      "table": 1,
+      "basis": 1,
+      "name": 5,
+      "amount": 5,
+      "reference_pct": 5
+    },
+    "sources": {
+      "off-aws": 1
+    }
+  },
+  "classes": [
+    "table",
+    "basis",
+    "name",
+    "amount",
+    "reference_pct"
+  ],
+  "files": {
+    "annotations.jsonl": "8fcee934b4a30cb573c5e9378f3714ff99b1f2329992ec74eed986400802d12a",
+    "fields.jsonl": "8b9969b955ff194f552daa425511eb85cc25e00bc967b2367cffd7b0e570e683",
+    "images/A4242.png": "21bb433ab7c5f75ace03c08a33f9466633eed93b9ecedab7018b94f34ccc1dd4",
+    "labels/A4242.txt": "dedc790e7a2e3268a869de2d6336d105796407beb8b6b4514c0d6e3019de19e3",
+    "ocr/crops/A4242--basis.png": "50c89c330bdc987baaf2cfc041a5c63bbe94ffe8224b46d489e94aa34016ff71",
+    "ocr/crops/A4242--cell1.png": "a156565bd889b0420b20d5de56ad11b97e4cf5c071dfe17e3f8eca4c1ae7dacc",
+    "ocr/crops/A4242--cell10.png": "53fa2c6e8ee7a256bb82fe551cde051792ff917b7b9b57412aeb2016e033016f",
+    "ocr/crops/A4242--cell11.png": "e3be1db1d9a31be13d8dc298fc975663a286860e2c3c7dc5b68ae5a41ba9a49d",
+    "ocr/crops/A4242--cell12.png": "554ca8ec568fcda533c915028fa1222a2afc52f4468354fe0175eb8a647d184c",
+    "ocr/crops/A4242--cell13.png": "99145a622461901f1f49e5b52dcfe8eaa3bd1c24fdd8e57c23a0f66319acdc5f",
+    "ocr/crops/A4242--cell14.png": "519ccbd2a1aef1a9dde3fd264f1cc1fde10363514bf05cda551842baeb0943f6",
+    "ocr/crops/A4242--cell15.png": "cd5932de2ad390b45a043dbc4fdaab74a910116967fe9bf5c5ab2036f3d530c5",
+    "ocr/crops/A4242--cell2.png": "22264f5cb3d8b4d9a6840805122e73288002b20e821b3566c209e2c17c854bfc",
+    "ocr/crops/A4242--cell3.png": "0e8fe783f384c32cbd7a0f1744f391a7fc7351d087882b4ab1d719445d939e5f",
+    "ocr/crops/A4242--cell4.png": "27790f91d7818b645269adcb0d7820813570863a77d4ca2efa501233a46b72a6",
+    "ocr/crops/A4242--cell5.png": "5b3d32325a2efbe5832eee72e826484e5189bb108537a9e65e21fc8afbf5c61f",
+    "ocr/crops/A4242--cell6.png": "24b128353276d7d85d04c19fd79e56ee711fb69096435dae19e2a965ddf87c10",
+    "ocr/crops/A4242--cell7.png": "bdc30163e90c03350bd94b4526aca98224848fe467164d5f46de6b0c3c211542",
+    "ocr/crops/A4242--cell8.png": "2bb3f0c654df8cd3ab89922ef8b6576e4882bd43e0b55dcbb5119a82b5c6da67",
+    "ocr/crops/A4242--cell9.png": "47aa60a2046e8c1b689bd33483d543b2a31ef497402f671101200d43ad129a1f",
+    "rec_train.txt": "19ee8738f43b9245d5f336039295f2dcaa26a82c8c502c3acdd068ef88481b3f"
+  },
+  "version": "b0f1c0033cd71a33b86ececb3ff97ff0c4849f4f3da1d0da6bdd244ea982615d"
+}

@@ -1,0 +1,23 @@
+<View>
+  <Header value="营养成分表 · 先画整表与计量基准，再按行核对文字" />
+  <RectangleLabels name="box" toName="photo" strokeWidth="2" canRotate="false">
+    <Label value="table" background="#08776d" hotkey="1"/>
+    <Label value="basis" background="#8b5cf6" hotkey="2"/>
+    <Label value="name" background="#1971c2" hotkey="3"/>
+    <Label value="amount" background="#e16b16" hotkey="4"/>
+    <Label value="reference_pct" background="#b03678" hotkey="5"/>
+  </RectangleLabels>
+  <Image name="photo" value="$image" zoom="true" zoomControl="true" rotateControl="false"/>
+  <View style="background:#f2f7fa;padding:12px;border-radius:8px">
+    <Header value="已选区域 · 1 整表　2 基准　3 名称　4 含量和单位　5 参考值百分比" />
+    <Choices name="readability" toName="photo" choice="single" perRegion="true" showInline="true">
+      <Choice value="readable"/>
+      <Choice value="unreadable"/>
+    </Choices>
+    <Header value="转写原文，保留单位、小数点、比较符和百分号。整表或不可读时留空" size="5"/>
+    <TextArea name="text" toName="photo" perRegion="true" rows="1" editable="true" maxSubmissions="1" placeholder="如 8.4 克"/>
+    <Header value="同行使用相同行号，例如 r2。整表和基准不填。单表基准编号可自动补齐" size="5"/>
+    <TextArea name="row" toName="photo" perRegion="true" rows="1" editable="true" maxSubmissions="1" placeholder="行号"/>
+    <TextArea name="basis_ref" toName="photo" perRegion="true" rows="1" editable="true" maxSubmissions="1" placeholder="关联基准区域 ID"/>
+  </View>
+</View>

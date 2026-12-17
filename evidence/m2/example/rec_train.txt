@@ -1,0 +1,16 @@
+ocr/crops/A4242--basis.png	每100g
+ocr/crops/A4242--cell1.png	能量
+ocr/crops/A4242--cell10.png	碳水化合物
+ocr/crops/A4242--cell11.png	17.7g
+ocr/crops/A4242--cell12.png	6%
+ocr/crops/A4242--cell13.png	钠
+ocr/crops/A4242--cell14.png	2160mg
+ocr/crops/A4242--cell15.png	108%
+ocr/crops/A4242--cell2.png	2334kJ
+ocr/crops/A4242--cell3.png	28%
+ocr/crops/A4242--cell4.png	蛋白质
+ocr/crops/A4242--cell5.png	11.2g
+ocr/crops/A4242--cell6.png	19%
+ocr/crops/A4242--cell7.png	脂肪
+ocr/crops/A4242--cell8.png	49.8g
+ocr/crops/A4242--cell9.png	83%

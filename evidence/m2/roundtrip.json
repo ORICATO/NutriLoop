@@ -1,0 +1,69 @@
+{
+  "stage": "M2",
+  "when": "2026-12-17T13:56:40.163916+08:00",
+  "sample": "A4242",
+  "method": "scripted_public_api",
+  "human_reviewed": false,
+  "training_eligible": false,
+  "project_id": 1,
+  "task_id": 1,
+  "prediction_id": 1,
+  "annotation_id": 1,
+  "protocol": "linked",
+  "connection_detail": "Label Studio POST /api/ml/ HTTP 403",
+  "registered_backends": [
+    {
+      "id": 1,
+      "state": "CO",
+      "model_version": "m2-off-ocr-fixed-boxes-v1"
+    }
+  ],
+  "backend_requests": {
+    "health": 3,
+    "setup": 3,
+    "predict": 1,
+    "media": 1
+  },
+  "version": "m2-off-ocr-fixed-boxes-v1",
+  "score_kind": "aligned_word_coverage",
+  "score": 1.0,
+  "annotation_before_sha256": "7605314308dd814b31c1e82c65537b2b40a8010bfdd1c6a105fe90737eeed1e9",
+  "annotation_after_sha256": "5af5b4065f5b87b844879b39a83979596596c5c05ff18e450fc06da0edbe0681",
+  "corrections": [
+    {
+      "region": "basis",
+      "kind": "basis",
+      "before": "每100gp",
+      "after": "每100g"
+    },
+    {
+      "region": "cell8",
+      "kind": "amount",
+      "before": "49.8gp",
+      "after": "49.8g"
+    }
+  ],
+  "platform_error_px": 0.0,
+  "yolo_error_px": 1.0499991276446963e-07,
+  "exact_text_matches": 16,
+  "fields": 5,
+  "stats": {
+    "images": 1,
+    "boxes": 17,
+    "readable_texts": 16,
+    "classes": {
+      "table": 1,
+      "basis": 1,
+      "name": 5,
+      "amount": 5,
+      "reference_pct": 5
+    },
+    "sources": {
+      "off-aws": 1
+    }
+  },
+  "raw_sha256": "61ef5d287fd22fa809cf6c908c17d99b7c859d7272a2e068493ade91536d7081",
+  "sanitized_sha256": "21bb433ab7c5f75ace03c08a33f9466633eed93b9ecedab7018b94f34ccc1dd4",
+  "diagnostic_version": "b0f1c0033cd71a33b86ececb3ff97ff0c4849f4f3da1d0da6bdd244ea982615d",
+  "platform_results_sha256": "7466fa724cfc3699d7e35fad58d4dd99f39ff3288e0915e60e2e133e36723c93"
+}
