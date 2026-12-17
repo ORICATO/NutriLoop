@@ -1,0 +1,115 @@
+{
+  "verified": "2026-12-17T13:08:27.181002+08:00",
+  "scope": "M1 on the same Windows + WSL2 workstation",
+  "environment": "four new virtual environments in a dedicated local directory",
+  "uv_offline": true,
+  "mirror": "https://mirrors.aliyun.com/pypi/simple",
+  "paddle_source": "https://paddle-whl.cdn.bcebos.com/stable/cu126/paddlepaddle-gpu/paddlepaddle_gpu-3.2.2-cp312-cp312-linux_x86_64.whl",
+  "reused": [
+    "local uv package cache",
+    "public source files",
+    "official pretrained weights",
+    "official PaddleOCR source archive"
+  ],
+  "dependencies": {
+    "web": {
+      "packages": 43,
+      "sha256": "b8554c4b94806c01f5c9061848a3fcb228513b17c7c500deea59f589f159b2ba",
+      "lock_matches": true
+    },
+    "ls": {
+      "packages": 158,
+      "sha256": "7b14bbdd0ea48e611c3d4d4a03866c693f8295a4e0272b844533f9c10c4fe7af",
+      "lock_matches": true
+    },
+    "det": {
+      "packages": 64,
+      "sha256": "91e57b2e87d378b62fc7b07e3b31493dceec0da88f7d0790bae1d19e2721ffc0",
+      "lock_matches": true
+    },
+    "rec": {
+      "packages": 62,
+      "sha256": "a17eee8334f34043f64d60316186ced49876f18f7617087eef99ee8befa6acc6",
+      "lock_matches": true
+    }
+  },
+  "bootstrap_log_sha256": "fc9cb03ccea314e1d7470065ee017ce0e62fa301171558d5403ebfdd1a3c915a",
+  "models": {
+    "primary": {
+      "torch": {
+        "model": "YOLO11n",
+        "device": "gpu",
+        "updated_tensors": 215,
+        "resumed_updated_tensors": 226,
+        "optimizer_tensors": 255,
+        "optimizer_saved_sha256": "0478f2916dc8cfa1bf8518b0b12fb8ee3b2de5aa381c78e1e9192893b21a5e1b",
+        "optimizer_loaded_sha256": "0478f2916dc8cfa1bf8518b0b12fb8ee3b2de5aa381c78e1e9192893b21a5e1b",
+        "inference_max_abs_diff": 0.0,
+        "peak_allocated_bytes": 191899648,
+        "duration_s": 7.969,
+        "save_s": 0.06608920999997281,
+        "restore_s": 0.2319606310000495,
+        "process_exited": true
+      },
+      "paddle": {
+        "model": "PP-OCRv5_mobile_rec/CTC",
+        "device": "gpu",
+        "updated_tensors": 580,
+        "resumed_updated_tensors": 575,
+        "optimizer_tensors": 2328,
+        "optimizer_saved_sha256": "26fd75f30ff1d0a47982d360312346dc81f69d0f1c8b07e9818011ba6dc309c4",
+        "optimizer_loaded_sha256": "26fd75f30ff1d0a47982d360312346dc81f69d0f1c8b07e9818011ba6dc309c4",
+        "inference_max_abs_diff": 0.0,
+        "peak_allocated_bytes": 463369472,
+        "duration_s": 6.902,
+        "save_s": 0.3163669840000125,
+        "restore_s": 0.41852179299996806,
+        "process_exited": true
+      }
+    },
+    "rebuild": {
+      "torch": {
+        "model": "YOLO11n",
+        "device": "gpu",
+        "updated_tensors": 215,
+        "resumed_updated_tensors": 226,
+        "optimizer_tensors": 255,
+        "optimizer_saved_sha256": "2ee38a99fe3d796779ea000daa9aa85ebac6f76ee54d3212c084993a9c6b9e04",
+        "optimizer_loaded_sha256": "2ee38a99fe3d796779ea000daa9aa85ebac6f76ee54d3212c084993a9c6b9e04",
+        "inference_max_abs_diff": 0.0,
+        "peak_allocated_bytes": 191899648,
+        "duration_s": 7.65,
+        "save_s": 0.05913551599996936,
+        "restore_s": 0.2177913030000127,
+        "process_exited": true
+      },
+      "paddle": {
+        "model": "PP-OCRv5_mobile_rec/CTC",
+        "device": "gpu",
+        "updated_tensors": 580,
+        "resumed_updated_tensors": 575,
+        "optimizer_tensors": 2328,
+        "optimizer_saved_sha256": "26fd75f30ff1d0a47982d360312346dc81f69d0f1c8b07e9818011ba6dc309c4",
+        "optimizer_loaded_sha256": "26fd75f30ff1d0a47982d360312346dc81f69d0f1c8b07e9818011ba6dc309c4",
+        "inference_max_abs_diff": 0.0,
+        "peak_allocated_bytes": 463369472,
+        "duration_s": 6.561,
+        "save_s": 0.29683615699991606,
+        "restore_s": 0.35936994500002584,
+        "process_exited": true
+      }
+    }
+  },
+  "duplicate_audits_verified": [
+    "quality.json",
+    "sample-review.csv",
+    "sources.csv",
+    "rights.csv",
+    "screening.csv",
+    "development-exclusions.csv",
+    "synthetic-fields.json"
+  ],
+  "identical_dev_cell_file": true,
+  "clean_local_receipt": "3bba500b10b1e97779ee65859fbfb2621aad620ae58d9cf3d5fe592c28b799d8",
+  "code_sha256": "143b93c47a896d0292e14fa5a5b432d7377dfd7f2fc9cc24cae55e4097753ac3"
+}

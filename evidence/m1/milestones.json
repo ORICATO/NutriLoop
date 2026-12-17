@@ -1,9 +1,12 @@
 {
   "stage": "M1",
   "state": "verified",
-  "when": "2026-12-16T23:55:32.900727+08:00",
+  "when": "2026-12-17T13:09:58.239746+08:00",
   "refreshed": false,
-  "tests_passed": 104,
+  "tests_passed": 124,
+  "code_sha256": "143b93c47a896d0292e14fa5a5b432d7377dfd7f2fc9cc24cae55e4097753ac3",
+  "required_tests_sha256": "b8f8be692e2256a1a972ff713e2cc361a2100e9d3f5c2d87901d22936347704a",
+  "test_identities_sha256": "e1ef32a45ba49efbb43560fea08827434e5a23364f455bd5e3f194a1be86b009",
   "actual": {
     "next": "M2",
     "eligible_for_training": 0,
@@ -33,14 +36,14 @@
     "screening.csv": "9b441e86aaf7f8dffd2f826f9c7b24f96c000a9d68d3d97ccc9401c38f64fc59",
     "development-exclusions.csv": "1f0a5e87c06d55e483f331995dd234ba9d8bd1ae6b680406ea61f6f56614466a",
     "synthetic-fields.json": "9c27960f7e05ca69cafee18736fa7cf50113cfd63b5085002099cb8c55a4819a",
-    "host.json": "37695d6853c4120171a86233cb3309c18552a9c3e4d387aa8cfcc9e2cb83db23",
+    "host.json": "31a7e41b1f4bae74141068c68b6a110df556469cca1ebcb8eab0bb4f87dd8547",
     "platform.json": "e1a900a2a69230aa654c6b8fff88c8f75d827bf428e8943d5d2356d6a956f1d3",
     "dev-cells.json": "ee49dbc5f482e55dbcd5af10d284af251f52e78d3af0f539efa79fe04e0d46bb",
     "objects.csv.gz": "736d9fa3f9d0c50f9ac944a234430fe94a7ecb244552b8722766e60d8c6cbe61",
     "official-exclusions.json": "44d1d1868582fcc521c5206e0162b4910539cbf8d9454b87790e75305c39994d"
   },
   "local_proof": {
-    "host.json": "7cccd5ab0ab5299425f90e84a3b216c8e5cfe18332bb65428b51bed0c8b27dd6",
+    "host.json": "b0130e86f6e9aad733fa70dadd161e078599ce398ebf8ad694e43704ae969d46",
     "platform.json": "e1a900a2a69230aa654c6b8fff88c8f75d827bf428e8943d5d2356d6a956f1d3",
     "dev-cells.json": "ee49dbc5f482e55dbcd5af10d284af251f52e78d3af0f539efa79fe04e0d46bb"
   },

@@ -158,6 +158,9 @@ def validate_results(record, device):
             and r.get("resumed_step") == 1
             and r.get("steps") == 2
             and r.get("optimizer_restored")
+            and r.get("optimizer_tensors", 0) > 0
+            and len(r.get("optimizer_saved_sha256", "")) == 64
+            and r.get("optimizer_saved_sha256") == r.get("optimizer_loaded_sha256")
             and r.get("inference_max_abs_diff", 1) < 1e-5
             and r.get("checkpoint_bytes", 0) > 0
             and all(math.isfinite(r[k]) and r[k] > 0 for k in ("loss", "resumed_loss", "grad_norm"))

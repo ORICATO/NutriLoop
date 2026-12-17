@@ -54,8 +54,14 @@ def compact(text):
     return "".join(unicodedata.normalize("NFKC", text).split())
 
 
+def separated_digits(text):
+    # Check before removing spaces. Full-width numerals may otherwise merge into a
+    # plausible but wrong tenfold amount, serving weight, or reference percentage.
+    return bool(re.search(r"[0-9]\s+[0-9]", unicodedata.normalize("NFKC", text)))
+
+
 def parse_basis(text):
-    if re.search(r"[0-9]\s+[0-9]", text):
+    if separated_digits(text):
         return None
     t = compact(text)
     if t == "每份":
@@ -77,7 +83,7 @@ def parse_basis(text):
 
 def parse_amount(text):
     # A missing decimal point or OCR split inside a number must not become a larger value.
-    if re.search(r"[0-9]\s+[0-9]", text):
+    if separated_digits(text):
         return None
     m = AMOUNT.fullmatch(compact(text))
     if not m:
@@ -180,8 +186,11 @@ def parse(regions: list[Region]) -> list[Field]:
         if cell and header:
             if cell.x <= name.x or abs(cell.x - header.x) > 0.6 * max(cell.width, header.width):
                 issues.append("amount_column")
-            if name.row_id and cell.row_id and name.row_id != cell.row_id:
-                issues.append("row_conflict")
+        # A missing name-row ID cannot override explicit contradictions elsewhere.
+        row_ids = {r.row_id for r in (name, cell, pct) if r and r.row_id}
+        if len(row_ids) > 1:
+            issues.append("row_conflict")
+            refstatus = "review"
         op = value = unit = None
         if status == "ok" and cell:
             parsed = parse_amount(cell.text)
@@ -207,7 +216,7 @@ def parse(regions: list[Region]) -> list[Field]:
                 or table.readability != "readable"
                 or name.readability != "readable"
                 or (name.basis_id and name.basis_id != header.region_id)
-                or re.search(r"[0-9]\s+[0-9]", pct.text)
+                or separated_digits(pct.text)
                 or pct.x <= max(name.x, header.x, cell.x if cell else 0)
                 or (pct.basis_id and pct.basis_id != header.region_id)
                 or (name.row_id and pct.row_id and pct.row_id != name.row_id)

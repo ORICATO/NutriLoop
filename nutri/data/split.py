@@ -7,7 +7,11 @@ def assert_disjoint(parts):
     seen = {}
     for use, records in parts.items():
         for r in records:
-            if r.get("official_holdout") or r.get("source_split") in {"test", "val", "validation"}:
+            if (
+                r.get("quarantined")
+                or r.get("official_holdout")
+                or r.get("source_split") in {"test", "val", "validation"}
+            ):
                 raise ValueError("原始保留样本须隔离")
             if r.get("audit_viewed") and use not in {"cold", "development"}:
                 raise ValueError("已看过的审计图仅限开发或冷启动")

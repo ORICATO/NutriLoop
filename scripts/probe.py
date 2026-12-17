@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -20,6 +21,44 @@ from scripts.assets import HOME, INDEX, OCR_DIR, sha, validate
 VENDOR = HOME / "vendor" / OCR_DIR
 CHARS = "能量蛋白质脂肪碳水化合物钠毫升千克每份0123456789.mgkJ%<"
 SEED = 17
+
+
+def optimizer_signature(state):
+    """Hash every slot by key, dtype, shape and value before and after reload."""
+    digest = hashlib.sha256()
+    count = 0
+
+    def visit(path, value):
+        nonlocal count
+        if isinstance(value, dict):
+            for key in sorted(value, key=str):
+                visit(path + [str(key)], value[key])
+            return
+        if hasattr(value, "detach"):
+            value = value.detach().cpu().numpy()
+        arr = np.ascontiguousarray(value)
+        if arr.dtype.kind not in "iufb" or not np.isfinite(arr).all():
+            raise ValueError(f"优化器状态有误 {path}")
+        digest.update(json.dumps([path, arr.dtype.str, list(arr.shape)]).encode())
+        digest.update(memoryview(arr).cast("B"))
+        count += 1
+
+    visit([], state)
+    if not count:
+        raise ValueError("优化器状态为空")
+    return {"tensors": count, "sha256": digest.hexdigest()}
+
+
+def optimizer_evidence(before, state):
+    restored = optimizer_signature(state)
+    if restored != before:
+        raise ValueError("第二步开始前，优化器状态未完全恢复")
+    return dict(
+        optimizer_restored=True,
+        optimizer_tensors=before["tensors"],
+        optimizer_saved_sha256=before["sha256"],
+        optimizer_loaded_sha256=restored["sha256"],
+    )
 
 
 def gpu_granted():
@@ -111,6 +150,7 @@ def _yolo_probe(path, device):
     loss, norm = update(model, opt)
     changed = sum(not torch.equal(v, before[k]) for k, v in model.named_parameters() if k in before)
     output = infer(model)
+    original = optimizer_signature(opt.state_dict()["state"])
     save_start = time.perf_counter()
     torch.save({"net": model.state_dict(), "optimizer": opt.state_dict(), "step": 1}, path)
     load_start = time.perf_counter()
@@ -119,6 +159,7 @@ def _yolo_probe(path, device):
     net.load_state_dict(loaded["net"])
     optimizer = torch.optim.SGD(net.parameters(), lr=1.0e-5, momentum=0.9)
     optimizer.load_state_dict(loaded["optimizer"])
+    proof = optimizer_evidence(original, optimizer.state_dict()["state"])
     if device == "gpu":
         torch.cuda.synchronize()
     restored_at = time.perf_counter()
@@ -141,7 +182,7 @@ def _yolo_probe(path, device):
         pretrained_tensors=len(pretrained),
         updated_tensors=changed,
         resumed_step=loaded["step"],
-        optimizer_restored=bool(optimizer.state),
+        **proof,
         resumed_updated_tensors=resumed,
         save_s=load_start - save_start,
         restore_s=restored_at - load_start,
@@ -255,6 +296,7 @@ def _paddle_probe(path, device):
         not np.array_equal(v.numpy(), before[k]) for k, v in net.named_parameters() if k in before
     )
     output = predict(net)
+    original = optimizer_signature(opt.state_dict())
     save_start = time.perf_counter()
     paddle.save({"net": net.state_dict(), "optimizer": opt.state_dict(), "step": 1}, str(path))
     load_start = time.perf_counter()
@@ -267,6 +309,7 @@ def _paddle_probe(path, device):
     with paddle.utils.unique_name.guard():
         opt = optimizer(net)
         opt.set_state_dict(saved["optimizer"])
+        proof = optimizer_evidence(original, opt.state_dict())
         if device == "gpu":
             paddle.device.cuda.synchronize()
         restored_at = time.perf_counter()
@@ -291,8 +334,7 @@ def _paddle_probe(path, device):
         pretrained_tensors=len(net.state_dict()),
         updated_tensors=changed,
         resumed_step=saved["step"],
-        optimizer_restored=bool(saved["optimizer"])
-        and set(opt.state_dict()) == set(saved["optimizer"]),
+        **proof,
         resumed_updated_tensors=resumed,
         save_s=load_start - save_start,
         restore_s=restored_at - load_start,
