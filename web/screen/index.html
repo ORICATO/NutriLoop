@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NutriLoop · 商品筛查</title>
+  <link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#087965"/><path d="M10 15V9h6m4 0h6v6m0 6v6h-6m-4 0h-6v-6M15 22v-8l6 8v-8" stroke="#fff" stroke-width="2.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> NutriLoop <span>商品筛查</span></div>
+    <nav><button id="help">筛查标准</button><button id="person">选择成员</button></nav>
+  </header>
+  <main>
+    <div class="progressbar">
+      <div class="numbers"><span>已合格</span> <b id="kept">0</b> <span id="target"> / 240</span></div>
+      <div class="track"><i id="progress"></i></div>
+      <div id="summary">正在读取本机任务…</div>
+    </div>
+    <div class="workspace">
+      <section class="viewer">
+        <div class="tools">
+          <div class="group"><select id="mode" aria-label="任务筛选"><option value="pending">待筛选</option><option value="later">待商量</option><option value="kept">合格</option><option value="rejected">不合格</option><option value="all">全部记录</option></select>
+            <input id="find" placeholder="查编号" maxlength="5" aria-label="按图片编号查找">
+          </div>
+          <div class="group"><button id="prev" title="上一张">‹</button><span id="pos">—</span><button id="next" title="下一张">›</button></div>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="canvas" aria-label="食品包装照片，可滚轮缩放、拖动查看"></canvas>
+          <div id="load">正在读取…</div><div class="idTag" id="idTag"></div>
+          <div class="floatgroup">
+            <button id="less" aria-label="缩小">−</button><button id="fit" title="缩放至合适大小">适应</button><button id="more" aria-label="放大">＋</button>
+            <span class="divider"></span><button id="rotate" title="顺时针转正">↻ 转正</button>
+            <button id="mask" title="在照片上拖出需要遮挡的区域">框选遮挡</button><button id="unmask">撤销框</button>
+          </div>
+        </div>
+        <div class="film" id="film"></div>
+      </section>
+      <aside>
+        <div class="asidehead"><small>筛图 · 第一步</small><span id="level"></span></div>
+        <h1>这张图适合入选吗？</h1>
+        <ul class="rules">
+          <li>中文表即可，无需英文。表外还看得见配料、包装图案或袋身。只有表格特写选「仅表格」。</li>
+          <li>计量基准、单列含量、NRV% 清晰，能读出能量、蛋白质、脂肪、碳水化合物和钠。</li>
+          <li>已转正。人脸、个人联系方式、屏幕等无关信息已框选遮挡。</li>
+        </ul>
+        <div class="section"><h2>主要拍摄条件 <em>选最明显的一项</em></h2>
+          <div class="chips" id="conditions"></div></div>
+        <div class="section">
+          <h2>不合格原因 <em>淘汰时必选</em></h2><div class="chips" id="reasons"></div>
+        </div>
+        <label for="note">备注 <em>重复商品可写另一张的编号</em></label>
+        <input id="note" placeholder="可不填，请勿抄录个人信息" maxlength="100" autocomplete="off">
+        <div class="actions">
+          <button id="accept">合格，保存下一张 <kbd>1</kbd></button>
+          <button id="reject">不合格 <kbd>2</kbd></button>
+          <button id="later">待商量 <kbd>3</kbd></button>
+        </div>
+        <div id="saved" role="status">每次提交都会自动保存</div>
+        <div class="minor"><button id="undo" disabled>撤销上次提交</button><button id="switch">换人 / 暂停</button></div>
+      </aside>
+    </div>
+    <footer><span>Open Food Facts contributors · CC BY-SA 3.0　仅供本机筛选</span><span id="foot">筛查记录与标注真值分开保存</span></footer>
+  </main>
+  <dialog id="who">
+    <small>NutriLoop　/　小组工作台</small><h2>选择你的成员编号</h2>
+    <p>三位成员各固定一个编号，换人时点「换人 / 暂停」。第一次只选图片，不需要输入营养值或画营养框。</p>
+    <div id="operators"><button data-op="01">成员 01</button><button data-op="02">成员 02</button><button data-op="03">成员 03</button></div>
+    <p class="hint">合格 240 款后先停止筛图，等待商品分区确认。</p>
+  </dialog>
+  <dialog id="guide"><small>质量检查</small><h2>怎样判断合格</h2>
+    <p>不要求拍完整个袋子或瓶子。能看到配料表、包装图案、说明或瓶身等表外信息即可。营养表只有中文完全可以，不需要英文。每份、每百克和每百毫升都可以。允许有额外营养素，五项核心营养素须齐全。只有盐、没有钠时不通过。</p>
+    <p>只拍表格、同图多表、两列含量或被贴纸覆盖的中文表应排除。反光和弯曲本身无需排除，放大后仍能读清就可保留。近似商品、难以判断的隐私信息选「待商量」。</p>
+    <p>滚轮放大，拖动画面，双击重置。点「转正」使文字朝上。要遮挡时点「框选遮挡」再拖动，不要挡住营养表。小键盘或数字键 1 / 2 / 3 对应合格、不合格、待商量。筛选状态可在照片左上方切换。</p>
+    <button id="closeHelp">知道了</button>
+  </dialog>
+  <script src="/app.js"></script>
+</body></html>
