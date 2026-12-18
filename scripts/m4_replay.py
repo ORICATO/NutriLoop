@@ -64,10 +64,23 @@ def copied(home, work, relative):
 
 
 def target(n, arm, seed, home=HOME):
-    tag(n)
-    if arm not in ARMS or type(seed) is not int or seed not in SEEDS:
+    if (
+        type(n) is not int
+        or type(seed) is not int
+        or seed not in SEEDS
+        or arm not in (("R0",) if n == 0 else ARMS)
+    ):
         raise ValueError("必须指定一种策略和一个正式种子")
-    slot = previous_round(n, home)["arms"][str(seed)][arm]
+    if n == 0:
+        model = read(home / "audit/m3/baseline-models.json")["models"][str(seed)]
+        (slot,) = [
+            r
+            for r in read(home / "audit/m3/baseline-validation.json")["models"]
+            if r["model"] == model
+        ]
+    else:
+        tag(n)
+        slot = previous_round(n, home)["arms"][str(seed)][arm]
     card = read_card(slot["model"], home)
     folder = home / "runs/m3" / card["binding"] / "validation"
     record = read(folder / "metrics.json")
@@ -77,7 +90,9 @@ def target(n, arm, seed, home=HOME):
         or record["seed"] != seed
         or record["images"] != 30
         or record["scope"] != "validation"
-        or card["strategy"] != arm
+        or card.get("strategy", "R0") != arm
+        or card.get("round", 0) != n
+        or card["mode"] != ("baseline" if n == 0 else "evolution")
         or record["version"] != card["recipe"]["validation"]["version"]
         or record["outputs_sha256"] != slot["outputs_sha256"]
     ):
@@ -220,7 +235,7 @@ def replay(n, arm, seed, home=HOME):
             original_latency=record["latency"]["elapsed_ms"],
             replay_latency=actual["latency"]["elapsed_ms"],
         )
-    location = home / "audit/m4" / tag(n) / f"replay-{arm}-{seed}.json"
+    location = home / "audit/m4" / ("R0" if n == 0 else tag(n)) / f"replay-{arm}-{seed}.json"
     atomic_json(location, receipt)
     return receipt
 
@@ -256,8 +271,8 @@ def display(result):
 if __name__ == "__main__":
     os.umask(0o077)
     p = argparse.ArgumentParser()
-    p.add_argument("round", type=int, choices=(1, 2, 3))
-    p.add_argument("arm", choices=ARMS)
+    p.add_argument("round", type=int, choices=(0, 1, 2, 3))
+    p.add_argument("arm", choices=("R0", *ARMS))
     p.add_argument("seed", type=int, choices=SEEDS)
     args = p.parse_args()
     try:
