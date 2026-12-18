@@ -80,3 +80,51 @@ def test_archive_paths_cannot_escape_sandbox(tmp_path):
     ):
         with pytest.raises(ValueError):
             copied(local, dest, bad)
+
+
+def test_demo_cli_is_pinned_before_looking_at_the_final_results():
+    from scripts.assets import ROOT
+    from scripts.m4_replay import display
+
+    entry = (ROOT / "M4-重放验证.cmd").read_text()
+    assert "bash scripts/lab.sh m4-replay 3 B 17" in entry
+    assert " train" not in entry and "deploy" not in entry
+    evidence = dict(
+        model="aa" * 32,
+        round=3,
+        strategy="B",
+        seed=17,
+        images=30,
+        fields=150,
+        code="cc" * 20,
+        dataset="dd" * 32,
+        config="bb" * 32,
+        validation="ee" * 32,
+        checks={"map50": True},
+        map50=0.9782,
+        text_accuracy=0.9696,
+        field_f1=0.7531,
+        original_latency={"p95_ms": 423.23},
+        replay_latency={"p50_ms": 269, "p95_ms": 505.7},
+        scope="validation",
+    )
+    label = display(evidence)
+    for content in (
+        "R3",
+        "B",
+        "17",
+        "30",
+        "150",
+        "97.82%",
+        "96.96%",
+        "75.31%",
+        "505.7",
+        "423.2",
+        "验证集",
+    ):
+        assert content in label
+    for key in ("model", "code", "config", "dataset"):
+        assert evidence[key] in label
+    for incorrect in (dict(checks={"map50": False}), dict(scope="test")):
+        with pytest.raises(ValueError):
+            display(dict(evidence, **incorrect))

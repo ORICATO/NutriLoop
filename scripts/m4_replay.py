@@ -225,6 +225,34 @@ def replay(n, arm, seed, home=HOME):
     return receipt
 
 
+def display(result):
+    """The console keeps the complete reproduction triple visible at the defense."""
+    if (
+        result["scope"] != "validation"
+        or not result["checks"]
+        or not all(result["checks"].values())
+        or result["images"] != 30
+        or result["fields"] != 150
+    ):
+        raise ValueError("重放回执不完整")
+    original = result["original_latency"]["p95_ms"]
+    reproduced = result["replay_latency"]
+    return "\n".join(
+        [
+            f"R{result['round']} · {result['strategy']} · 种子 {result['seed']} · 验证集重放通过",
+            f"验证 {result['images']} 张，{result['fields']} 个字段，{len(result['checks'])} 项非计时核查一致。",
+            f"五类 mAP@0.5  {result['map50']:.2%}    人工框文本准确率  {result['text_accuracy']:.2%}    字段 F1  {result['field_f1']:.2%}",
+            f"重放 P50 / P95  {reproduced['p50_ms']:.1f} / {reproduced['p95_ms']:.1f} ms    原始 P95  {original:.1f} ms",
+            f"模型版本    {result['model']}",
+            f"数据集版本  {result['dataset']}",
+            f"训练配置    {result['config']}",
+            f"代码提交    {result['code']}",
+            f"验证集版本  {result['validation']}",
+            "使用已有权重独立推理，未训练、未切换服务、未评估锁定测试集。",
+        ]
+    )
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     p = argparse.ArgumentParser()
@@ -232,7 +260,8 @@ if __name__ == "__main__":
     p.add_argument("arm", choices=ARMS)
     p.add_argument("seed", type=int, choices=SEEDS)
     args = p.parse_args()
-    result = replay(args.round, args.arm, args.seed)
-    print(
-        f"R{args.round} {args.arm} {args.seed} · 30 张验证图重放一致，字段 F1 {result['field_f1']:.2%}"
-    )
+    try:
+        result = replay(args.round, args.arm, args.seed)
+    except BlockingIOError:
+        raise SystemExit("显卡正由项目中的其他任务使用。请等待当前任务结束后重试。") from None
+    print(display(result))
