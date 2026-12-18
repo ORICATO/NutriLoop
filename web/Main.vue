@@ -5,6 +5,7 @@ import {ScanLine, Layers, Inbox, ArrowRight, ArrowUpFromLine, SquareDashed, Circ
   ChevronDown, Database, FileSearch, ZoomIn, LoaderCircle, ShieldCheck, Cpu, ExternalLink, Flag, CheckCircle2,
   ScanSearch, ArrowUpRight, FlaskConical, History, ChartNoAxesColumn, ChevronRight, Info, RotateCcw} from 'lucide-vue-next'
 import Photo from './Photo.vue'
+import Timing from './Timing.vue'
 
 const labels={energy:'能量',protein:'蛋白质',fat:'脂肪',carbohydrate:'碳水化合物',sodium:'钠'}
 const kinds={table:'整表',basis:'基准',name:'名称',amount:'含量',reference_pct:'参考值'}
@@ -14,7 +15,7 @@ const issues={missing_name:'未找到名称',duplicate_name:'名称重复',inval
     reference_unreadable:'NRV 难辨',amount_unreadable:'含量难辨',row_conflict:'行号冲突'}
 const reasons={missing_table:'整表未识别',missing:'漏行或漏项',row:'行列错位',decimal:'小数点错误',unit:'单位有误',basis:'计量基准有误',text:'文字或数值错误',box:'框的位置有误',other:'其他问题'}
 const states={pending:'等待同步',submitted:'待复核',reviewed:'已复核',excluded:'已排除'}
-const pages=[{id:'scan',name:'图像识别',icon:ScanLine},{id:'compare',name:'商品对比',icon:ArrowLeftRight},{id:'queue',name:'反馈队列',icon:Inbox},{id:'models',name:'模型基线',icon:ChartNoAxesColumn}]
+const pages=[{id:'scan',name:'图像识别',icon:ScanLine},{id:'compare',name:'商品对比',icon:ArrowLeftRight},{id:'queue',name:'反馈队列',icon:Inbox},{id:'models',name:'模型基线',icon:ChartNoAxesColumn},{id:'timing',name:'标注对照',icon:Clock3}]
 const status=ref({metrics:{runs:[]},stats:{},demos:[]}),error=ref(''),notice=ref(''),busy=ref(false),syncing=ref(false)
 const page=ref('scan'),localFile=ref(null),url=ref(''),upload=ref(null),selected=ref(''),masks=ref([]),masking=ref(false)
 const result=ref(null),fieldKey=ref('energy'),boxId=ref(''),scope=ref(''),queue=ref([]),recent=ref([]),rightChoice=ref(''),leftChoice=ref(''),diff=ref(null)
@@ -155,7 +156,11 @@ async function setup(){
     const previous=recent.value.find(r=>r.source==='demo'&&r.deployment_id===status.value.deployment_id)
     const replay=new URLSearchParams(location.search).get("request")
     if(replay&&/^[a-f0-9]{32}$/.test(replay))await openRecord(replay)
-    else if(new URLSearchParams(location.search).get("tab")==="queue")go("queue")
+    else if(["queue","timing","models"].includes(new URLSearchParams(location.search).get("tab"))){
+      if(previous)apply(await api("requests/"+previous.request_id))
+      else if(status.value.demos.length)pick(status.value.demos[0])
+      go(new URLSearchParams(location.search).get("tab"))
+    }
     else if(previous)await openRecord(previous.request_id)
     else if(status.value.demos.length)pick(status.value.demos.find(d=>d.id==='A4962')||status.value.demos[0])
   }catch(e){fail(e)}
@@ -285,6 +290,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
       </article>
     </div>
   </section>
+  <Timing v-if="page==='timing'"/>
   <section v-if="page==='models'">
     <div class="pagehead"><div><h1>模型基线</h1><p>30 张冷启动训练图 · 30 张独立验证图 · 三个随机种子</p></div></div>
     <div class="card pad modeltable">

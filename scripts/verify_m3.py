@@ -88,6 +88,15 @@ def timing_check(home):
             info, read_return((folder / (actor + ".key")).read_text().strip(), raw)
         )
     stats = summarize_trials(trials, ordered)
+    from nutri.studio.comparison import from_batch
+
+    model_batch = json.loads((folder.parent / "predictions.json").read_text())
+    require(
+        record["model"] == model_batch["model"]
+        and json.loads((home / "audit/m3/timing-comparison.json").read_text())
+        == from_batch(trials, ordered, model_batch),
+        "计时图与预标注结果有变化",
+    )
     require(
         stats.pop("rows") == json.loads((folder / "per-image.json").read_text())
         and sha(folder / "per-image.json") == record["measurements_sha256"]

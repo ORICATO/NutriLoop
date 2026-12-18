@@ -183,6 +183,11 @@ def summary(home=HOME, desk=DESK):
     batch = json.loads((folder.parent / "predictions.json").read_text())
     if batch["model"] not in versions:
         raise ValueError("计时建议使用了不同的模型")
+    from nutri.studio.comparison import from_batch
+
+    comparison = from_batch(trials, reference, batch)
+    atomic_json(home / "audit/m3/timing-comparison.json", comparison)
+    atomic_json(desk / "仅组长保留" / "计时对照分析.json", comparison)
     # Pre-computation occurred before the operators received a packet. Do not
     # fold inference into either the active seconds or the local image wait.
     result["pregeneration_ms"] = {

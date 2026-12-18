@@ -149,6 +149,15 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
             demos=[dict(id=uid, image="/api/demo/" + uid) for uid in demos],
         )
 
+    @app.get("/api/timing")
+    def timing():
+        # Recheck against the real participant files and 01's independent evidence.
+        from scripts.verify_m3 import timing_check
+
+        if not timing_check(HOME):
+            raise HTTPException(409, "等待计时回传")
+        return json.loads((HOME / "audit/m3/timing-comparison.json").read_text())
+
     @app.get("/api/demo/{uid}")
     def demo(uid: str):
         if uid not in demos:
