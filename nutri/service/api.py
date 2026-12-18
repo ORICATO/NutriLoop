@@ -1,0 +1,379 @@
+"""Loopback API. Mask before persistence; never treat a user's suggestion as truth."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import hmac
+import io
+import json
+import tempfile
+import threading
+from decimal import Decimal
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from PIL import Image, UnidentifiedImageError
+
+from nutri.data.freeze import part
+from nutri.data.intake import clean_picture
+from nutri.fields.types import NUTRIENTS
+from nutri.screen.app import local_only
+from nutri.service.queue import TEMPORARY
+from nutri.studio.cold_ui import review_script
+from scripts.assets import HOME, ROOT
+
+NAMES = dict(zip(NUTRIENTS, ("能量", "蛋白质", "脂肪", "碳水化合物", "钠")))
+MAX_UPLOAD = 24 * 1024**2
+
+
+def blocked_digests(home=HOME):
+    # Isolation by metadata only. This service has no path to reference annotations.
+    return {
+        r[k]
+        for role in ("cold", "pool", "validation", "test", "timing")
+        for r in part(home / "m2/private/frozen", role)
+        for k in ("sha256", "sanitized_sha256", "pixel_sha256")
+    }
+
+
+def dec(value):
+    return format(value.normalize(), "f")
+
+
+def converted(f):
+    if f.get("status") != "ok" or f.get("value") is None:
+        return None
+    basis = f.get("basis") or {}
+    if not basis.get("quantity") or basis.get("unit") not in ("g", "mL"):
+        return None
+    weight = Decimal(str(basis["quantity"]))
+    if weight <= 0:
+        return None
+    return dict(
+        value=dec(Decimal(str(f["value"])) * 100 / weight),
+        unit=f["unit"],
+        operator=f["operator"],
+        per="100" + basis["unit"],
+        original=f["value"],
+        quantity=basis["quantity"],
+    )
+
+
+def compare(left, right):
+    right = {k["nutrient"]: k for k in right["fields"]}
+    results = []
+    for row in left["fields"]:
+        key = row["nutrient"]
+        a, b = converted(row), converted(right.get(key, {}))
+        reason = ""
+        delta = None
+        if not a or not b:
+            reason = "基准未知或字段待核对"
+        elif a["per"] != b["per"]:
+            reason = "质量和体积基准不同"
+        elif a["unit"] != b["unit"]:
+            reason = "单位不同"
+        elif a["operator"] != "=" or b["operator"] != "=":
+            reason = "含比较符，无法得出精确差值"
+        else:
+            delta = dec(Decimal(a["value"]) - Decimal(b["value"]))
+        results.append(dict(nutrient=key, left=a, right=b, delta=delta, reason=reason))
+    return results
+
+
+def spreadsheet(text):
+    value = str(text if text is not None else "")
+    return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
+
+
+def as_csv(item):
+    raw = io.StringIO()
+    out = csv.writer(raw)
+    out.writerow(
+        [
+            "项目",
+            "计量基准",
+            "含量原文",
+            "比较符",
+            "数值",
+            "单位",
+            "NRV%",
+            "状态",
+            "请求编号",
+            "模型版本",
+            "部署版本",
+        ]
+    )
+    for f in item["fields"]:
+        out.writerow(
+            [
+                spreadsheet(x)
+                for x in [
+                    NAMES[f["nutrient"]],
+                    f["raw_text"].get("basis"),
+                    f["raw_text"].get("amount"),
+                    "" if f["operator"] == "=" else f["operator"],
+                    f["value"],
+                    f["unit"],
+                    f["nrv_percent"],
+                    f["status"],
+                    item["request_id"],
+                    item["model"],
+                    item["deployment_id"],
+                ]
+            ]
+        )
+    return raw.getvalue().encode("utf-8-sig")
+
+
+def make_app(db, model, demos, *, blocked, port=8811, assets=None):
+    app = FastAPI(docs_url=None, openapi_url=None, redoc_url=None)
+    local_only(app, port, max_bytes=MAX_UPLOAD + 256 * 1024)
+    uploads = threading.BoundedSemaphore(2)
+
+    @app.exception_handler(ValueError)
+    async def invalid(request, exc):
+        return JSONResponse(status_code=422, content={"detail": str(exc)[:200]})
+
+    @app.get("/api/status")
+    def status():
+        return dict(
+            model=model.model_id,
+            deployment_id=model.deployment_id,
+            device=getattr(model, "device", "gpu"),
+            metrics=getattr(model, "metrics", {}),
+            stats=db.stats(),
+            demos=[dict(id=uid, image="/api/demo/" + uid) for uid in demos],
+        )
+
+    @app.get("/api/demo/{uid}")
+    def demo(uid: str):
+        if uid not in demos:
+            raise HTTPException(404, "演示图不存在")
+        return FileResponse(demos[uid][1], media_type="image/png")
+
+    @app.post("/api/recognize")
+    def predict(
+        file: UploadFile | None = File(None),
+        demo_id: str | None = Form(None),
+        masks: str = Form("[]"),
+    ):
+        if bool(file) == bool(demo_id):
+            raise ValueError("请提供一张图片")
+        with uploads:
+            if demo_id:
+                if demo_id not in demos:
+                    raise ValueError("演示图片不存在")
+                content = demos[demo_id][1].read_bytes()
+                source = "demo"
+            else:
+                content = file.file.read(MAX_UPLOAD + 1)
+                source = "live_unverified"
+                if len(content) > MAX_UPLOAD:
+                    raise HTTPException(413, "上传图片超过 24 MiB")
+            original = hashlib.sha256(content).hexdigest()
+            if original in blocked:
+                raise ValueError("该图片属于已冻结的实验分区，请使用演示图或新包装")
+            try:
+                regions = json.loads(masks)
+                if not isinstance(regions, list) or len(regions) > 50:
+                    raise ValueError("遮挡区域格式不正确")
+                picture = clean_picture(content)
+                sig = hashlib.sha256(f"{picture.width}x{picture.height}:RGB:".encode())
+                sig.update(picture.tobytes())
+                if sig.hexdigest() in blocked:
+                    raise ValueError("该图像与保留的实验样本相同")
+                if regions:
+                    picture.close()
+                    picture = clean_picture(content, regions)
+            except (
+                Image.DecompressionBombError,
+                UnidentifiedImageError,
+                OSError,
+                TypeError,
+                KeyError,
+                IndexError,
+                json.JSONDecodeError,
+            ):
+                raise ValueError("请检查图片和遮挡范围，支持 JPEG、PNG、WebP") from None
+            payload = io.BytesIO()
+            picture.save(payload, format="PNG", compress_level=2)
+            picture.close()
+            data = payload.getvalue()
+            key = hashlib.sha256(data).hexdigest()
+            if key in blocked:
+                raise ValueError("禁止将实验保留图片加入回流")
+            with tempfile.TemporaryDirectory(dir=db.root) as tmp:
+                path = Path(tmp) / "masked.png"
+                path.write_bytes(data)
+                try:
+                    observed = model(path, key)
+                    observed["demo_id"] = demo_id
+                    observed["masked_regions"] = len(regions)
+                except (TimeoutError, RuntimeError, OSError):
+                    raise HTTPException(503, "推理暂时不可用，请检查本机识别服务") from None
+            return db.record_prediction(data, observed, source=source, original_digest=original)
+
+    @app.get("/api/requests")
+    def recent():
+        return db.recent()
+
+    @app.get("/api/requests/{rid}")
+    def request(rid: str):
+        return db.prediction(rid)
+
+    @app.get("/api/requests/{rid}/image")
+    def picture(rid: str):
+        return FileResponse(
+            db.image_path(db.prediction(rid)["image_sha256"]), media_type="image/png"
+        )
+
+    @app.get("/api/requests/{rid}/export.csv")
+    def download(rid: str):
+        result = db.prediction(rid)
+        return Response(
+            as_csv(result),
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="NutriLoop-{rid[:10]}.csv"'},
+        )
+
+    @app.post("/api/compare")
+    def compare_two(body: dict):
+        return compare(db.prediction(body.get("left")), db.prediction(body.get("right")))
+
+    @app.post("/api/feedback")
+    def feedback(body: dict):
+        try:
+            return db.record_feedback(body)
+        except TypeError:
+            raise ValueError("反馈字段格式不正确") from None
+
+    @app.get("/api/queue")
+    def tickets():
+        return dict(stats=db.stats(), items=db.queue())
+
+    @app.get("/api/queue/{uid}")
+    def details(uid: str):
+        return db.details(uid)
+
+    @app.post("/api/annotations/sync")
+    def sync():
+        try:
+            return db.sync_reviewed()
+        except TEMPORARY:
+            raise HTTPException(503, "平台未响应，本机已保留待同步记录") from None
+
+    @app.get("/review/{uid}")
+    def review_page(uid: str):
+        job = db.ticket(uid)
+        if job["state"] != "submitted":
+            raise HTTPException(409, "该任务未同步或已经复核")
+        page = (ROOT / "web/review/index.html").read_text()
+        return HTMLResponse(
+            page.replace('"/style.css"', '"/review-ui.css"').replace('"/app.js"', '"/review-ui.js"')
+        )
+
+    @app.get("/review-ui.css")
+    def review_css():
+        return Response(
+            (ROOT / "web/review/style.css").read_text()
+            + (ROOT / "web/offline/offline.css").read_text()
+            + "#return,#reason{display:none}#ident{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rows{max-height:280px}",
+            media_type="text/css",
+        )
+
+    @app.get("/review-ui.js")
+    def review_js():
+        script = review_script().replace(
+            'fetch("/work/"+route',
+            'fetch("/api/review/"+location.pathname.split("/").pop()+"/"+route',
+        )
+        script = script.replace("核对并修正初稿", "核对回流图片").replace(
+            "本批由 AI 完成初标", "当前为识别时模型的原始建议"
+        )
+        script = script.replace(
+            "本批已全部通过。记录已保存到本机，可以关闭此页。", "回流复核已保存，可以关闭此页。"
+        )
+        script = script.replace("成员 01 · 独立复核", "成员 01 · 反馈核对")
+        script = script.replace(
+            "备注选填。若无法确认，请注明具体问题后退回。", "核对原文与框，完成后勾选确认。"
+        )
+        return Response(script, media_type="text/javascript")
+
+    @app.post("/api/review/{uid}/next")
+    def next_item(uid: str, body: dict):
+        if body.get("operator") != "01" or body.get("mode") != "review":
+            raise HTTPException(403)
+        data = db.details(uid)
+        job = data["ticket"]
+        closed = job["state"] == "reviewed"
+        counts = dict(total=1, approved=int(closed), returned=0, title="回流复核")
+        if closed:
+            return dict(task=None, counts=counts, available=0)
+        if job["state"] != "submitted":
+            raise ValueError("请先同步任务")
+        r = data["original"]
+        descriptions = {
+            "decimal": "小数点",
+            "basis": "计量基准",
+            "unit": "单位",
+            "row": "行列错位",
+            "missing": "漏项",
+            "missing_table": "整表漏检",
+            "text": "转写",
+            "box": "区域框",
+            "other": "其他",
+        }
+        lines = [
+            (descriptions[x["error_type"]] + "　" + x.get("correction", "")) for x in data["events"]
+        ]
+        task = dict(
+            uid=uid,
+            width=r["width"],
+            height=r["height"],
+            image=r["image"],
+            regions=[dict(x, image_id=uid) for x in r["editor"]],
+            suggestion=data.get("suggestion"),
+            revision=job["revision"],
+            message=" ｜ ".join(lines),
+        )
+        return dict(task=task, counts=counts, available=1, index=0)
+
+    @app.post("/api/review/{uid}/review")
+    def review(uid: str, body: dict):
+        if body.get("accept") is not True:
+            raise ValueError("仅接收核对完成的回流稿")
+        try:
+            db.review(uid, body)
+        except TEMPORARY:
+            raise HTTPException(503, "已保留修订，请恢复后同步") from None
+        return dict(counts=dict(total=1, approved=1, returned=0, title="回流复核"))
+
+    dist = assets or ROOT / "outputs/desk"
+    if (dist / "index.html").exists():
+        app.mount("/", StaticFiles(directory=str(dist), html=True), name="desk")
+    return app
+
+
+def media_app(db, port=8813):
+    """Only scoped, signed loopback URLs may return feedback media to Label Studio."""
+    app = FastAPI(docs_url=None, openapi_url=None, redoc_url=None)
+    from fastapi.middleware.cors import CORSMiddleware
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://127.0.0.1:8812", "http://localhost:8812"],
+        allow_methods=["GET", "HEAD"],
+    )
+    local_only(app, port, read_ports=(8812,))
+
+    @app.api_route("/media/{uid}/{signature}", methods=["GET", "HEAD"])
+    def serve(uid: str, signature: str):
+        if not hmac.compare_digest(db.image_url(uid).rsplit("/", 1)[1], signature):
+            raise HTTPException(404)
+        return FileResponse(db.image_path(uid), media_type="image/png")
+
+    return app

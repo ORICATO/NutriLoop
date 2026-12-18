@@ -38,5 +38,8 @@ case "$mode" in
  prelabel) exec "$py" -m nutri.service.inference "$@" ;;
  study) exec "$py" -m scripts.study "$@" ;;
  validate) exec "$py" -m nutri.experiment.evaluate "$@" ;;
+ workbench) exec "$py" -m scripts.workbench "$@" ;;
+ m3-protocol) exec "$py" -m scripts.m3_protocol "$@" ;;
+ m3) exec "$py" -m scripts.verify_m3 "$@" ;;
  *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2|handoff-setup|handoff|review-packets}'; exit 2 ;;
 esac

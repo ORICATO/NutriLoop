@@ -17,20 +17,24 @@ from scripts.assets import ROOT
 STATIC = ROOT / "web/screen"
 
 
-def local_only(app, port):
+def local_only(app, port, *, max_bytes=1024 * 1024, read_ports=()):
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     @app.middleware("http")
     async def local(request: Request, call_next):
         origin = request.headers.get("origin")
         allowed = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+        if request.method in ("GET", "HEAD"):
+            allowed.update(
+                f"http://{host}:{p}" for p in read_ports for host in ("127.0.0.1", "localhost")
+            )
         if (
             request.headers.get("sec-fetch-site") == "cross-site"
             or (origin and origin not in allowed)
             or (request.method not in {"GET", "HEAD"} and origin not in allowed)
         ):
             return Response("仅限本机页面提交", status_code=403)
-        if int(request.headers.get("content-length", "0")) > 1024 * 1024:
+        if int(request.headers.get("content-length", "0")) > max_bytes:
             return Response(status_code=413)
         response = await call_next(request)
         response.headers.update(

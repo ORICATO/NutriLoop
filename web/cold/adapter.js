@@ -10,6 +10,10 @@ async function call(route,body){
   const data=await res.json().catch(()=>({}));
   if(!res.ok)throw Error(data.detail||"暂时无法提交，请保留当前页面。");
   if(route==="next")offline.meta.tasks=data.task?[structuredClone(data.task)]:[];
+  if(route==="next"&&data.task?.suggestion){
+    data.task.regions=structuredClone(data.task.suggestion);
+    $("tip").textContent="已载入 AI 修订建议，橙色标记处与原预测不同。请核对后确认，或点「还原整张」查看原预测。";
+  }
   return data;
 }
 function connectDesk(){

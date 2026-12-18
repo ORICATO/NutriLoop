@@ -1,0 +1,5 @@
+import {defineConfig} from 'vite';
+import vue from '@vitejs/plugin-vue';
+export default defineConfig({
+  root:'web',plugins:[vue()],build:{outDir:'../outputs/desk',emptyOutDir:true,assetsInlineLimit:2048}
+});
