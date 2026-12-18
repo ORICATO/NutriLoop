@@ -1,0 +1,41 @@
+schema: 1
+seeds: [17, 43, 89]
+warm_seed: 17
+precision: fp32
+checkpoint_interval: 50
+det:
+  init: yolo11n.pt
+  size: 960
+  batch: 4
+  warm_steps: 360
+  baseline_steps: 540
+  optimizer: AdamW
+  lr: 0.0008
+  decay: 0.0005
+  ema: 0.96
+  view_probability: 0.48
+  max_degrees: 4.5
+  threads: 2
+rec:
+  init: PP-OCRv5_mobile_rec_pretrained.pdparams
+  branch: PP-OCRv5_mobile_rec_CTC
+  height: 48
+  width: 320
+  batch: 32
+  warm_steps: 80
+  baseline_steps: 120
+  optimizer: Adam
+  lr: 0.000012
+  batch_norm: frozen
+  grad_clip: 5
+  threads: 2
+predict:
+  nms_iou: 0.44
+  score: 0.16
+  table_score: 0.09
+  max_regions: 96
+  rec_batch: 16
+  crop_pad: 0.035
+  roi_margin: 0.15
+  roi_second_pass: true
+  parser: typed-nutrition-v1
