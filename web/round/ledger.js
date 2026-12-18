@@ -64,7 +64,9 @@ function curve(){
       const label=metricFmt(metric,v[i]),high=!k||v[i]>v[1-i]||(v[0]===v[1]&&i===0);
       const py=y(number*v[i]), dy=high?-11:18;
       elements+=point(x(k),py,a,"R"+k+" "+a+"  "+label,k?5:5.6);
-      elements+=`<text text-anchor="middle" x="${x(k)}" y="${py+dy}" font-weight="600" fill="${color[a]}">${label}</text>`;
+      // Keep the baseline label entirely on the chart side of the y-axis.
+      const anchor=k===0?"start":"middle";
+      elements+=`<text text-anchor="${anchor}" x="${x(k)}" y="${py+dy}" font-weight="600" fill="${color[a]}">${label}</text>`;
     });
   });
   svg("curve",w,h,metrics[metric]+" 随训练集规模的变化，数值见下表",elements);
