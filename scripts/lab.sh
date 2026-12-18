@@ -45,6 +45,7 @@ case "$mode" in
  m4) exec "$py" -m scripts.verify_m4 "$@" ;;
  m4-status) exec "$py" -m scripts.m4_status "$@" ;;
  m4-replay) exec "$py" -m scripts.m4_replay "$@" ;;
+ m4-archive) exec "$py" -m scripts.m4_archive "$@" ;;
  m4-evidence) exec "$py" -m scripts.m4_evidence "$@" ;;
  *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2|handoff-setup|handoff|review-packets}'; exit 2 ;;
 esac

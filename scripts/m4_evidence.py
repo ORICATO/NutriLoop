@@ -8,15 +8,19 @@ import json
 from collections import Counter
 
 from nutri.data.freeze import sample_from
-from nutri.experiment.evaluate import classify
+from nutri.experiment.evaluate import classify, validation_reference
+from nutri.experiment.ledger import diagnostics
 from nutri.experiment.rounds import ARMS, SEEDS, directory, read, selection, tag
+from nutri.experiment.select import ticket
 from nutri.experiment.signals import prediction_files
 from nutri.fields.parse import parse
 from nutri.fields.types import Region
 from nutri.handoff.workflow import regions_for
 from nutri.studio.reference import truth
+from nutri.train.pair import read_card
 from nutri.train.supervise import atomic_json
 from scripts.assets import HOME, ROOT, sha
+from scripts.audit_m4 import audit
 from scripts.verify_m4 import progress, require, summarize
 
 
@@ -121,7 +125,7 @@ def write_csv(path, rows):
     if not rows:
         return
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, list(rows[0]))
+        writer = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -178,6 +182,55 @@ def products(n, home):
         paired[k] = transitions(p["A"]["errors"], p["B"]["errors"])
         require(paired[k]["total"] == 150, "五项核心营养素验证计数异常")
     return paired
+
+
+def membership(n, home):
+    """Expose tie order and coarse signals with pseudonyms only. No text or product codes."""
+    locked = selection(n, home)
+    loc = directory(n, home)
+    data = read(loc / "plan.json")
+    result = []
+    for g in data["groups"]:
+        layer = g["stratum"]
+        uid = g["uid"]
+        votes = read(loc / "votes" / (uid + ".json"))["signals"]
+        for seed in SEEDS:
+            draw = locked["draws"][str(seed)]
+            vote = votes[str(seed)]
+            result.append(
+                dict(
+                    round=n,
+                    seed=seed,
+                    sample=ticket("pool-alias", g["product_group"])[:20],
+                    stratum=layer,
+                    quota=data["quotas"][layer],
+                    tie=ticket("stratum-v1", seed, layer, g["product_group"]),
+                    source=locked["source"],
+                    error=vote["error"],
+                    affected=vote["affected"],
+                    A=int(uid in draw["A"]["selected"]),
+                    B=int(uid in draw["B"]["selected"]),
+                )
+            )
+    return result
+
+
+def field_counts(cards, home):
+    """Keep the same validation row order as paired_bootstrap. No labels or image paths."""
+    _, refs, _ = validation_reference(home)
+    result = []
+    for card in cards:
+        n = card["round"]
+        if n:
+            data = read(directory(n, home) / "per-image-validation.json")
+            counts = data[str(card["seed"])][card["strategy"]]["counts"]
+        else:
+            counts = diagnostics(read_card(card["model"], home), refs, home)[2]
+        require(set(counts) == set(refs), "缺少验证图片计数")
+        for index, uid in enumerate(sorted(refs), 1):
+            tp, fp, fn = counts[uid]
+            result.append(dict(model=card["model"], product=f"v{index:02d}", tp=tp, fp=fp, fn=fn))
+    return result
 
 
 def build(out, home=HOME, *, verified=None):
@@ -240,6 +293,10 @@ def build(out, home=HOME, *, verified=None):
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "validation.csv", table)
     write_csv(out / "pairs.csv", contrast)
+    write_csv(out / "field-counts.csv", field_counts(cards, home))
+    write_csv(
+        out / "membership.csv", [r for entry in rounds for r in membership(entry["round"], home)]
+    )
     atomic_json(out / "milestone.json", report)
     atomic_json(out / "model-cards.json", cards)
     atomic_json(out / "review-audit.json", reviews)
@@ -252,10 +309,12 @@ def build(out, home=HOME, *, verified=None):
         "model-cards.json",
         "review-audit.json",
         "validation.csv",
+        "field-counts.csv",
     ]
     if rounds:
-        names += ["pairs.csv"] + [tag(item["round"]) + ".json" for item in rounds]
+        names += ["pairs.csv", "membership.csv"] + [tag(item["round"]) + ".json" for item in rounds]
     atomic_json(out / "files.json", {name: sha(out / name) for name in names})
+    audit(out, bootstrap=True)
     return public
 
 
