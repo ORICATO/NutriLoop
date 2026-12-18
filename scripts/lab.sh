@@ -55,5 +55,6 @@ case "$mode" in
  smoke-iteration) exec "$py" -u -m scripts.smoke_iteration "$@" ;;
  m5) exec "$py" -u -m scripts.verify_m5 "$@" ;;
  m5-archive) exec "$py" -u -m scripts.m5_archive "$@" ;;
+ m6-retrain) exec "$py" -u -m scripts.m6_retrain "$@" ;;
  *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2|handoff-setup|handoff|review-packets}'; exit 2 ;;
 esac

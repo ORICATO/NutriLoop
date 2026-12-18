@@ -259,6 +259,11 @@ def run_component(name, root, snapshot, settings, window, code, home=HOME, *, se
         "nutri.train.worker",
         str(folder / "job.json"),
     ]
+    # R0 was archived before the foreground lease existed. Only the isolated
+    # reproduction uses this launcher. M3, M4 and online jobs keep their own paths.
+    if window.mode=="foreground" and settings["mode"]=="baseline":
+        env.update(NUTRI_HOME=str(home),PYTHONNOUSERSITE="1",YOLO_CONFIG_DIR=str(home/"cache/yolo"))
+        cmd[2:4]=[str(ROOT/"scripts/m6_supervisor.py")]
     # A planned process restart exercises the real resume path for both models.
     while not done.exists():
         _, start = load_pointer(folder, settings["binding"])
