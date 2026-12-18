@@ -27,7 +27,7 @@ from nutri.train.supervise import atomic_json
 from scripts.assets import HOME, sha
 
 
-def paired_bootstrap(rows, draws=5000):
+def paired_bootstrap(rows, draws=5000, *, scope="validation"):
     """Resample products, not fields or individual runs. One sampled index applies to both arms and all seeds."""
     if set(rows) != set(SEEDS):
         raise ValueError("种子不完整")
@@ -53,7 +53,7 @@ def paired_bootstrap(rows, draws=5000):
     weights = np.stack([np.bincount(ids, minlength=len(keys)) for ids in indices])
     samples = delta(np.einsum("sakv,dk->sadv", counts, weights))
     return dict(
-        scope="validation",
+        scope=scope,
         unit="product",
         draws=draws,
         seed=17,
@@ -227,4 +227,216 @@ def status(n, home=HOME):
         snapshots=(loc / "versions.json").is_file(),
         trained=len(list((loc / "models").glob("*.json"))),
         validated=(loc / "validated.json").is_file(),
+    )
+
+
+def changes(a, b):
+    """Transitions keep one (product, nutrient) identity. A different wrong type is still an error."""
+    if set(a) != set(b):
+        raise ValueError("同图字段未配对")
+    fixed = Counter()
+    lost = Counter()
+    kept = still = 0
+    for k, x in a.items():
+        y = b[k]
+        if x != "correct" and y == "correct":
+            fixed[x] += 1
+        elif x == "correct" and y != "correct":
+            lost[y] += 1
+        elif x == y == "correct":
+            kept += 1
+        else:
+            still += 1
+    return dict(resolved=dict(fixed), regressed=dict(lost), kept=kept, still_wrong=still)
+
+
+def _totals(dictionaries):
+    total = Counter()
+    for values in dictionaries:
+        total.update(values)
+    return dict(total)
+
+
+def summarize(records):
+    """Frozen 3-seed estimate. GPU receives equal weight per seed; CPU is a separate comparison."""
+    from nutri.release.catalog import POLICY, model_name, planned
+    from nutri.release.replay import guard
+
+    roster = planned()
+    guard(len(records) == len(roster) == 25, "正式账本必须包含所有候选及 CPU 比较基准")
+    first = records[0]
+    tags = [f"T{i:02d}" for i in range(1, 41)]
+    guard(
+        len(first["image_ids"]) == len(set(first["image_ids"])) == 40
+        and len(first["errors"]) == 200,
+        "必须使用同一组 40 款与 200 个核心字段",
+    )
+    by_name = {}
+    profiles = {}
+    for source, row in zip(roster, records, strict=True):
+        guard(
+            all(row.get(k) == value for k, value in source.items())
+            and row["scope"] == "locked"
+            and row["seal"] == first["seal"]
+            and row["version"] == first["version"]
+            and row["image_ids"] == first["image_ids"]
+            and set(row["counts"]) == set(tags)
+            and set(row["errors"]) == set(first["errors"])
+            and row["measurements"] == (80 if source["device"] == "cpu" else 40),
+            "试次、来源或配对不一致",
+        )
+        m = row["metrics"]
+        e = m["e2e"]
+        for k, (tp, fp, fn) in row["counts"].items():
+            guard(
+                all(type(v) is int and v >= 0 for v in (tp, fp, fn))
+                and tp + fn == 5
+                and tp + fp <= 5
+                and sum(t.startswith(k + "/") and v == "correct" for t, v in row["errors"].items())
+                == tp,
+                "逐图字段计数无效",
+            )
+        guard(
+            [sum(z) for z in zip(*row["counts"].values())] == [e[k] for k in ("tp", "fp", "fn")]
+            and e["tp"] + e["fn"] == e["reference_fields"] == 200
+            and abs(e["f1"] - 2 * e["tp"] / (2 * e["tp"] + e["fp"] + e["fn"])) < 1e-12,
+            "逐图与总分不相符",
+        )
+        name = row["name"]
+        by_name[name] = row
+        profiles[name] = dict(
+            **source,
+            field_f1=e["f1"],
+            tp=e["tp"],
+            fp=e["fp"],
+            fn=e["fn"],
+            coverage=e["coverage"],
+            map50=m["map50"],
+            text_accuracy=m["text"]["accuracy"],
+            cer=m["text"]["cer"],
+            table_accuracy=m["table_accuracy"],
+            nrv_accuracy=e["nrv_accuracy"],
+            manual_text_f1=m["manual_text"]["f1"],
+            manual_ocr_f1=m["manual_ocr"]["f1"],
+            serious=m["serious_basis_or_unit"],
+            errors=dict(Counter(row["errors"].values())),
+            **m["latency"]["elapsed_ms"],
+            measurements=row["measurements"],
+        )
+    pairs = []
+    groups = {}
+    comparisons = {}
+    columns = (
+        "field_f1",
+        "map50",
+        "text_accuracy",
+        "cer",
+        "coverage",
+        "table_accuracy",
+        "nrv_accuracy",
+        "manual_text_f1",
+        "manual_ocr_f1",
+        "p50_ms",
+        "p95_ms",
+        "weights_bytes",
+    )
+    for n in range(4):
+        for arm in ARMS if n else ("R0",):
+            group = f"R{n}-{arm}" if n else "R0"
+            current = []
+            for s in SEEDS:
+                tag = model_name(n, arm, s)
+                r = profiles[tag]
+                if n:
+                    prev = model_name(n - 1, arm, s)
+                    old = profiles[prev]
+                    added = r["increment"]
+                    guard(
+                        added["previous_model"] == old["model"]
+                        and added["parent"] == old["dataset"]
+                        and r["training"]["images"] - old["training"]["images"]
+                        == added["images"]
+                        == 20
+                        and added["review_seconds"] > 0,
+                        "样本增量、时间或前序版本变动",
+                    )
+                    delta = 100 * (r["field_f1"] - old["field_f1"])
+                    r.update(
+                        previous=prev,
+                        delta_f1_pp=delta,
+                        gain_pp_per_image=delta / 20,
+                        gain_pp_per_review_hour=delta * 3600 / added["review_seconds"],
+                        increments={c: r[c] - old[c] for c in columns},
+                        **changes(by_name[prev]["errors"], by_name[tag]["errors"]),
+                    )
+                current.append(r)
+            g = dict(
+                round=n,
+                arm=arm,
+                images=30 + 20 * n,
+                names=[r["name"] for r in current],
+                errors=_totals(r["errors"] for r in current),
+                **{c: mean(r[c] for r in current) for c in columns},
+            )
+            if n:
+                g.update(
+                    resolved=_totals(r["resolved"] for r in current),
+                    regressed=_totals(r["regressed"] for r in current),
+                    mean_review_seconds=mean(r["increment"]["review_seconds"] for r in current),
+                    added_error_images=_totals(r["increment"]["error_images"] for r in current),
+                    confirmed_fields=_totals(r["increment"]["confirmed_fields"] for r in current),
+                    **{
+                        k: mean(r[k] for r in current)
+                        for k in ("delta_f1_pp", "gain_pp_per_image", "gain_pp_per_review_hour")
+                    },
+                )
+            groups[group] = g
+        if not n:
+            continue
+        draws = {}
+        effects = []
+        for s in SEEDS:
+            a, b = [model_name(n, k, s) for k in ARMS]
+            old, new = profiles[a], profiles[b]
+            draws[s] = {k: by_name[t]["counts"] for k, t in zip(ARMS, (a, b))}
+            delta = new["field_f1"] - old["field_f1"]
+            effects.append(delta)
+            pairs.append(
+                dict(
+                    round=n,
+                    seed=s,
+                    a=a,
+                    b=b,
+                    delta_pp=100 * delta,
+                    a_review_s=old["increment"]["review_seconds"],
+                    b_review_s=new["increment"]["review_seconds"],
+                    overlap=new["increment"]["overlap"],
+                    **changes(by_name[a]["errors"], by_name[b]["errors"]),
+                )
+            )
+        stat = paired_bootstrap(draws, draws=POLICY["bootstrap"]["draws"], scope="locked")
+        guard(abs(stat["delta"] - mean(effects)) < 1e-12, "重抽与种子均值不符")
+        low, hi = stat["interval"]
+        label = (
+            "feedback"
+            if low > 0 and min(effects) > 0
+            else "random"
+            if hi < 0 and max(effects) < 0
+            else "uncertain"
+        )
+        comparisons[f"R{n}"] = dict(stat, by_seed=effects, interpretation=label)
+    return dict(
+        scope="locked",
+        version=first["version"],
+        seal=first["seal"],
+        groups=groups,
+        profiles=profiles,
+        primary=comparisons["R3"],
+        comparisons=comparisons,
+        paired=pairs,
+        products=40,
+        fields=200,
+        measurements=sum(r["measurements"] for r in records),
+        cpu_profiles=4,
+        native_profiles=21,
     )
