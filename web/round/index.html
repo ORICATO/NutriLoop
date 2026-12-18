@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NutriLoop · 预测粗审</title><link rel="stylesheet" href="/round.css"><link rel="icon" href="data:,"></head>
+<body><header><strong>NutriLoop</strong><span id="stage">候选图粗审</span><div class="progress"><progress id="bar" value="0" max="40"></progress><b id="count">0 / 40</b></div><button id="help">判断规则</button></header>
+<main>
+<section id="photo"><div class="toolbar"><b id="uid">包装原图</b><div><button id="full">全图</button><button id="fit">看整表</button></div></div>
+<div id="viewport"><canvas id="canvas"></canvas><div class="zoom"><button id="out">−</button><span id="scale"></span><button id="in">＋</button></div></div><p>滚轮放大，按住鼠标拖动。自动定位有偏差时请切换全图。</p></section>
+<section class="form">
+<div class="top"><div><small>成员 01 · 仅确认错误</small><h1>对照五项含量和参考值</h1></div><button id="skip">暂看下一张 ›</button></div>
+<p>每列对应一份预测。下方已给出 AI 初判，核对不符时修改。无需抄录正确值。</p>
+<div id="grid"></div>
+<div class="rules"><b>影响项数按营养素计，最多 5 项</b><br>同一行错两格算 1 项。基准错误或整表缺失影响全部五项。多种错误并存时优先标基准或单位，其次错行或漏项，最后普通误读。</div>
+<label class="confirm"><input type="checkbox" id="checked">已对照原图核对三份预测和影响项数</label>
+<button id="send">确认这张并继续</button><span id="msg" role="status"></span></section>
+</main><dialog id="guide"><h2>只看识别结果，不画框</h2><ol><li>依次看基准、能量、蛋白质、脂肪、碳水化合物、钠。每格上方是含量和单位，旁边为 NRV%。</li><li>看包装原文。每份和每 100 克不能互换。原图没有份重时，不要自行推算。</li><li>橙色表示输出不完整。即使字体颜色正常，也要检查小数点和百分比有没有错位。</li><li>三列独立计数。比如第一列漏了钠、第二列全对、第三列错了两行，分别选漏项 1、无误 0、错行 2。</li><li>判断与 AI 建议一致也要本人确认。确认后记录会保存到本机。切换选样策略不会使用这张图的完整答案。</li></ol><button id="close">知道了</button></dialog>
+<script src="/round.js"></script></body></html>

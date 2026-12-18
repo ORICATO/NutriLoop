@@ -41,5 +41,6 @@ case "$mode" in
  workbench) exec "$py" -m scripts.workbench "$@" ;;
  m3-protocol) exec "$py" -m scripts.m3_protocol "$@" ;;
  m3) exec "$py" -m scripts.verify_m3 "$@" ;;
+ round) exec "$py" -m scripts.round "$@" ;;
  *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2|handoff-setup|handoff|review-packets}'; exit 2 ;;
 esac
