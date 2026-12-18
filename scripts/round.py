@@ -19,7 +19,6 @@ def main():
             "predict",
             "sheets",
             "ai-coarse",
-            "coarse",
             "select",
             "prepare",
             "check",
@@ -51,10 +50,6 @@ def main():
         from nutri.experiment.signals import ai_votes
 
         result = ai_votes(c.round)
-    elif c.phase == "coarse":
-        from nutri.experiment.triage import serve_coarse
-
-        return serve_coarse(c.round)
     elif c.phase == "drafts":
         from nutri.experiment.review import serve_drafts
 

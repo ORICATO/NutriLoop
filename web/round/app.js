@@ -81,7 +81,7 @@ async function load(index=0){
     const res=await fetch("/next?index="+index);
     if(!res.ok)throw Error("任务读取失败");
     const data=await res.json();showCounts(data);
-    if(!data.uid){$("uid").textContent="本轮粗审已完成";$("msg").textContent="已全部保存，系统正在固定本轮名单。可以关闭页面。";return}
+    if(!data.uid){$("uid").textContent="本次演练已完成";$("msg").textContent="演练进度在本次会话内有效，不写入正式选样记录。";return}
     const im=new Image();im.src=data.image;await im.decode();
     current=data;idx=index;pic=im;$("uid").textContent=data.uid+" · "+im.naturalWidth+" × "+im.naturalHeight;
     render();fit(false);$("msg").textContent="";$("send").disabled=$("checked").disabled=false;$("skip").disabled=total<2;

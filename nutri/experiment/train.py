@@ -33,8 +33,14 @@ from scripts.verify_m3 import curve_check
 
 def segment_end(start, total, seconds, interval):
     """Round down to complete checkpoints and retain the 15-minute reserve."""
-    if interval <= 0 or not 0 <= start < total:
+    if interval <= 0 or total <= 0 or not 0 <= start <= total:
         raise ValueError("起止步数异常")
+    # The final optimizer checkpoint can be durable before the export and
+    # done.json. A restored worker must be allowed to export with zero new steps.
+    if start == total:
+        if seconds < 955:
+            raise TimeoutError("剩余窗口不足以导出末步权重")
+        return total
     if seconds == math.inf:
         return total
     safe = int((seconds - 900 - 55) // 1.5)

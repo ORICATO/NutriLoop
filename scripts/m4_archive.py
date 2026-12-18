@@ -8,8 +8,12 @@ import os
 import shutil
 import tempfile
 from pathlib import Path
+from zipfile import ZipFile
+
+import yaml
 
 from nutri.experiment.rounds import read
+from nutri.studio.client import digest
 from nutri.train.pair import read_card
 from nutri.train.supervise import atomic_json
 from scripts.assets import HOME, ROOT, sha
@@ -28,6 +32,26 @@ def verify_copy(root, checks):
             files[f.relative_to(root).as_posix()] = sha(f)
     if not checks or files != checks:
         raise ValueError("模型归档存在缺失、多余或损坏的文件")
+
+
+def verify_sources(manifest, archive, recipe, card):
+    """A checksum calculated after copying must not certify an already inconsistent source."""
+    content = read(manifest)
+    version = content.pop("version", None)
+    if (
+        version != card["dataset"]
+        or digest(content) != version
+        or content.get("scope") != "training"
+        or content.get("training_eligible") is not True
+    ):
+        raise ValueError("训练清单正文与数据集版本不一致")
+    if sha(archive) != card["source"]["sha256"]:
+        raise ValueError("归档源码与模型绑定不符")
+    with ZipFile(archive) as z:
+        config = z.read("configs/experiment.yaml")
+    expected = {k: v for k, v in card["recipe"].items() if k not in {"seed", "mode"}}
+    if recipe.read_bytes() != config or yaml.safe_load(config) != expected:
+        raise ValueError("训练配置、源码包和模型卡不一致")
 
 
 def expected(home=HOME):
@@ -51,6 +75,12 @@ def expected(home=HOME):
             or sha(run / "validation/metrics.json") != row["metrics_sha256"]
         ):
             raise ValueError("本机模型与已验收证据不同")
+        verify_sources(
+            data / "manifest.json",
+            source / "code.zip",
+            source / "tree/configs/experiment.yaml",
+            card,
+        )
         result["源码/" + src + ".zip"] = source / "code.zip"
         result["源码/" + src + ".yaml"] = source / "tree/configs/experiment.yaml"
         result[prefix + "dataset-manifest.json"] = data / "manifest.json"

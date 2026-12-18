@@ -97,6 +97,8 @@ def test_six_training_snapshots_and_tamper_detection(tmp_path, monkeypatch, five
     )
     loc = rounds.directory(1, h)
     p = rounds.plan_batch(1, h)
+    source = loc.parent / "signal-source.json"
+    assert rounds.read(source) == {"source": "ai_review", "scope": "M4 R1-R3"}
     batch = rounds.cohort(1, h)
     for seed in rounds.SEEDS:
         for uid, item in batch.items():
@@ -120,22 +122,22 @@ def test_six_training_snapshots_and_tamper_detection(tmp_path, monkeypatch, five
     for i, uid in enumerate(batch):
         vote = dict(
             uid=uid,
-            actor="01",
-            source="human_review",
+            actor="AI",
+            source="ai_review",
             confirmed=True,
-            active_ms=3000,
+            active_ms=None,
             prediction_digest=signals.prediction_files(loc, uid)[1],
             signals={
                 str(seed): dict(error="row" if i < 20 else "none", affected=2 if i < 20 else 0)
                 for seed in rounds.SEEDS
             },
         )
-        signals.commit_vote(loc, vote, "human_review", batch)
+        signals.commit_vote(loc, vote, "ai_review", batch)
     outcome = rounds.lock_selection(1, h)
     selected = rounds.selection(1, h)
     assert outcome["sample_size"] == 40
     with pytest.raises(ValueError):
-        signals.commit_vote(loc, vote, "human_review", batch)
+        signals.commit_vote(loc, vote, "ai_review", batch)
     with pytest.raises((FileNotFoundError, ValueError)):
         review.versions(1, h)
     items = [asdict(row(mk(batch[u]), selected["signature"])) for u in selected["union"]]
@@ -157,6 +159,11 @@ def test_six_training_snapshots_and_tamper_detection(tmp_path, monkeypatch, five
     )
     with pytest.raises(ValueError):
         rounds.previous_round(1, h)
+    original = source.read_bytes()
+    source.write_text(json.dumps({"source": "ai_review", "scope": "a different experiment"}))
+    with pytest.raises(ValueError):
+        train.validated_versions(1, h)
+    source.write_bytes(original)
     file = loc / "votes" / (uid + ".json")
     bad = json.loads(file.read_text())
     bad["signals"]["17"] = dict(error="basis", affected=5)

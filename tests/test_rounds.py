@@ -176,3 +176,40 @@ def test_coarse_app_hides_arm_and_rejects_forged_or_repeated_vote(tmp_path):
         assert page.post("/submit", json=dict(body, active_ms=321)).status_code == 409
         assert page.get("/counts").json()["done"] == 1
         assert page.get("/next").json()["done"] == 1
+        assert not (loc / "votes").exists()
+        assert not (loc.parent / "signal-source.json").exists()
+
+
+def test_wrong_source_rejected_before_writing_the_first_official_vote(tmp_path, monkeypatch):
+    from nutri.experiment import signals
+
+    loc = tmp_path / "R1"
+    uid = "U00"
+    monkeypatch.setattr(signals, "prediction_files", lambda *a: ({}, "ref"))
+    vote = dict(
+        uid=uid,
+        actor="01",
+        source="human_review",
+        active_ms=1000,
+        confirmed=True,
+        signals=example_votes(example_plan())[uid],
+        prediction_digest="ref",
+    )
+    with pytest.raises(ValueError):
+        signals.commit_vote(loc, vote, "human_review", {uid: {}})
+    assert not (loc / "votes").exists() and not (loc.parent / "signal-source.json").exists()
+
+
+def test_manual_coarse_mode_is_not_an_official_phase(monkeypatch):
+    import sys
+
+    from nutri.experiment import triage
+    from scripts import round as cli
+
+    monkeypatch.setattr(
+        triage, "serve_coarse", lambda *a: pytest.fail("must not start a service"), raising=False
+    )
+    monkeypatch.setattr(sys, "argv", ["round", "1", "coarse"])
+    with pytest.raises(SystemExit) as err:
+        cli.main()
+    assert err.value.code != 0

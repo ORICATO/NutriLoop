@@ -17,6 +17,7 @@ from scripts.assets import HOME, ROOT, sha
 
 SEEDS = (17, 43, 89)
 ARMS = ("A", "B")
+SIGNAL_POLICY = {"source": "ai_review", "scope": "M4 R1-R3"}
 
 
 def read(file):
@@ -158,6 +159,9 @@ def plan_batch(n, home=HOME):
         recipe=read(home / "audit/m3/frozen-recipe.json")["recipe_sha256"],
     )
     plan = dict(base, version=digest(base))
+    # Fix the agreed source before any vote. Keep the original experiment
+    # manifest format so previously sealed draws are still reproducible.
+    freeze_json(loc.parent / "signal-source.json", SIGNAL_POLICY)
     freeze_json(loc / "plan.json", plan)
     # Freeze A before any model or reviewer sees the inputs. Keep it off the review UI.
     for seed in SEEDS:
