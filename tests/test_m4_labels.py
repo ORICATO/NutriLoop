@@ -3,6 +3,28 @@ from dataclasses import replace
 import pytest
 
 
+def test_pool_transcription_preserves_the_printed_short_form_without_changing_inference(five):
+    from test_m2_review_cases import example
+
+    from nutri.fields.parse import NAMES
+    from nutri.studio.codec import link_rows
+    from nutri.studio.reference import truth
+
+    s = replace(example(), usage="pool", batch="R3")
+
+    def labels(text):
+        return [
+            replace(r, text=text) if r.kind == "name" and r.text == "碳水化合物" else r
+            for r in link_rows(five)
+        ]
+
+    item = next(x for x in truth(s, labels("碳水化物")) if x.nutrient == "carbohydrate")
+    assert item.raw_text["name"] == "碳水化物" and "碳水化物" not in NAMES
+    for role, val in [("pool", "碳水合"), ("validation", "碳水化物")]:
+        with pytest.raises(ValueError):
+            truth(replace(s, usage=role), labels(val))
+
+
 def test_same_table_split_into_two_panels_with_shared_basis(five):
     from test_m2_review_cases import example
 

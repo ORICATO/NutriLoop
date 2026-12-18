@@ -57,6 +57,10 @@ def truth(sample, regions):
     for rid, cells in by_row.items():
         name = cells["name"]
         nutrient = NAMES.get(compact(name.text))
+        # Some labels print the four characters 碳水化物. Keep them unchanged
+        # in the OCR target and map the meaning only for reviewed training rows.
+        if sample.usage == "pool" and compact(name.text) == "碳水化物":
+            nutrient = "carbohydrate"
         if not nutrient:
             continue
         if nutrient in result:
