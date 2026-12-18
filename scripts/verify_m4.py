@@ -367,6 +367,23 @@ def review_when_complete(n, home):
     )
 
 
+def slot_cost(slot, confirmed):
+    """Sum each reviewed item once within a draw, even when two draws share pictures."""
+    items = slot["additional"]
+    require(
+        len(set(items)) == len(items) and set(items) <= set(confirmed), "计时引用了未入选或重复图片"
+    )
+    for measure, key in (
+        ("review_ms", "active_ms"),
+        ("added_boxes", "boxes"),
+        ("added_texts", "texts"),
+    ):
+        require(
+            slot[measure] == sum(confirmed[uid][key] for uid in items),
+            "人工工时或新增标注预算不一致",
+        )
+
+
 def progress(home=HOME):
     """Rebuild the public ledger from complete validation rounds without reading test images."""
     root = home / "audit/m4"
@@ -414,6 +431,17 @@ def progress(home=HOME):
         require(not seen.intersection(groups), "批次间商品重合")
         seen.update(groups)
         reviews.append(review_when_complete(n, home))
+        approved = read(loc / "approved.json")
+        confirmed = {}
+        for item in approved["items"]:
+            uid = item["sample"]["image_id"]
+            confirmed[uid] = dict(
+                active_ms=approved["active_ms"][uid],
+                boxes=len(item["regions"]),
+                texts=sum(
+                    r["kind"] != "table" and r["readability"] == "readable" for r in item["regions"]
+                ),
+            )
         slots, manifests = validated_versions(n, home)
         result = previous_round(n, home)
         trained = read(loc / "trained.json")
@@ -434,6 +462,7 @@ def progress(home=HOME):
                 parsed = verify_model(card, data, seed, "evolution", config, runtime, refs, home)
                 old = previous[key, arm]
                 slot = slots["sets"][key][arm]
+                slot_cost(slot, confirmed)
                 binding = read(loc / "models" / f"{key}-{arm}.json")
                 require(
                     card["selection"] == slots["allocation"]
