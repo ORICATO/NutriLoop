@@ -140,14 +140,49 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
 
     @app.get("/api/status")
     def status():
+        snapshot = (
+            model.status()
+            if hasattr(model, "status")
+            else dict(
+                model=model.model_id,
+                deployment_id=model.deployment_id,
+                device=getattr(model, "device", "gpu"),
+                metrics=getattr(model, "metrics", {}),
+            )
+        )
         return dict(
-            model=model.model_id,
-            deployment_id=model.deployment_id,
-            device=getattr(model, "device", "gpu"),
-            metrics=getattr(model, "metrics", {}),
+            **snapshot,
             stats=db.stats(),
             demos=[dict(id=uid, image="/api/demo/" + uid) for uid in demos],
         )
+
+    if hasattr(model, "catalog"):
+        from nutri.release.deploy import Conflict
+
+        @app.get("/api/models")
+        def catalog():
+            return model.catalog()
+
+        def change(body, rollback):
+            fields = {"expected_id"} if rollback else {"model_id", "expected_id"}
+            if set(body) != fields or any(not isinstance(v, str) or not v for v in body.values()):
+                raise ValueError("请提交模型编号与页面上的当前部署编号，不能自行指定准入指标")
+            try:
+                if rollback:
+                    return model.rollback(body["expected_id"])
+                return model.promote(body["model_id"], body["expected_id"])
+            except Conflict as exc:
+                raise HTTPException(409, str(exc)) from None
+            except (OSError, TimeoutError, RuntimeError):
+                raise HTTPException(503, "模型预热或部署写入失败，请核对当前版本") from None
+
+        @app.post("/api/deploy")
+        def deploy(body: dict):
+            return change(body, False)
+
+        @app.post("/api/rollback")
+        def rollback(body: dict):
+            return change(body, True)
 
     @app.get("/api/timing")
     def timing():

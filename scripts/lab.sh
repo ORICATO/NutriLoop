@@ -48,5 +48,7 @@ case "$mode" in
  m4-repeat) exec "$py" -u -m scripts.m4_repeat "$@" ;;
  m4-archive) exec "$py" -m scripts.m4_archive "$@" ;;
  m4-evidence) exec "$py" -m scripts.m4_evidence "$@" ;;
+ optimize) exec "$py" -u -m nutri.release.optimize "$@" ;;
+ benchmark) exec "$py" -u -m scripts.m5_bench "$@" ;;
  *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2|handoff-setup|handoff|review-packets}'; exit 2 ;;
 esac
