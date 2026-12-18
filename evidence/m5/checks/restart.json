@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-19T02:07:39.451990+08:00",
-  "started": "2026-12-19T02:04:21.333455+08:00",
+  "when": "2026-12-19T02:24:34.859482+08:00",
+  "started": "2026-12-19T02:23:50.946701+08:00",
   "device": "gpu",
   "active": "D-c705501b3fe76550",
   "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
@@ -24,5 +24,24 @@
     "threshold": 10
   },
   "synthetic_jobs_in_production": 0,
-  "live_jobs": 0
+  "live_jobs": 0,
+  "fresh_request": {
+    "when": "2026-12-19T02:25:36.851179+08:00",
+    "request": "e8f29f7b039c4b5687bb194ad380c909",
+    "deployment": "D-c705501b3fe76550",
+    "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+    "mode": "native",
+    "device": "gpu",
+    "source": "demo",
+    "demo_id": "A4962",
+    "fields": 5,
+    "regions": 17,
+    "matched_historical_prediction": true,
+    "original_request": "926e4ff9979a4f5fa79a333c48352189",
+    "digest": "0b24d09aa7a70ba437b907c82b314c0c5062358bccfcbb56f2b0bb64d9f16a2b",
+    "training_eligible": false,
+    "feedback_unchanged": true,
+    "elapsed_ms": 3566.09947400284,
+    "sample_role": "functional_recheck_not_latency_benchmark"
+  }
 }

@@ -1,8 +1,10 @@
 {
+  "archive-demo.json": "e775b5398bdbbf0b62254abb8b4dd1468af26a24a6e123f8957e35e1a0d36a3d",
+  "upload-guard.json": "8523a6ff3e75331111be35ce82757cdea84a176471dd925b32b12e9c949e9177",
   "post-restart-scan.json": "659894aa8681ada3b773a43401e75a342e8fc2722c726afc86c429c3660c4d76",
   "archive.json": "ed45076af6b64d3cb3650b9c01b09566f8b008f55d5f6a16e268dd2406587057",
-  "final-software.json": "2e05568f298ef70429412f98a3376fc233be8f28c23c273b7eebb590e31ee24c",
-  "final-test-identities.json": "a3e69581d7016e42bb4612ffcbc9288895d053cbe23deb5f002909e43bb3de2d",
-  "offline-browser.json": "624b29fe43ea955576b8a398fccecc3895e3e1bb62c205799f6b9b7013df0c01",
-  "restart.json": "4fc832f07d0ed693d20e4f62b50566a8dc7443cf5293b7fb0596e1fe0809cead"
+  "final-software.json": "1ddd9c6a13ff4683014fd98ddc683c7a34f3a11034187c3249aad9337a2d6c1d",
+  "final-test-identities.json": "cf352339799ba51ec424b2a89d3aa46b8bfc08ded1714aa2f60b1922a6d66bad",
+  "offline-browser.json": "45eeb43e0283f5c4fadd0684cbb554a227abc1ae9f8042f78ac2346ae2f80ec0",
+  "restart.json": "bf1d5bc9c6cd04d02c063369c3faef2d191b872329b18207033bda6d6f4a1164"
 }

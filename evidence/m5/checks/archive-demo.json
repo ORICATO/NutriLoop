@@ -1,0 +1,52 @@
+{
+  "when": "2026-12-19T02:19:51.033437+08:00",
+  "archive_index": "5b004ff4f971e88c3d3f3c2674477f161924330fb27ad978917e035a53058223",
+  "deployment": "D-c705501b3fe76550",
+  "scope": "single_demo_only",
+  "demo": "A4962",
+  "isolated_model_directory": true,
+  "shared_resources": [
+    "local WSL web Python environment",
+    "current application code"
+  ],
+  "real_inference": true,
+  "images": 1,
+  "validation_or_test_used": false,
+  "production_pointer_changed": false,
+  "details": {
+    "fp32": {
+      "request": "ce53679418e74861a728f8af3f8b4064",
+      "digest": "619bb5a0d563de59bbe31b4cc13f36b0130b4e697ab36953c32a0d325c24d141",
+      "model": "5bcec6399b2a752010d8a8e473225da0cb64afcadf24b8f45383c8ec9aae0c5b",
+      "device": "cpu",
+      "exact_matches": {
+        "model": true,
+        "device": true,
+        "fields": true,
+        "regions": true,
+        "raw": true
+      },
+      "fields": 5,
+      "regions": 17,
+      "field_sha256": "d6157b5f1131b124268b6314712d3165268d852511edeeaed08e2fb9fa536b64",
+      "region_sha256": "aba7c62e1801a5c4cb516c5590ad211795dde7e86d57013979f6937789d6709a"
+    },
+    "w16": {
+      "request": "9b89aed137784cf4a24a25f44accb2b6",
+      "digest": "6eba3c33b234061a4466208e98a969033ddeb17555fc0b8861aac2bffd460a10",
+      "model": "cae8f899ece89a3ce2fdc7091c556e3506621f1a52ebff5eb6593f4311e51835",
+      "device": "cpu",
+      "exact_matches": {
+        "model": true,
+        "device": true,
+        "fields": true,
+        "regions": true,
+        "raw": true
+      },
+      "fields": 5,
+      "regions": 17,
+      "field_sha256": "a2074bc6f625918a4730eac430ce03255e024db5f39feaf1e6370b8769d399a1",
+      "region_sha256": "0a4cf26c3fdbf3f6088706797e00c2a3d9ede8b02075214e329db8bfd37ef746"
+    }
+  }
+}

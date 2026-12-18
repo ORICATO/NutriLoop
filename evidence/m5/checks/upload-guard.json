@@ -1,0 +1,17 @@
+{
+  "when": "2026-12-19T02:24:07.616279+08:00",
+  "source": "known_synthetic_fixture",
+  "blocked_before_persistence": {
+    "renamed": 422,
+    "jpeg": 422,
+    "masked": 422
+  },
+  "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+  "deployment": "D-c705501b3fe76550",
+  "request_history_unchanged": true,
+  "feedback_events_unchanged": true,
+  "protected_product_hashes": 600,
+  "protected_phashes": 296,
+  "protected_digests": 832,
+  "protected_fixture_config": "bcee9337f76c6ddba4ed601f182a05bdd2fbb33e358a5748f960846ae0ce3a2b"
+}
