@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import time
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -223,9 +224,75 @@ def export_round(n, book, home=HOME):
     print(tag(n), "verified through public API", len(data), "approvals", flush=True)
 
 
+def submit_returned(book, proposals):
+    """Accept only a correction bound to an explicit rejection. Cannot publish a human decision."""
+    if not isinstance(proposals, list) or not proposals:
+        raise ValueError("没有待修订的初稿")
+    ready = {}
+    for entry in proposals:
+        if not isinstance(entry, dict) or set(entry) != {
+            "uid",
+            "image_sha256",
+            "prior_revision",
+            "regions",
+        }:
+            raise ValueError("修订稿字段不完整或混入复核决定")
+        uid = entry["uid"]
+        if not isinstance(uid, str) or uid not in book.jobs or uid in ready:
+            raise ValueError("重复或非本批任务")
+        s, _ = book.jobs[uid]
+        state = book.state(uid)
+        if (
+            state["state"] != "returned"
+            or state["reviewer"] != "01"
+            or type(entry["prior_revision"]) is not int
+            or entry["prior_revision"] != state["revision"]
+            or entry["image_sha256"] != s.sanitized_sha256
+        ):
+            raise ValueError("仅可修订被退回的当前版本")
+        regs = regions_for(uid, entry["regions"])
+        truth(s, regs)
+        verify_live(book, uid)
+        if digest(encode(regs, s.width, s.height)) == digest(json.loads(state["payload"])):
+            raise ValueError("退回后须根据意见修正初稿")
+        ready[uid] = (entry["prior_revision"], regs)
+    for uid, (rev, rows) in ready.items():
+        book._queue_label(uid, "AI", rev, rows)
+        verify_live(book, uid)
+    return list(ready)
+
+
+def revise(n, home=HOME):
+    """Connect to the already running local project without restarting the reviewer UI."""
+    from nutri.studio.client import Studio
+    from scripts.assets import ROOT
+
+    loc = directory(n, home)
+    if (loc / "approved.json").exists():
+        raise ValueError("本轮已导出，不可改写")
+    locked = selection(n, home)
+    split = active_split(home)
+    tasks = read(loc / "task-map.json")
+    auth = credentials(loc.parent / "studio")
+    client = Studio("http://127.0.0.1:8822", auth["token"], tasks["project"])
+    active = _tasks(client)
+    if (
+        tasks["split"] != split
+        or tasks["allocation"] != locked["signature"]
+        or tasks["tasks"] != {uid: row["id"] for uid, row in active.items()}
+        or any(row["data"]["allocation"] != locked["signature"] for row in active.values())
+    ):
+        raise ValueError("活动的标注项目与本轮不符")
+    samples = cohort(n, home)
+    jobs = {uid: (sample_from(samples[uid]), tid) for uid, tid in tasks["tasks"].items()}
+    book = RoundBook(loc / "actions", split, {"pool": client}, jobs, n, locked["union"])
+    drafts = read(ROOT / "outputs/m4" / tag(n) / "annotate/revisions.json")
+    return dict(round=n, resubmitted=submit_returned(book, drafts))
+
+
 def serve_drafts(n, home=HOME):
     with platform(n, home) as (book, entries, secret, model):
-        new = import_drafts(book, directory(n, home) / "drafts")
+        new = import_drafts(book, directory(n, home) / "drafts", new_only=True)
         print("AI 初稿已写入", new, book.counts(), flush=True)
         if book.counts()["approved"] != len(book.jobs):
             with serve(cold_app(book, entries, secret, model, 8823), 8823):

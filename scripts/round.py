@@ -24,6 +24,7 @@ def main():
             "prepare",
             "check",
             "drafts",
+            "revise",
             "review",
             "train",
             "validate",
@@ -58,6 +59,10 @@ def main():
         from nutri.experiment.review import serve_drafts
 
         return serve_drafts(c.round)
+    elif c.phase == "revise":
+        from nutri.experiment.review import revise
+
+        result = revise(c.round)
     elif c.phase == "status":
         from nutri.experiment.ledger import status
 

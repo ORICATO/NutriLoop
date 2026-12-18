@@ -234,12 +234,12 @@ def provision_batch(stage, home=HOME, ls_port=8812, port=8813, *, start_server=T
             client.http.close()
 
 
-def import_drafts(book, folder):
+def import_drafts(book, folder, *, new_only=False):
     """Prevalidate the whole batch before publishing. Never import any review decision."""
     work = []
     for uid, (s, _) in book.jobs.items():
         state = book.state(uid)
-        if state["state"] not in {"new", "returned"}:
+        if state["state"] not in ({"new"} if new_only else {"new", "returned"}):
             continue
         data = json.loads((Path(folder) / (uid + ".json")).read_text())
         if (
