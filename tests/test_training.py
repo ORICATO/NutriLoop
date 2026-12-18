@@ -117,3 +117,15 @@ def test_no_gpu_without_foreground_window():
 
     with pytest.raises(PermissionError):
         require_worker("unrelated")
+
+
+def test_framework_named_losses_survive_curve_recording():
+    import numpy as np
+
+    from nutri.train.det import component_values
+
+    assert component_values({"box_loss": np.array(0.25), "cls_loss": 0.5}) == {
+        "box_loss": 0.25,
+        "cls_loss": 0.5,
+    }
+    assert component_values(np.array([0.5, 0.25, 0.125])) == [0.5, 0.25, 0.125]

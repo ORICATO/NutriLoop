@@ -22,6 +22,18 @@ from nutri.train.preprocess import augment_det, detector_view, project_back
 from scripts.assets import HOME, INDEX, validate
 
 
+def component_values(parts):
+    """Preserve names on current Ultralytics and ordered values on earlier versions."""
+    if isinstance(parts, dict):
+        return {
+            name: float(value.item() if hasattr(value, "item") else value)
+            for name, value in parts.items()
+        }
+    if hasattr(parts, "detach"):
+        parts = parts.detach().float().cpu()
+    return np.asarray(parts).tolist()
+
+
 def build(device):
     from ultralytics import YOLO
     from ultralytics.cfg import get_cfg
@@ -139,7 +151,7 @@ def train(snapshot, recipe):
             step=step + 1,
             lr=lr,
             loss=float(loss.item()),
-            parts=parts.detach().float().cpu().tolist(),
+            parts=component_values(parts),
             ms=(time.perf_counter() - t) * 1000,
             save_s=0.0,
         )
