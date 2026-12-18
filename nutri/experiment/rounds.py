@@ -340,6 +340,18 @@ def selection(n, home=HOME):
         candidates(n, home)
     ):
         raise ValueError("选中名单或预测清单不符")
+    from nutri.experiment.signals import checked_votes
+
+    votes, source = checked_votes(n, home)
+    if digest(votes) != locked["votes"] or source != locked["source"]:
+        raise ValueError("锁定后的反馈或来源已变化")
+    expected = paired_draws(plan, {u: v["signals"] for u, v in votes.items()})
+    if any(locked[k] != v for k, v in expected.items()):
+        raise ValueError("按原始粗审重算的名单不一致")
+    for s in SEEDS:
+        control = read(loc / "control" / (str(s) + ".json"))
+        if control != dict(plan=plan["version"], **expected["draws"][str(s)]["A"]):
+            raise ValueError("预先随机名单已被修改")
     return locked
 
 

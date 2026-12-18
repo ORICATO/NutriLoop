@@ -32,6 +32,16 @@ def truth(sample, regions):
     by_row = {}
     header = next(r for r in regions if r.kind == "basis")
     basis = parse_basis(header.text)
+    # The annotation may be an explicit package serving sentence. Keep the
+    # verbatim crop for CTC and derive the amount only in reviewed pool data.
+    if not basis and sample.usage == "pool" and not separated_digits(header.text):
+        serving = re.fullmatch(
+            r"每份食用量:?1(?:袋|包|盒|瓶|支|片|罐)\((\d+(?:\.\d+)?(?:克|g|毫升|ml))\)",
+            compact(header.text),
+            re.I,
+        )
+        if serving:
+            basis = parse_basis("每份" + serving[1])
     if not basis or header.readability != "readable":
         raise ValueError("计量基准无法确认，请检查原文和单位")
     for r in regions:

@@ -49,7 +49,18 @@ def cold_app(book, entries, secret, model, port=8813):
 
     @app.get("/app.js")
     def js():
-        return Response(review_script(), media_type="text/javascript")
+        source = review_script()
+        if getattr(book, "round_id", None):
+            timer = (web / "round/correction.js").read_text()
+            source = source.replace(
+                "async function call(route,body){",
+                timer
+                + '\nasync function call(route,body){\n  if(route==="review")body.active_ms=recordTime();',
+            )
+            source = source.replace(
+                "if(editReview)resumeReview();", "if(editReview)resumeReview();beginTime();"
+            )
+        return Response(source, media_type="text/javascript")
 
     @app.get("/style.css")
     def css():
@@ -62,7 +73,7 @@ def cold_app(book, entries, secret, model, port=8813):
     def counts():
         return {
             **book.counts(),
-            "title": TITLES[book.stage],
+            "title": getattr(book, "title", None) or TITLES[book.stage],
             "stage": book.stage,
             "local_actor": "01",
         }

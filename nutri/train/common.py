@@ -12,7 +12,7 @@ from datetime import datetime
 import numpy as np
 
 from nutri.train.supervise import atomic_json, boot_id
-from nutri.train.window import SHANGHAI, TrainingWindow
+from nutri.train.window import SHANGHAI, ForegroundWindow, TrainingWindow
 from scripts.assets import HOME, sha
 
 
@@ -87,14 +87,16 @@ def publish_state(folder, suffix, save, state, binding):
 def require_worker(binding):
     if not os.environ.get("NUTRI_TRAIN_UID") or os.environ.get("CUDA_VISIBLE_DEVICES") != "0":
         raise PermissionError("需要有效的前台训练窗口")
-    data = json.loads((HOME / "audit/training-window.json").read_text())
-    window = TrainingWindow.from_dict(data["window"])
+    foreground = os.environ.get("NUTRI_FOREGROUND_TRAIN") == "1"
+    name = "m4-training-window.json" if foreground else "training-window.json"
+    data = json.loads((HOME / "audit" / name).read_text())
+    window = (ForegroundWindow if foreground else TrainingWindow).from_dict(data["window"])
     if (
         data["state"] != "active"
         or data["owner_pid"] != os.getppid()
         or data["binding"] != binding
         or window.uid != os.environ["NUTRI_TRAIN_UID"]
-        or window.mode != "training"
+        or window.mode != ("foreground" if foreground else "training")
     ):
         raise PermissionError("训练进程和当前窗口不匹配")
     remaining = window.remaining(datetime.now(SHANGHAI), time.monotonic(), boot_id())

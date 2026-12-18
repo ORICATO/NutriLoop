@@ -114,3 +114,52 @@ class TrainingWindow:
         ):
             return 0.0
         return max(0.0, (self.deadline - self.started).total_seconds() - max(wall, elapsed))
+
+
+@dataclass(frozen=True)
+class ForegroundWindow:
+    """A task-bound lease without a wall clock cutoff, checked by require_worker on each step."""
+
+    uid: str
+    started: datetime
+    monotonic_start: float
+    boot_id: str
+    mode: str = "foreground"
+
+    @classmethod
+    def open(cls, start, mono, boot_id):
+        if not math.isfinite(mono) or mono < 0 or not boot_id:
+            raise ValueError("无效的前台任务环境")
+        return cls(uuid.uuid4().hex, local(start), mono, boot_id)
+
+    def as_dict(self):
+        return dict(
+            uid=self.uid,
+            started=self.started.isoformat(),
+            monotonic_start=self.monotonic_start,
+            boot_id=self.boot_id,
+            mode=self.mode,
+        )
+
+    @classmethod
+    def from_dict(cls, data):
+        value = cls(
+            data["uid"],
+            local(datetime.fromisoformat(data["started"])),
+            data["monotonic_start"],
+            data["boot_id"],
+        )
+        if (
+            data != value.as_dict()
+            or not value.boot_id
+            or not value.uid
+            or not math.isfinite(value.monotonic_start)
+            or value.monotonic_start < 0
+        ):
+            raise ValueError("前台任务凭据无效")
+        return value
+
+    def remaining(self, now, mono, boot_id):
+        if boot_id != self.boot_id or not math.isfinite(mono) or mono < self.monotonic_start:
+            return 0.0
+        return math.inf

@@ -74,12 +74,30 @@ def validate_regions(sample, regions):
     # Independent reference annotations may be tilted or curved. Use the
     # manually assigned rows, checking column order instead of forcing the
     # ground truth to satisfy a horizontal model's matching heuristic.
+    # Some packages wrap a single table into left/right panels with one
+    # identical basis. Accept a split only across a completely clear gutter:
+    # each panel has >= 2 rows and no name, amount or NRV crosses the gutter.
+    panels = [set(mapping)]
+    if sample.usage == "pool" and len(mapping) >= 4:
+        extents = []
+        for rid in mapping:
+            group = [x for x in regions if x.row_id == rid]
+            extents.append((min(x.box[0] for x in group), max(x.box[2] for x in group), rid))
+        extents.sort()
+        for cut in range(2, len(extents) - 1):
+            if max(x[1] for x in extents[:cut]) < extents[cut][0]:
+                panels = [{x[2] for x in extents[:cut]}, {x[2] for x in extents[cut:]}]
+                break
     for kind in ("amount", "reference_pct"):
         column = sorted((r for r in regions if r.kind == kind), key=lambda r: mapping[r.row_id].y)
-        if any(a.y >= b.y for a, b in zip(column, column[1:])):
-            raise ValueError(
-                "同行标记与上下顺序冲突，请检查" + ("含量" if kind == "amount" else "百分比") + "列"
-            )
+        for panel in panels:
+            ordered = [r for r in column if r.row_id in panel]
+            if any(a.y >= b.y for a, b in zip(ordered, ordered[1:])):
+                raise ValueError(
+                    "同行标记与上下顺序冲突，请检查"
+                    + ("含量" if kind == "amount" else "百分比")
+                    + "列"
+                )
         if len(column) < 3 and any(not same_line(mapping[r.row_id], r) for r in column):
             raise ValueError("不足三行的零散框未与名称对齐")
     return parse(list(regions))

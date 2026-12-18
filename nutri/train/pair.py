@@ -22,7 +22,7 @@ from nutri.data.snapshot import verify_snapshot
 from nutri.studio.cold import active_split
 from nutri.train.common import load_pointer, stable
 from nutri.train.supervise import atomic_json, boot_id, remaining, run
-from nutri.train.window import SHANGHAI, TrainingWindow
+from nutri.train.window import SHANGHAI, ForegroundWindow, TrainingWindow
 from scripts.assets import HOME, INDEX, OCR_DIR, ROOT, sha, validate
 from scripts.cold_stage import load_reviewed
 
@@ -188,18 +188,22 @@ def read_card(model_id, home=HOME):
 
 
 @contextmanager
-def gpu_window(binding, home=HOME):
-    path = home / "audit/training-window.json"
+def gpu_window(binding, home=HOME, *, foreground=False):
+    # M4 has an explicit overnight authorization. Preserve M3's independent, dated audit.
+    path = home / "audit" / ("m4-training-window.json" if foreground else "training-window.json")
+    path.parent.mkdir(parents=True, exist_ok=True)
     with (home / "audit/gpu.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         now = datetime.now(SHANGHAI)
-        if path.exists():
+        if not foreground and path.exists():
             last = json.loads(path.read_text())
             prior = TrainingWindow.from_dict(last["window"])
         else:
             prior = None
         # Same day retries and successive jobs share the original time limit.
-        if prior and prior.started.date() == now.date():
+        if foreground:
+            w = ForegroundWindow.open(now, time.monotonic(), boot_id())
+        elif prior and prior.started.date() == now.date():
             w = prior
         else:
             w = TrainingWindow.open(now, 6, time.monotonic(), boot_id())
@@ -221,12 +225,14 @@ def gpu_window(binding, home=HOME):
             )
 
 
-def run_component(name, root, snapshot, settings, window, code, home=HOME):
+def run_component(name, root, snapshot, settings, window, code, home=HOME, *, segment_planner=None):
     folder = root / name
     folder.mkdir(exist_ok=True)
     cfg = dict(
         settings[name],
-        steps=settings[name][settings["mode"] + "_steps"],
+        steps=settings[name][
+            ("baseline" if settings["mode"] == "evolution" else settings["mode"]) + "_steps"
+        ],
         seed=settings["seed"],
         ids=snapshot["ids"],
         interval=settings["checkpoint_interval"],
@@ -239,6 +245,7 @@ def run_component(name, root, snapshot, settings, window, code, home=HOME):
         "CUDA_VISIBLE_DEVICES": "0",
         "NVIDIA_VISIBLE_DEVICES": "0",
         "NUTRI_TRAIN_UID": window.uid,
+        "NUTRI_FOREGROUND_TRAIN": "1" if window.mode == "foreground" else "0",
         "PYTHONPATH": str(code),
         "PYTHONHASHSEED": str(cfg["seed"]),
         "FLAGS_cudnn_deterministic": "1",
@@ -258,6 +265,8 @@ def run_component(name, root, snapshot, settings, window, code, home=HOME):
         until = cfg["steps"]
         if settings["mode"] == "warm" and start == 0:
             until = min(50, until)
+        if segment_planner is not None:
+            until = segment_planner(start, until, remaining(window), cfg["interval"])
         if remaining(window) < 900 + (until - start) * 1.5 + 40:
             raise TimeoutError("窗口余量不足，已保留最近检查点")
         spec = dict(
