@@ -1,0 +1,10 @@
+{
+  "models": 21,
+  "files": 172,
+  "bytes": 883693379,
+  "index_sha256": "2a102914a2b654c1787e92eb1ffcab2393775c84a62b1781f88e18d57e02bbc9",
+  "checked": true,
+  "contains_images": false,
+  "contains_annotations": false,
+  "local_only": true
+}

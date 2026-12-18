@@ -1,0 +1,38 @@
+{
+  "round": 2,
+  "strategy": "A",
+  "seed": 17,
+  "model": "7984a17245f5bcea78842200cb15fa7e8145c050d69a762b26d2ef28f9fb8444",
+  "binding": "57cbb44681e6b4434626b58202b1b9cf5e34df2de0527f6ec1fec62935cc7dc6",
+  "runtime": "f8e668a43cf4c10d92c4a19a88dd7e083664fcf0",
+  "failure": "CUDA 999 in Paddle backward; root cause unconfirmed",
+  "earlier_log_sha256": "d7a263037d5309d8a986d3fe86bad64bb2ae4498d3a48538bc8af2f972363330",
+  "earlier_log_marker_max": 1,
+  "durable_ocr_steps_at_failure": 0,
+  "detector_steps_kept": 540,
+  "reused_detector_sha256": "43f33e0113a0cc108c38326059b5bf6dd1144b66047f96e6e6a3fa042cd26c18",
+  "recovered_ocr_start": 0,
+  "recovered_ocr_end": 120,
+  "ocr_parameters_updated": 582,
+  "first_step_loss_matches_to_logged_precision": true,
+  "same_config_data_and_sources": true,
+  "sessions": [
+    {
+      "uid": "6aa840fb7761416b9db883b382f24edf",
+      "start": "2026-12-18T22:19:15.330060+08:00",
+      "end": "2026-12-18T22:25:49.340031+08:00",
+      "state": "paused"
+    },
+    {
+      "uid": "652c69f04ca441bb92901bc140845b9c",
+      "start": "2026-12-18T22:27:28.512781+08:00",
+      "end": "2026-12-18T22:29:35.970664+08:00",
+      "state": "closed"
+    }
+  ],
+  "memory_observation": "during retry only, does not establish the cause of the preceding failure",
+  "retry_observations": 102,
+  "retry_min_free_mib": 823,
+  "monitor_file_sha256": "ed8a81c30e492ef63507bef31b069b02f63f5697c011615e1a86129cdddd0ec8",
+  "recovered_curve_sha256": "d3b5992f9aae0d75082414ea45ba2ca1a1536ff1185a433d2431ce8df900d1c5"
+}

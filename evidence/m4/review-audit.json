@@ -1,0 +1,80 @@
+[
+  {
+    "round": 1,
+    "source": "ai_review",
+    "coarse_images": 40,
+    "predictions": 120,
+    "approved": 38,
+    "revised": 1,
+    "region_edits": {
+      "added": 0,
+      "deleted": 0,
+      "text": 0,
+      "boxes": 4
+    },
+    "review_seconds": 577.758,
+    "project": 1,
+    "reviewer": "01",
+    "allocation": "43a08ab3555d71370b602e42288313889eb1843ca6b0619f8326738f7e478709",
+    "api_export": "b5811a584bd8e6deda267a97d4ac746935808e88a1bd588bcb5df88a976b18b2",
+    "plan": "3654ca37b2dbad57cbf107cd7cc3e48bfdc66328e1d47279bcaa6f367efd57b4",
+    "parent_models": {
+      "17": "e42c08c38edaa7b54379c2bc716d9506d40e4dc0027c77e603764c5c1272c031",
+      "43": "3c966e264ca2eb8597529f4529058a44d2060a165726889dc157ef05684ddf13",
+      "89": "9d7e8a85652de6c5f8cf32b20f88def6655bc7289f34a573db3d2a195a013ddb"
+    },
+    "membership_sha256": "cdec3d81f2a5703d684cd029d5d0241ed2c100b842256cdaf94ac7971209ed43"
+  },
+  {
+    "round": 2,
+    "source": "ai_review",
+    "coarse_images": 40,
+    "predictions": 120,
+    "approved": 38,
+    "revised": 0,
+    "region_edits": {
+      "added": 0,
+      "deleted": 0,
+      "text": 0,
+      "boxes": 0
+    },
+    "review_seconds": 399.739,
+    "project": 2,
+    "reviewer": "01",
+    "allocation": "922e145edec4629d1421c6cd1d26ea731ef0bfa676ef1ee107dd1fbdc8d87a9c",
+    "api_export": "0ec46b9ea544c0aadb4f6841a1247c6befb174fdbde71bf6a4523a8a6dbe4685",
+    "plan": "2ad89315c2acb53ad17106308ffb82df54921fa93df66c226d094bfcdf5b68c2",
+    "parent_models": {
+      "17": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+      "43": "dbfe9d51e44822561d0be659ce1d46b49d8874d4a05372fb92d096904a86602a",
+      "89": "931f11bb83f2b0b8be04ce7f13b2966dfb1e20448da1daa42d004ef362d2b19f"
+    },
+    "membership_sha256": "56edb1d94b5b9cee02039ca1c1395482640addf87d852e9427c00da7525b475f"
+  },
+  {
+    "round": 3,
+    "source": "ai_review",
+    "coarse_images": 40,
+    "predictions": 120,
+    "approved": 36,
+    "revised": 0,
+    "region_edits": {
+      "added": 0,
+      "deleted": 0,
+      "text": 0,
+      "boxes": 0
+    },
+    "review_seconds": 358.88,
+    "project": 3,
+    "reviewer": "01",
+    "allocation": "c3bc090fba95305b6af14f8263e58255037d7b94aa769194f0c609999d5ac3c6",
+    "api_export": "525883be0148b24a65404ecd876fd0a53c3dd8d6c2f6dfa2743f238deda49a52",
+    "plan": "ef0ae1b517326400e999ac65ec5b2acef1e1215580a1a32894b1b5104e39cf32",
+    "parent_models": {
+      "17": "50e8c3c33aef8b889c3246ca547e620da966f7af2e04a5e5a122d27c9340589b",
+      "43": "fad91d4218967e1fc2ce75147bf7c736ab7174fe4722b1b0e7424931d2f71abc",
+      "89": "616d6b577f71a80cbdc62dec49b5404d6cfb4eb6d17dc8d4b9b67e1fe0daffb6"
+    },
+    "membership_sha256": "d240c6067e635005e8bac20fc2394411771c1224becc6c490368536b48799ec6"
+  }
+]

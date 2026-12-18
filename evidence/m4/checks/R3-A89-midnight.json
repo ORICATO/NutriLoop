@@ -1,0 +1,30 @@
+{
+  "model": "f49952ca4e9632faea34d96410f3af4125ab0d41c042dcbe8e45c48b1f473963",
+  "dataset": "c20ea3944fb6b13ed13081c3bcd66de6b9582448ba98b89ccdb301d9af734883",
+  "source": "f8e668a43cf4c10d92c4a19a88dd7e083664fcf0",
+  "round": 3,
+  "seed": 89,
+  "strategy": "A",
+  "started": "2026-12-18T23:57:16.974008+08:00",
+  "ended": "2026-12-19T00:02:18.197502+08:00",
+  "mode": "foreground",
+  "monotonic_session": true,
+  "crossed_local_midnight": true,
+  "session_id": "a819f775455c47708eb6f7cae72d7b62",
+  "components": {
+    "det": {
+      "steps": 540,
+      "curve_sha256": "7899b91f23ae2df7ba08d5c4263326fbf2038e54e8df106e13adf4326cd367cb",
+      "weights": "2544b60f1a09561adcc19443939360296536485dcf45f68913ff3fe451d07f73",
+      "resume_events": [],
+      "completed_at": "2026-12-19T00:01:42.697870+08:00"
+    },
+    "rec": {
+      "steps": 120,
+      "curve_sha256": "80daed920c8d09460ddf484380ecfd0a182cd60d520a44c87974a805e7fa1415",
+      "weights": "8d1ebe8f0532df65f6a30077b5d5e99c1241203be88633a80670673b1e580371",
+      "resume_events": [],
+      "completed_at": "2026-12-19T00:02:17.860219+08:00"
+    }
+  }
+}

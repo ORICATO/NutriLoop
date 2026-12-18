@@ -1,0 +1,44 @@
+{
+  "stage": "M4",
+  "scope": "validation",
+  "validation": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5",
+  "groups": 30,
+  "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "training_code": "f8e668a43cf4c10d92c4a19a88dd7e083664fcf0",
+  "recipe": "cb54f267c5e0bf2e14a05066782382b693a8907e001c10d82903fb372b933d06",
+  "candidate_batches": 3,
+  "feedback": "ai_review",
+  "human_coarse_reviews": 0,
+  "live_feedback_in_main_comparison": 0,
+  "approved_unique": 112,
+  "training_derivatives": {
+    "versions": 19,
+    "unique_images": 142,
+    "checked_image_occurrences": 1290,
+    "checked_box_occurrences": 24320,
+    "checked_text_occurrences": 23030,
+    "digest": "49eec36e9834b1ef0d1bdfcf0e95b2dd14b38fcb170311b395fb0fca047c3bda"
+  },
+  "review_seconds": 1336.377,
+  "next": "M5",
+  "state": "verified",
+  "locked_test_evaluated": false,
+  "checked_at": "2026-12-19T00:23:59.996652+08:00",
+  "completed": true,
+  "rounds": 3,
+  "pairs": 9,
+  "models": 21,
+  "interpretation": "uncertain",
+  "primary": {
+    "scope": "validation",
+    "unit": "product",
+    "draws": 5000,
+    "seed": 17,
+    "groups": 30,
+    "delta": -0.00010821117671241016,
+    "interval": [
+      -0.0379402068188416,
+      0.041833116728924195
+    ]
+  }
+}

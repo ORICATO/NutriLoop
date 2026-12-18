@@ -1,0 +1,271 @@
+{
+  "eligible_all": {
+    "images": 142,
+    "product_groups": 142,
+    "boxes": 2656,
+    "readable_texts": 2514,
+    "source": {
+      "off-aws": 142
+    },
+    "language": {
+      "zh": 142
+    },
+    "source_partition": {
+      "unsplit": 142
+    },
+    "classes": {
+      "amount": 809,
+      "basis": 142,
+      "name": 809,
+      "reference_pct": 754,
+      "table": 142
+    }
+  },
+  "cold": {
+    "images": 30,
+    "product_groups": 30,
+    "boxes": 572,
+    "readable_texts": 542,
+    "source": {
+      "off-aws": 30
+    },
+    "language": {
+      "zh": 30
+    },
+    "source_partition": {
+      "unsplit": 30
+    },
+    "classes": {
+      "amount": 175,
+      "basis": 30,
+      "name": 175,
+      "reference_pct": 162,
+      "table": 30
+    }
+  },
+  "reviewed_pool": {
+    "images": 112,
+    "product_groups": 112,
+    "boxes": 2084,
+    "readable_texts": 1972,
+    "source": {
+      "off-aws": 112
+    },
+    "language": {
+      "zh": 112
+    },
+    "source_partition": {
+      "unsplit": 112
+    },
+    "classes": {
+      "amount": 634,
+      "basis": 112,
+      "name": 634,
+      "reference_pct": 592,
+      "table": 112
+    }
+  },
+  "rounds": {
+    "1": {
+      "approved": {
+        "images": 38,
+        "product_groups": 38,
+        "boxes": 702,
+        "readable_texts": 664,
+        "source": {
+          "off-aws": 38
+        },
+        "language": {
+          "zh": 38
+        },
+        "source_partition": {
+          "unsplit": 38
+        },
+        "classes": {
+          "amount": 213,
+          "basis": 38,
+          "name": 213,
+          "reference_pct": 200,
+          "table": 38
+        }
+      },
+      "review_seconds": 577.758,
+      "scope": "unique selected items from 6 draws",
+      "arms": {
+        "A": {
+          "cumulative_images": 50,
+          "added_images": 20,
+          "mean_review_minutes": 4.54485,
+          "mean_added_boxes": 363.3333333333333,
+          "mean_added_texts": 343.3333333333333,
+          "affected_estimate": 44,
+          "cumulative_boxes": [
+            943,
+            925,
+            938
+          ],
+          "cumulative_texts": [
+            893,
+            875,
+            888
+          ]
+        },
+        "B": {
+          "cumulative_images": 50,
+          "added_images": 20,
+          "mean_review_minutes": 6.1542055555555555,
+          "mean_added_boxes": 378,
+          "mean_added_texts": 358,
+          "affected_estimate": 77.66666666666667,
+          "cumulative_boxes": [
+            949,
+            947,
+            954
+          ],
+          "cumulative_texts": [
+            899,
+            897,
+            904
+          ]
+        }
+      },
+      "signature": "43a08ab3555d71370b602e42288313889eb1843ca6b0619f8326738f7e478709"
+    },
+    "2": {
+      "approved": {
+        "images": 38,
+        "product_groups": 38,
+        "boxes": 708,
+        "readable_texts": 670,
+        "source": {
+          "off-aws": 38
+        },
+        "language": {
+          "zh": 38
+        },
+        "source_partition": {
+          "unsplit": 38
+        },
+        "classes": {
+          "amount": 216,
+          "basis": 38,
+          "name": 216,
+          "reference_pct": 200,
+          "table": 38
+        }
+      },
+      "review_seconds": 399.739,
+      "scope": "unique selected items from 6 draws",
+      "arms": {
+        "A": {
+          "cumulative_images": 70,
+          "added_images": 20,
+          "mean_review_minutes": 3.11525,
+          "mean_added_boxes": 370,
+          "mean_added_texts": 350,
+          "affected_estimate": 37.333333333333336,
+          "cumulative_boxes": [
+            1321,
+            1300,
+            1295
+          ],
+          "cumulative_texts": [
+            1251,
+            1230,
+            1225
+          ]
+        },
+        "B": {
+          "cumulative_images": 70,
+          "added_images": 20,
+          "mean_review_minutes": 4.481238888888889,
+          "mean_added_boxes": 377.6666666666667,
+          "mean_added_texts": 357.6666666666667,
+          "affected_estimate": 67.66666666666667,
+          "cumulative_boxes": [
+            1331,
+            1321,
+            1331
+          ],
+          "cumulative_texts": [
+            1261,
+            1251,
+            1261
+          ]
+        }
+      },
+      "signature": "922e145edec4629d1421c6cd1d26ea731ef0bfa676ef1ee107dd1fbdc8d87a9c"
+    },
+    "3": {
+      "approved": {
+        "images": 36,
+        "product_groups": 36,
+        "boxes": 674,
+        "readable_texts": 638,
+        "source": {
+          "off-aws": 36
+        },
+        "language": {
+          "zh": 36
+        },
+        "source_partition": {
+          "unsplit": 36
+        },
+        "classes": {
+          "amount": 205,
+          "basis": 36,
+          "name": 205,
+          "reference_pct": 192,
+          "table": 36
+        }
+      },
+      "review_seconds": 358.88,
+      "scope": "unique selected items from 6 draws",
+      "arms": {
+        "A": {
+          "cumulative_images": 90,
+          "added_images": 20,
+          "mean_review_minutes": 3.376988888888889,
+          "mean_added_boxes": 376.6666666666667,
+          "mean_added_texts": 356.6666666666667,
+          "affected_estimate": 42.333333333333336,
+          "cumulative_boxes": [
+            1711,
+            1675,
+            1660
+          ],
+          "cumulative_texts": [
+            1621,
+            1585,
+            1570
+          ]
+        },
+        "B": {
+          "cumulative_images": 90,
+          "added_images": 20,
+          "mean_review_minutes": 3.1648222222222224,
+          "mean_added_boxes": 388,
+          "mean_added_texts": 368,
+          "affected_estimate": 68.33333333333333,
+          "cumulative_boxes": [
+            1717,
+            1710,
+            1720
+          ],
+          "cumulative_texts": [
+            1627,
+            1620,
+            1630
+          ]
+        }
+      },
+      "signature": "c3bc090fba95305b6af14f8263e58255037d7b94aa769194f0c609999d5ac3c6"
+    }
+  },
+  "mean_total_arm_minutes_per_seed": {
+    "A": 11.037088888888889,
+    "B": 13.800266666666667
+  },
+  "unique_seconds": 1336.377,
+  "signature": "67ff634685e249ec4ce8763f5afb00b28207d7ce6cf61619f2f4f3c882dde00f"
+}
