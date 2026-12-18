@@ -9,8 +9,6 @@ import os
 from statistics import mean
 
 from nutri.data.freeze import part
-from nutri.handoff.crypto import read_return
-from nutri.handoff.study import validate_response
 from nutri.studio.cold import active_split, assigned, stage_dir
 from nutri.studio.reference import now
 from nutri.studio.timing import summarize_trials
@@ -66,6 +64,10 @@ def curve_check(history, n):
 
 
 def timing_check(home):
+    # Keep the offline handoff runtime out of isolated training workers.
+    from nutri.handoff.crypto import read_return
+    from nutri.handoff.study import validate_response
+
     path = home / "audit/m3/timing-results.json"
     if not path.exists():
         return None

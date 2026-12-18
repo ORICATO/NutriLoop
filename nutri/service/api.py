@@ -129,10 +129,16 @@ def as_csv(item):
     return raw.getvalue().encode("utf-8-sig")
 
 
-def make_app(db, model, demos, *, blocked, port=8811, assets=None):
+def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=None):
     app = FastAPI(docs_url=None, openapi_url=None, redoc_url=None)
     local_only(app, port, max_bytes=MAX_UPLOAD + 256 * 1024)
     uploads = threading.BoundedSemaphore(2)
+
+    def stats():
+        values = db.stats()
+        if iterations is not None:
+            values["ingested"] = iterations.ingested()
+        return values
 
     @app.exception_handler(ValueError)
     async def invalid(request, exc):
@@ -152,7 +158,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
         )
         return dict(
             **snapshot,
-            stats=db.stats(),
+            stats=stats(),
             demos=[dict(id=uid, image="/api/demo/" + uid) for uid in demos],
         )
 
@@ -215,7 +221,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
                 source = "demo"
             else:
                 content = file.file.read(MAX_UPLOAD + 1)
-                source = "live_unverified"
+                source = getattr(db, "upload_source", "live_unverified")
                 if len(content) > MAX_UPLOAD:
                     raise HTTPException(413, "上传图片超过 24 MiB")
             original = hashlib.sha256(content).hexdigest()
@@ -291,13 +297,31 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
     @app.post("/api/feedback")
     def feedback(body: dict):
         try:
-            return db.record_feedback(body)
+            saved = db.record_feedback(body)
+            if iterations is not None:
+                saved["stats"] = stats()
+            return saved
         except TypeError:
             raise ValueError("反馈字段格式不正确") from None
 
     @app.get("/api/queue")
     def tickets():
-        return dict(stats=db.stats(), items=db.queue())
+        items = db.queue()
+        if iterations is not None:
+            registered = {r["uid"]: r for r in iterations.registrations()}
+            for r in items:
+                snap = db.prediction(r["first_request"])
+                rec = registered.get(r["uid"])
+                r["source"] = snap["source"]
+                r["registration"] = rec
+                r["training_eligible"] = bool(
+                    rec
+                    and rec["revision"] == r["revision"]
+                    and not rec["job"]
+                    and not rec["consumed"]
+                    and r["state"] == "reviewed"
+                )
+        return dict(stats=stats(), items=items)
 
     @app.get("/api/queue/{uid}")
     def details(uid: str):
@@ -306,9 +330,57 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
     @app.post("/api/annotations/sync")
     def sync():
         try:
-            return db.sync_reviewed()
+            db.sync_reviewed()
+            if iterations is not None:
+                iterations.on_sync()
+            return stats()
         except TEMPORARY:
             raise HTTPException(503, "平台未响应，本机已保留待同步记录") from None
+
+    if iterations is not None:
+
+        @app.get("/api/iterations")
+        def jobs():
+            return dict(
+                jobs=iterations.list(),
+                available=iterations.available(),
+                settings=iterations.options(),
+                ingested=iterations.ingested(),
+                rehearsal=iterations.rehearsal,
+            )
+
+        @app.post("/api/iterations/settings")
+        def settings(body: dict):
+            if set(body) != {"auto_queue", "threshold", "auto_publish"}:
+                raise ValueError("请确认阈值与发布选项")
+            return iterations.configure(**body)
+
+        @app.post("/api/iteration-reviews")
+        def register(body: dict):
+            if set(body) != {"uid", "revision", "product", "confirmed"}:
+                raise ValueError("请提交商品与当前复核版本")
+            return iterations.register(**body)
+
+        @app.post("/api/iterations")
+        def enqueue(body: dict):
+            if "review_ids" not in body or set(body) - {"review_ids", "auto_publish"}:
+                raise ValueError("只能引用核准记录")
+            return iterations.get(iterations.start_iteration(**body))
+
+        @app.get("/api/iterations/{key}")
+        def progress(key: str):
+            return iterations.get(key)
+
+        @app.post("/api/iterations/{key}/cancel")
+        def cancel(key: str):
+            return iterations.transition(key, "cancelled", reason="取消后释放未入库记录")
+
+        @app.post("/api/iterations/{key}/run")
+        def run(key: str):
+            try:
+                return iterations.run(key)
+            except TEMPORARY:
+                raise HTTPException(503, "前台任务中断，请查看进度后重试") from None
 
     @app.get("/review/{uid}")
     def review_page(uid: str):
@@ -362,7 +434,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
 
     @app.post("/api/review/{uid}/next")
     def next_item(uid: str, body: dict):
-        if body.get("operator") != "01" or body.get("mode") != "review":
+        if body.get("operator") != db.review_actor or body.get("mode") != "review":
             raise HTTPException(403)
         data = db.details(uid)
         job = data["ticket"]
@@ -430,17 +502,17 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
     return app
 
 
-def media_app(db, port=8813):
+def media_app(db, port=8813, *, studio_port=8812):
     """Only scoped, signed loopback URLs may return feedback media to Label Studio."""
     app = FastAPI(docs_url=None, openapi_url=None, redoc_url=None)
     from fastapi.middleware.cors import CORSMiddleware
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://127.0.0.1:8812", "http://localhost:8812"],
+        allow_origins=[f"http://127.0.0.1:{studio_port}", f"http://localhost:{studio_port}"],
         allow_methods=["GET", "HEAD"],
     )
-    local_only(app, port, read_ports=(8812,))
+    local_only(app, port, read_ports=(studio_port,))
 
     @app.api_route("/media/{uid}/{signature}", methods=["GET", "HEAD"])
     def serve(uid: str, signature: str):

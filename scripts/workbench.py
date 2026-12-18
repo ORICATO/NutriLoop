@@ -196,7 +196,46 @@ def main():
     ) as client:
         _find_project(client, "NutriLoop · M3 · On-device feedback")
         queue = FeedbackQueue(folder / "feedback", client, bytes.fromhex(auth["media"]))
-        app = make_app(queue, model, demos, blocked=blocked_digests())
+        iterations = None
+        if managed:
+            from nutri.service.evolve import evolve
+            from nutri.service.iteration import Iterations, Protection
+
+            iterations = Iterations(
+                queue, model, HOME / "m5/private/iterations", Protection.frozen()
+            )
+            iterations.handler = evolve
+            proof = HOME / "audit/m5/smoke.json"
+            if proof.is_file():
+                r = json.loads(proof.read_text())
+                if (
+                    r["source"] == "synthetic_fixture"
+                    and r["unpublished"]
+                    and r["before"] == r["after"]
+                    and r["human_review_count"] == 0
+                    and r["child_images"] == r["parent_images"] + 1
+                ):
+                    iterations.rehearsal = {
+                        k: r[k]
+                        for k in (
+                            "parent_images",
+                            "child_images",
+                            "child_dataset",
+                            "child_model",
+                            "observed",
+                            "state",
+                            "weights",
+                            "task",
+                            "review_revision",
+                            "job",
+                            "decision",
+                            "human_review_count",
+                            "unpublished",
+                            "field_f1",
+                            "validation_images",
+                        )
+                    }
+        app = make_app(queue, model, demos, blocked=blocked_digests(), iterations=iterations)
         server = uvicorn.Server(
             uvicorn.Config(app, host="127.0.0.1", port=8811, access_log=False, log_level="warning")
         )

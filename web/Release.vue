@@ -120,7 +120,7 @@ onMounted(load)
                 <span v-else>{{comparison(r).reasons.join('、')}}</span></td>
               <td><template v-if="comparison(r)">
                 <button :disabled="!!changing" v-if="byId.get(r.id)?.admission.passed" @click="deploy(r.id)" class="primary">切换部署<ChevronRight/></button>
-                <span v-else>{{r.id===active.model?'使用中':comparison(r).passed?'先部署原生父版':'已拒绝'}}</span>
+                <span v-else class="reason">{{r.id===active.model?'使用中':comparison(r).passed?byId.get(r.id)?.admission.reasons[0]:'已拒绝'}}</span>
               </template><span v-else>—</span></td>
             </tr></tbody>
           </table></div>

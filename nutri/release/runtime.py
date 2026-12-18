@@ -116,11 +116,35 @@ class Runner:
 
 
 def title(r):
+    if r["strategy"] == "live":
+        return "增量 · " + r["id"][:8] + " · 原生"
     label = "R0" if r["round"] == 0 else "R" + str(r["round"]) + "-" + r["strategy"]
     mode = {"native": "原生", "fp32": "ONNX FP32", "int8": "ONNX INT8", "w16": "ONNX W16"}[
         r["mode"]
     ]
     return f"{label} · {r['seed']} · {mode}"
+
+
+def check_candidate(job, card, profile, parent, limits):
+    outcome = job.get("result", {})
+    if (
+        job.get("state") not in {"candidate", "published"}
+        or job["isolated"] is not False
+        or card["isolated"] is not False
+        or card["mode"] != "iteration"
+        or card["strategy"] != "live"
+        or card["job"] != job["id"]
+        or card["review_digest"] != job["receipt"]
+        or not card["id"] == job["trained"] == outcome["model"] == profile["id"]
+        or not card["dataset"] == job["dataset"] == outcome["dataset"] == profile["dataset"]
+        or card["parent_dataset"] != parent["dataset"]
+        or card["parent_model"] != parent["id"]
+        or outcome["parent_model"] != parent["id"]
+        or outcome["metrics"] != profile
+        or not outcome["gate"].get("passed")
+        or outcome["gate"] != admit(profile, parent, limits)
+    ):
+        raise ValueError("增量注册需要真实、完整、通过准入的同一份任务")
 
 
 class Registry:
@@ -163,6 +187,74 @@ class Registry:
             )
         demo = "A4962" if "A4962" in demos else sorted(demos)[0]
         self.warm_image = (demo, demos[demo][1])
+        # A durable, approved job can be rediscovered after a crash between
+        # transaction commit and insertion into this process's model list.
+        self._jobs = home / "m5/private/iterations/iterations.sqlite"
+        self._catalog_lock = threading.RLock()
+        if self._jobs.is_file():
+            for job in self._approved_jobs():
+                self.add_candidate(job["trained"], job["result"]["parent_model"], job["id"])
+
+    def _approved_jobs(self):
+        import json
+        import sqlite3
+
+        with sqlite3.connect(self._jobs.as_uri() + "?mode=ro", uri=True, timeout=10) as db:
+            jobs = [
+                json.loads(row[0]) for row in db.execute("SELECT payload FROM jobs ORDER BY rowid")
+            ]
+            result = []
+            for job in jobs:
+                if job["state"] not in {"candidate", "published"}:
+                    continue
+                refs = [
+                    json.loads(r[0])
+                    for r in db.execute(
+                        "SELECT proof FROM reviews WHERE job=? AND consumed=1 ORDER BY rid",
+                        (job["id"],),
+                    )
+                ]
+                if (
+                    len(refs) != job["count"]
+                    or not refs
+                    or digest(refs) != job["receipt"]
+                    or any(r["source"] != "live_unverified" or r["actor"] != "01" for r in refs)
+                ):
+                    raise ValueError("真实增量记录已变化")
+                result.append(job)
+            return result
+
+    def add_candidate(self, key, parent, job_id):
+        from nutri.data.snapshot import verify_snapshot
+        from nutri.release.registry import native_row
+        from nutri.train.pair import read_card
+        from scripts.assets import sha
+
+        with self._catalog_lock:
+            job = next((j for j in self._approved_jobs() if j["id"] == job_id), None)
+            if job is None:
+                raise ValueError("未找到已通过的真实增量作业")
+            c = read_card(key, self.home)
+            path = self.home / "runs/m3" / c["binding"] / "validation"
+            metrics = read(path / "metrics.json")
+            data = verify_snapshot(self.home / "data/versions" / c["dataset"])
+            base = self.get(parent)
+            if (
+                metrics["model"] != key
+                or metrics["dataset"] != c["dataset"]
+                or metrics["device"] != "gpu:0"
+                or sha(path / "predictions.json") != metrics["outputs_sha256"]
+                or data["parent"] != base["dataset"]
+                or data["scope"] != "training"
+                or not data["training_eligible"]
+                or data["stats"]["sources"].get("synthetic-only", 0)
+                or data["stats"]["images"] != job["budget"]["images"]
+            ):
+                raise ValueError("增量版本的父集、核准或验证预测异常")
+            info = native_row(c, metrics)
+            check_candidate(job, c, info, base, self.limits)
+            self.items = {**self.items, key: info}
+            return info
 
     def get(self, key):
         if not isinstance(key, str) or key not in self.items:
@@ -225,6 +317,13 @@ class Registry:
                 and c["p95_ms"] > old["p95_ms"] * self.limits["max_p95_ratio"]
             ):
                 report["reasons"].append("相对当前 CPU 版本时延超出上限")
+            if (
+                old["device"] == "cpu"
+                and self.limits["require_gain_in_bytes_or_latency_for_compression"]
+                and c["p95_ms"] >= old["p95_ms"]
+                and c["bytes"] >= old["bytes"]
+            ):
+                report["reasons"].append("相对当前 CPU 版本体积和时延均无收益")
         if c["field_f1"] + self.limits["allowed_field_f1_drop"] + 1e-12 < old["field_f1"]:
             report["reasons"].append("相对当前部署的准确率下降过多")
         if c["serious"] > old["serious"] + self.limits["max_serious_error_delta"]:

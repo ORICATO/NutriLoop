@@ -46,6 +46,10 @@ def json_text(d):
 class FeedbackQueue:
     """Every request has a snapshot. Only error events create one ticket per image."""
 
+    # Only the separate, synthetic integration fixture overrides these constants.
+    upload_source = "live_unverified"
+    review_actor = "01"
+
     def __init__(self, root, client, secret, media_port=8813):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -101,7 +105,7 @@ class FeedbackQueue:
         return f"http://127.0.0.1:{self.media_port}/media/{uid}/{sign}"
 
     def record_prediction(self, data, result, *, source, original_digest=None):
-        if source not in ("demo", "live_unverified"):
+        if source not in ("demo", self.upload_source):
             raise ValueError("来源不允许")
         if not result.get("deployment_id") or not result.get("model"):
             raise ValueError("缺少部署或模型记录")
@@ -431,7 +435,7 @@ class FeedbackQueue:
         snap = self.prediction(row["first_request"])
         if (
             row["state"] != "submitted"
-            or body.get("operator") != "01"
+            or body.get("operator") != self.review_actor
             or body.get("confirmed") is not True
             or body.get("uid") != uid
             or type(body.get("revision")) is not int
@@ -466,7 +470,7 @@ class FeedbackQueue:
                     ON CONFLICT(uid) DO UPDATE SET actor=excluded.actor,stamp=excluded.stamp,
                     revision=excluded.revision,intent=excluded.intent,annotation_id=NULL,result_sha=NULL
                     WHERE decisions.result_sha IS NOT NULL AND decisions.revision < excluded.revision""",
-                (uid, "01", now(), row["revision"], intent),
+                (uid, self.review_actor, now(), row["revision"], intent),
             )
             pending = db.execute(
                 "SELECT intent,revision FROM decisions WHERE uid=?", (uid,)

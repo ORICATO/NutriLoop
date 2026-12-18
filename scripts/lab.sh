@@ -52,5 +52,6 @@ case "$mode" in
  benchmark) exec "$py" -u -m scripts.m5_bench "$@" ;;
  benchmark-half) exec "$py" -u -m nutri.release.half "$@" ;;
  switch-demo) exec "$py" -u -m scripts.m5_switch "$@" ;;
+ smoke-iteration) exec "$py" -u -m scripts.smoke_iteration "$@" ;;
  *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2|handoff-setup|handoff|review-packets}'; exit 2 ;;
 esac

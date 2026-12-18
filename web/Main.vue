@@ -7,6 +7,7 @@ import {ScanLine, Layers, Inbox, ArrowRight, ArrowUpFromLine, SquareDashed, Circ
 import Photo from './Photo.vue'
 import Timing from './Timing.vue'
 import Release from './Release.vue'
+import Iteration from './Iteration.vue'
 
 const labels={energy:'能量',protein:'蛋白质',fat:'脂肪',carbohydrate:'碳水化合物',sodium:'钠'}
 const kinds={table:'整表',basis:'基准',name:'名称',amount:'含量',reference_pct:'参考值'}
@@ -157,7 +158,7 @@ async function setup(){
     const previous=recent.value.find(r=>r.source==='demo'&&r.deployment_id===status.value.deployment_id)
     const replay=new URLSearchParams(location.search).get("request")
     if(replay&&/^[a-f0-9]{32}$/.test(replay))await openRecord(replay)
-    else if(["queue","timing","models"].includes(new URLSearchParams(location.search).get("tab"))){
+    else if(["queue","timing","models","iterations"].includes(new URLSearchParams(location.search).get("tab"))){
       if(previous)apply(await api("requests/"+previous.request_id))
       else if(status.value.demos.length)pick(status.value.demos[0])
       go(new URLSearchParams(location.search).get("tab"))
@@ -184,7 +185,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
 <header class="mast">
   <div class="navbar">
     <button class="wordmark" @click="go('scan')"><span class="logo"><ScanLine/></span> NutriLoop</button>
-    <nav><button v-for="p in pages" :key="p.id" :class="{active:p.id===page}" @click="go(p.id)"><component :is="p.icon"/>{{p.name}}<b v-if="p.id==='queue'&&totalPending">{{totalPending}}</b></button></nav>
+    <nav><button v-for="p in pages" :key="p.id" :class="{active:p.id===page||p.id==='queue'&&page==='iterations'}" @click="go(p.id)"><component :is="p.icon"/>{{p.name}}<b v-if="p.id==='queue'&&totalPending">{{totalPending}}</b></button></nav>
     <button class="device" @click="go('models')"><i></i>{{status.device==='gpu'?'本机 GPU':'本机 CPU'}}<span v-if="status.model">{{status.metrics.title||('R0 · '+status.metrics.seed)}}</span></button>
   </div>
 </header>
@@ -292,19 +293,21 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
   </section>
   <section v-if="page==='queue'">
     <div class="pagehead"><div><h1>反馈队列</h1><p>同一张图合并为一项任务，每次反馈均保留当时的识别记录。</p></div>
-      <button class="secondary" :disabled="syncing" @click="refresh"><RefreshCw :class="{spin:syncing}"/>同步标注平台</button></div>
+      <div class="headtools"><button class="secondary" :disabled="syncing" @click="refresh"><RefreshCw :class="{spin:syncing}"/>同步标注平台</button>
+      <button v-if="status.metrics.title" class="primary" @click="go('iterations')"><Layers/>增量训练</button></div></div>
     <div class="summarybar card"><div v-for="(label,key) in {pending:'等待同步',submitted:'待复核',reviewed:'已复核',excluded:'已排除',events:'全部反馈'}" :key="key"><small>{{label}}</small><strong>{{status.stats[key]||0}}</strong></div></div>
     <div class="card queue">
       <div v-if="!queue.length" class="center muted">暂无异常图片。识别后点击“有误，反馈”可创建复核任务。</div>
       <article v-for="q in queue" :key="q.uid">
         <img :src="q.image" alt=""><div class="qdetail"><b>{{reasons[q.error_type]}} <span class="chip">{{states[q.state]}}</span></b><p>{{q.correction||'没有附加更正'}}</p>
-        <small>任务 {{q.task_id?'#'+q.task_id:'待同步'}}　{{q.reports}} 次上报　优先分 {{q.priority}}</small></div>
+        <small>任务 {{q.task_id?'#'+q.task_id:'待同步'}}　{{q.reports}} 次上报　优先分 {{q.priority}}　{{q.source==='demo'?'演示图，不入库':q.registration?.consumed?'已入库':q.training_eligible?'已登记':q.source==='live_unverified'?'新上传':''}}</small></div>
         <button class="secondary" @click="openRecord(q.request_id)">查看原预测</button>
         <a class="primary" v-if="q.state==='submitted'" :href="'/review/'+q.uid" target="_blank" rel="noopener">去复核<ExternalLink/></a>
       </article>
     </div>
   </section>
   <Timing v-if="page==='timing'"/>
+  <Iteration v-if="page==='iterations'" @back="go('queue')" @changed="refreshStatus()" @models="go('models')"/>
   <Release v-if="page==='models'&&status.metrics.title" @updated="refreshStatus"/>
   <section v-else-if="page==='models'">
     <div class="pagehead"><div><h1>模型基线</h1><p>30 张冷启动训练图 · 30 张独立验证图 · 三个随机种子</p></div></div>
