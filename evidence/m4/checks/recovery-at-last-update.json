@@ -1,0 +1,30 @@
+{
+  "source_model": "e0c62b124fc342a82312f6aa3c92cec950b1548edf7aa0260660c5663dc74a46",
+  "worker": "f8e668a43cf4c10d92c4a19a88dd7e083664fcf0",
+  "scope": "isolated_export_from_final_checkpoint",
+  "training_updates": 0,
+  "components": {
+    "det": {
+      "checkpoint_step": 540,
+      "exported_steps": 540,
+      "pointer_unchanged": true,
+      "optimizer_steps_and_losses_equal": true,
+      "byte_identical": true,
+      "equal_tensors": 499,
+      "weights_sha256": "5529d16506efd38771221086209081b594941c04c495c961a8589f5023fdb3fe",
+      "recovered_weights_sha256": "5529d16506efd38771221086209081b594941c04c495c961a8589f5023fdb3fe"
+    },
+    "rec": {
+      "checkpoint_step": 120,
+      "exported_steps": 120,
+      "pointer_unchanged": true,
+      "optimizer_steps_and_losses_equal": true,
+      "byte_identical": true,
+      "equal_tensors": 884,
+      "weights_sha256": "3de8f27361cd9ca4c9a532b44c5756a12503e5db8eb2ff8ecf40d17ed4a2a51d",
+      "recovered_weights_sha256": "3de8f27361cd9ca4c9a532b44c5756a12503e5db8eb2ff8ecf40d17ed4a2a51d"
+    }
+  },
+  "controller_sha256": "11a5da3192b97897bd864070d884033f9ba52904d36629f4eb3d716031e8500e",
+  "time": "2026-12-19T00:33:46.789919+08:00"
+}

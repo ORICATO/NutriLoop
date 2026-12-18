@@ -19,6 +19,7 @@
 - 在项目根目录用 `python -B scripts/audit_m4.py` 可离线复算名单和字段分数。[模型卡](evidence/m4/model-cards.json)、[去重资产](evidence/m4/checks/unique-assets.json)、[复核记录摘要](evidence/m4/review-audit.json)和[原始数据到训练格式的核查](evidence/m4/derivatives.json)均有记录。
 - 识别工作台保持 R0-43。模型压缩和上线准入在 M5 处理。
 - 已从归档逐一重放 21 套模型，非计时结果一致。详见[逆序重放结果](evidence/m4/replayed.json)、[本机模型备份核对](evidence/m4/checks/archive.json)和[软件测试记录](evidence/m4/checks/final-software.json)。本机副本存放在 `outputs/M4-本机模型归档`，训练图片和验证材料仍保留在 WSL 运行目录。
+- 本机 `outputs/M4-离线核查包.zip` 只含离线账本、匿名统计、验收凭证和核查脚本。完整解压后打开 `evidence/m4/index.html` 即可查看，网页无需联网和显卡。
 
 ## M3 冷启动与识别工作台
 

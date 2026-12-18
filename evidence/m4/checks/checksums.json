@@ -4,7 +4,8 @@
   "R3-A89-midnight.json": "e1c1c7c26315a0575ef4b23b8d518dc5d85dd19ea5e26b345393ff81f116a07c",
   "R3-B17-windows-replay.json": "15ae12363b895c9441e23188c5139db9015fa55dee58c52fb0b05d7c6e1a8dd4",
   "archive.json": "9c32ad7b00018680e49c35332bebf63f126241a674a7bf3859a1ee7c6d387b01",
-  "final-software.json": "9d21168c5cab6822b25e49ae9f739bd587d500d67af116039e22cddbdd569d24",
-  "final-test-identities.json": "f24c7e9ff85f7390c926666c4dff897cb54f9dc5857d92f99b3ad3e3bffbff9e",
+  "final-software.json": "e5cdba1e2eda6e84b71370d3c3420262f2a7724202fe6b4fdcde3b1f0d43a697",
+  "final-test-identities.json": "69ab3567ab367517aa70bd033caf3e2c650aeaaa9ad0824009a985fd0d04019d",
+  "recovery-at-last-update.json": "407e196145cbc40a6c074e8568415038a42071a146a149ed04f67f4bddbac016",
   "unique-assets.json": "df74209de05e3f5a41267c35e2e2bc7aba52c61d516c107cf9522b8b9f71f015"
 }
