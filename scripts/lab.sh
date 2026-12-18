@@ -42,5 +42,7 @@ case "$mode" in
  m3-protocol) exec "$py" -m scripts.m3_protocol "$@" ;;
  m3) exec "$py" -m scripts.verify_m3 "$@" ;;
  round) exec "$py" -m scripts.round "$@" ;;
+ m4) exec "$py" -m scripts.verify_m4 "$@" ;;
+ m4-evidence) exec "$py" -m scripts.m4_evidence "$@" ;;
  *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2|handoff-setup|handoff|review-packets}'; exit 2 ;;
 esac

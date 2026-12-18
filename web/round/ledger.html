@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>NutriLoop · 三轮选样对照</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <a href="#top" class="brand"><svg viewBox="0 0 34 34" width="32" height="32" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#097760"/><path d="M9 25V9l16 16V9M9 17h16" stroke="#fff" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>NutriLoop</a>
+  <span class="path">实验台账 <i>/</i> M4</span>
+  <nav><a href="#trend">趋势</a><a href="#cohort">选样</a><a href="#error">归因</a><a href="#cards">版本</a></nav>
+  <button id="print" type="button">打印</button>
+</div></header>
+<main id="top" class="wrap">
+  <div class="eyebrow"><span class="pin"></span>开发验证集 · 固定 30 款商品<span class="divider"></span>未用锁定测试集</div>
+  <div class="title"><h1>反馈选样与随机补样</h1><span id="status"></span></div>
+  <p id="conclusion" class="summary"></p>
+  <section class="facts" id="facts" aria-label="本次实验概况"></section>
+  <section class="box" id="trend">
+    <div class="row"><div><h2>样本增加后的表现</h2><p>每组每轮新增 20 款，从相同预训练权重重新微调。</p></div>
+    <div class="tools"><label>指标<select id="metric" aria-label="趋势指标"></select></label>
+    <label>种子<select id="seed" aria-label="种子"><option value="all">三种子均值</option><option>17</option><option>43</option><option>89</option></select></label></div></div>
+    <div class="legend"><span class="base">共享基线</span><span class="a">A 分层随机</span><span class="b">B 反馈优先</span></div>
+    <div class="charts"><div id="curve"></div><div class="aside" id="paired"></div></div>
+    <div class="scroll"><table id="history"></table></div>
+    <div class="explain">字段 F1 要求同图营养素、基准、比较符、数值与单位全部匹配。NRV% 单列核算。文本准确率按人工框逐格完全匹配。时延计入读图、检测、识别与字段解析，排除额外的人工框诊断。</div>
+  </section>
+  <div class="row section-nav"><h2>单轮核查</h2><div id="rounds" class="tabs" role="group" aria-label="核查轮次"></div></div>
+  <div id="pending" hidden>当前只有基线。第一轮训练和验证完成后，才会生成对照结果。</div>
+  <div id="roundInfo">
+    <section class="box" id="cohort">
+      <div class="row"><div><h2 id="sampleTitle">入选样本</h2><p id="sampleCaption"></p></div><span class="tag">AI 逐图粗审 · 01 人工复核</span></div>
+      <div id="quotas"></div>
+      <div class="scroll"><table id="pairTable"></table></div>
+      <p class="explain" id="cost"></p>
+    </section>
+    <section class="pair">
+      <article class="box"><h2>入选图中有多少错项</h2><p>对照 01 的最终答案，复查当时的模型预测。每组 20 张，共 100 项。</p><div id="difficulty"></div>
+      <p class="explain">这里计算含 NRV% 在内的实际错项，粗审估计可能偏高或偏低。核查只覆盖入选图，未用于选样。</p></article>
+      <article class="box"><h2>精度与时延</h2><p>每个点是一套双模型，纵轴为字段 F1，横轴为 GPU P95 时延。</p><div id="scatter"></div>
+      <div class="legend"><span class="a">A 分层随机</span><span class="b">B 反馈优先</span></div></article>
+    </section>
+    <section class="box" id="error">
+      <div class="row"><div><h2>验证图上的改善与退化</h2><p id="errorTitle"></p></div>
+      <div class="tabs" id="contrast" role="group" aria-label="错误比较"><button data-d="B" class="on">B 对上轮</button><button data-d="A">A 对上轮</button><button data-d="AB">同轮 B 对 A</button></div></div>
+      <div class="errorGrid"><div id="errorBars"></div><div id="errorNote" class="aside"></div></div>
+      <div class="scroll"><table id="diagnose"></table></div>
+      <p class="explain">手工框和原文保留相同几何解析规则。改变一个环节后的差值用于定位瓶颈，各环节可能相互影响，差值不能简单相加归因。</p>
+    </section>
+  </div>
+  <section class="box" id="cards">
+    <div class="row"><div><h2>模型与数据版本</h2><p>每行关联 YOLO11n 和 PP-OCRv5 mobile 两份权重。点开版本可核对完整摘要。</p></div>
+    <label>范围<select id="scope" aria-label="版本范围"><option value="all">全部版本</option><option value="R0">R0 基线</option><option value="A">A 分层随机</option><option value="B">B 反馈优先</option></select></label></div>
+    <div class="scroll"><table id="models"></table></div>
+    <div id="details"></div>
+  </section>
+  <footer><b>解释范围</b><p>候选图片来自公开数据。每轮先独立固定随机组名单，再根据上轮同种子 B 模型的预测和 AI 粗审结果分层抽取反馈组。首轮用共享基线。完整答案在六份名单全部锁定之后才开放。未将 AI 粗审计为真人上报，交互时长只统计人工复核。</p><p>本页离线运行。主对照为 R3 同种子的 B − A，先各自计算字段 F1，再对三个差值取平均。每次重抽使用相同商品索引，同时覆盖两组和全部种子。区间反映本批商品的抽样波动，无法涵盖所有训练随机性。</p><p id="scopeNote"></p></footer>
+</main>
+<script type="application/json" id="bundle">__BUNDLE__</script>
+<script>__SCRIPT__</script>
+</body></html>
