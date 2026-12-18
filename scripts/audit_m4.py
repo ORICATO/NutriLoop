@@ -94,6 +94,7 @@ def audit(root, bootstrap=False):
         "validation.csv",
         "milestone.json",
         "review-audit.json",
+        "derivatives.json",
         "model-cards.json",
         "field-counts.csv",
     }
@@ -115,6 +116,29 @@ def audit(root, bootstrap=False):
         "仅核查开发验证结果",
     )
     models = rows("validation.csv")
+    derivatives = load("derivatives.json")
+    digest = hashlib.sha256(
+        json.dumps(derivatives, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
+    ).hexdigest()
+    summary = m["training_derivatives"]
+    ensure(
+        len(derivatives) == summary["versions"] == 1 + 6 * n
+        and digest == summary["digest"]
+        and summary["unique_images"] == 30 + m["approved_unique"],
+        "训练文件核查摘要不符",
+    )
+    budgets = {
+        r["dataset"]: (r["checked_images"], r["checked_boxes"], r["checked_texts"])
+        for r in derivatives
+    }
+    ensure(
+        set(budgets) == {r["dataset"] for r in models}
+        and all(
+            budgets[r["dataset"]] == (int(r["images"]), int(r["boxes"]), int(r["readable"]))
+            for r in models
+        ),
+        "训练格式预算与模型清单不符",
+    )
     ensure(
         len({r["model"] for r in models}) == len(models) == m["models"] == 3 + 6 * n, "模型数量不符"
     )

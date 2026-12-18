@@ -300,6 +300,7 @@ def build(out, home=HOME, *, verified=None):
     atomic_json(out / "milestone.json", report)
     atomic_json(out / "model-cards.json", cards)
     atomic_json(out / "review-audit.json", reviews)
+    atomic_json(out / "derivatives.json", read(area / "derivatives.json"))
     for entry in rounds:
         atomic_json(out / (tag(entry["round"]) + ".json"), entry)
     (out / "index.html").write_text(html_for(public), encoding="utf-8")
@@ -308,6 +309,7 @@ def build(out, home=HOME, *, verified=None):
         "milestone.json",
         "model-cards.json",
         "review-audit.json",
+        "derivatives.json",
         "validation.csv",
         "field-counts.csv",
     ]

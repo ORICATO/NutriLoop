@@ -13,8 +13,10 @@ from collections import Counter
 from statistics import mean
 
 from nutri.data.snapshot import verify_snapshot
+from nutri.experiment.derivatives import verify_derivatives
 from nutri.experiment.evaluate import evaluate_rows, validation_reference
 from nutri.experiment.ledger import diagnostics, status, update, values
+from nutri.experiment.review import all_reviewed
 from nutri.experiment.rounds import (
     ARMS,
     SEEDS,
@@ -34,6 +36,7 @@ from nutri.studio.reference import now
 from nutri.train.pair import read_card
 from nutri.train.supervise import atomic_json
 from scripts.assets import HOME, ROOT, sha
+from scripts.cold_stage import load_reviewed
 from scripts.verify_m3 import curve_check
 
 KEYS = {str(s) for s in SEEDS}
@@ -407,6 +410,11 @@ def progress(home=HOME):
     )
     r0 = read_card(base["17"], home)
     records = []
+    verified_pixels = {}
+    cold = {
+        i.sample.image_id: i for stage in ("start", "prefill") for i in load_reviewed(home, stage)
+    }
+    assets = [verify_derivatives(home / "data/versions" / base_snapshot, m, cold, verified_pixels)]
     previous = {}
     for seed in SEEDS:
         card = read_card(base[str(seed)], home)
@@ -443,6 +451,13 @@ def progress(home=HOME):
                 ),
             )
         slots, manifests = validated_versions(n, home)
+        official = all_reviewed(n, home)
+        for item in manifests.values():
+            assets.append(
+                verify_derivatives(
+                    home / "data/versions" / item["version"], item, official, verified_pixels
+                )
+            )
         result = previous_round(n, home)
         trained = read(loc / "trained.json")
         require(
@@ -497,6 +512,14 @@ def progress(home=HOME):
         human_coarse_reviews=0,
         live_feedback_in_main_comparison=0,
         approved_unique=sum(r["approved"] for r in reviews),
+        training_derivatives=dict(
+            versions=len(assets),
+            unique_images=len(verified_pixels),
+            checked_image_occurrences=sum(x["checked_images"] for x in assets),
+            checked_box_occurrences=sum(x["checked_boxes"] for x in assets),
+            checked_text_occurrences=sum(x["checked_texts"] for x in assets),
+            digest=digest(assets),
+        ),
         review_seconds=sum(r["review_seconds"] for r in reviews),
         next="M5" if completed else "R" + str(len(receipts) + 1),
         state="verified" if completed else "in_progress",
@@ -507,6 +530,7 @@ def progress(home=HOME):
     if not completed:
         report["current"] = status(len(receipts) + 1, home)
     atomic_json(root / "model-cards.json", records)
+    atomic_json(root / "derivatives.json", assets)
     atomic_json(root / "review-audit.json", reviews)
     atomic_json(root / "milestone.json", report)
     return report

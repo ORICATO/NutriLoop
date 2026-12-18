@@ -132,6 +132,14 @@ function samples(t){
   });
   table("pairTable",["种子","两组重合","B 随机补位","估计错项 A / B","新增框 A / B","可读文字 A / B","复核分钟 A / B","F1 差（百分点）"],rows);
   $("cost").textContent=`本轮 01 实际复核 ${(info.review_seconds/60).toFixed(1)} 分钟。组内按入选图分摊，同一张图可用于多份名单，实际总工时只计算一次。复核时间不包含 AI 粗审。`;
+  const groups={basis:"计量基准",unit:"单位",row:"错行",missing:"漏项",text:"误读",none:"未发现异常"};
+  $("frequency").textContent=(seed==="all"?"三种子平均入选张数，显示到一位小数。":"种子 "+seed+" 的入选张数。")+"每张图只计优先级最高的一类粗审问题。色条表示占 20 张的比例。";
+  table("category",["策略",...Object.values(groups)],["A","B"].map(a=>[
+    a==="A"?"A 分层随机":"B 反馈优先",
+    ...Object.keys(groups).map(type=>{
+      const count=avg(k=>t.by_seed[k][a].sample_errors[type]||0);
+      return `<span class="meter ${a.toLowerCase()}" style="--portion:${count*5}%">${ratio(count)}</span>`;
+    })]));
   $("difficulty").innerHTML=["A","B"].map(a=>{
     let d=f=>avg(k=>t.difficulty[k][a][f]);
     return bar(a==="A"?"A 分层随机":"B 反馈优先",a.toLowerCase(),d("confirmed_affected"),ratio(d("confirmed_affected"))+" / 100","估计 "+ratio(d("estimated_affected")));

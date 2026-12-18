@@ -74,6 +74,8 @@ tbody tr:hover,tbody tr.current{background:#f2f9f4}
 .pair .legend{margin:4px 0 0;justify-content:center}
 #difficulty{margin:30px 0 26px}
 .metric-pair{margin:17px 0}
+.bytype{margin:22px 0 12px}.bytype h3{font-size:16px}.meter{background:linear-gradient(90deg,var(--hue) var(--portion),transparent var(--portion));display:block;text-align:right;padding-right:8px;min-width:58px;border-radius:4px}
+td .a.meter{--hue:#e4ebfc}td .b.meter{--hue:#d8efe6}
 .metric-pair .bar{height:12px;border-radius:4px;background:#edf1ef;overflow:hidden}
 .bar i{display:block;height:100%;background:currentColor;border-radius:4px}
 .barHeader{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:13px;margin-bottom:6px}
