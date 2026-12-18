@@ -20,7 +20,7 @@ from nutri.studio.reference import truth
 from nutri.train.pair import read_card
 from nutri.train.supervise import atomic_json
 from scripts.assets import HOME, ROOT, sha
-from scripts.audit_m4 import audit
+from scripts.audit_m4 import audit, check_replay
 from scripts.verify_m4 import progress, require, summarize
 
 
@@ -290,6 +290,18 @@ def build(out, home=HOME, *, verified=None):
     )
     table = series(cards, rounds)
     public = dict(report=report, note=conclusion(report), models=cards, rounds=rounds)
+    if report["completed"] and (area / "replayed.json").is_file():
+        from scripts.m4_replay import field_digest
+
+        repeated = read(area / "replayed.json")
+        check_replay(repeated, cards)
+        archived = {c["model"]: c for c in cards}
+        public["replays"] = {}
+        for r in repeated["records"]:
+            reg = archived[r["model"]]
+            previous = home / "runs/m3" / reg["binding"] / "validation/predictions.json"
+            require(r["field_content"] == field_digest(read(previous)), "独立重放字段签名不匹配")
+            public["replays"][r["model"]] = r["replay_latency"]
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "validation.csv", table)
     write_csv(out / "pairs.csv", contrast)
@@ -315,6 +327,9 @@ def build(out, home=HOME, *, verified=None):
     ]
     if rounds:
         names += ["pairs.csv", "membership.csv"] + [tag(item["round"]) + ".json" for item in rounds]
+    if "replays" in public:
+        atomic_json(out / "replayed.json", repeated)
+        names.append("replayed.json")
     atomic_json(out / "files.json", {name: sha(out / name) for name in names})
     audit(out, bootstrap=True)
     return public

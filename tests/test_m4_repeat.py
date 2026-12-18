@@ -71,3 +71,76 @@ def test_replay_requires_exact_historical_cards_and_both_outputs(tmp_path):
     ):
         with pytest.raises(ValueError):
             confirm(card, dict(r, **bad))
+
+
+def test_portable_replay_check_preserves_primary_measurement_and_scope():
+    from scripts.audit_m4 import check_replay
+    from scripts.m4_repeat import order
+
+    cards = []
+    rows = []
+    for n, a, seed in order():
+        basic = dict(
+            model=f"r{n}{a}{seed}",
+            round=n,
+            strategy=a,
+            seed=seed,
+            validation="val",
+            config="recipe",
+            dataset="train",
+        )
+        cards.append(
+            dict(
+                **basic,
+                source={"commit": "local", "sha256": "zip"},
+                metrics={
+                    "p50_ms": 210.0,
+                    "p95_ms": 515.0,
+                    "field_f1": 0.8,
+                    "map50": 0.9,
+                    "text_accuracy": 0.98,
+                },
+            )
+        )
+        rows.append(
+            dict(
+                **basic,
+                scope="validation",
+                images=30,
+                fields=150,
+                device="gpu:0",
+                training_run=False,
+                locked_test_present=False,
+                training_set_present=False,
+                checks={"e2e": True},
+                code="local",
+                archive="zip",
+                field_f1=0.8,
+                map50=0.9,
+                text_accuracy=0.98,
+                original_latency={"p50_ms": 210.0, "p95_ms": 515.0},
+                replay_latency={"p50_ms": 200.0, "p95_ms": 555.0},
+            )
+        )
+    report = dict(
+        scope="validation",
+        models=21,
+        unique_images=30,
+        image_evaluations=630,
+        field_evaluations=3150,
+        secondary_measurements_only=True,
+        original_measurements_preserved=True,
+        order="reverse_of_primary_evaluation",
+        records=rows,
+        validation="val",
+    )
+    check_replay(report, cards)
+    for new in (
+        rows[::-1],
+        rows[1:],
+        rows[:1] + rows[:1] + rows[2:],
+        [dict(rows[0], scope="test")] + rows[1:],
+        [dict(rows[0], original_latency={"p50_ms": 210.0, "p95_ms": 555.0})] + rows[1:],
+    ):
+        with pytest.raises(ValueError):
+            check_replay(dict(report, records=new), cards)

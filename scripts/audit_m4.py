@@ -78,6 +78,58 @@ def check_interval(counts, expected):
     ensure(np.allclose(ci, expected, atol=1e-10, rtol=0), "商品配对重抽区间不符")
 
 
+def check_replay(report, cards):
+    """Independently cross-check secondary timings and non-timing fields against model cards."""
+    registered = {r["model"]: r for r in cards}
+    rows = report["records"]
+    plan = [
+        (n, a, int(seed))
+        for n in (3, 2, 1, 0)
+        for seed in reversed(SEEDS)
+        for a in (("B", "A") if n else ("R0",))
+    ]
+    ensure(
+        report["scope"] == "validation"
+        and report["models"] == len(rows) == len(registered) == 21
+        and report["unique_images"] == 30
+        and report["image_evaluations"] == 630
+        and report["field_evaluations"] == 3150
+        and report["order"] == "reverse_of_primary_evaluation"
+        and report["secondary_measurements_only"]
+        and report["original_measurements_preserved"]
+        and {x["model"] for x in rows} == set(registered),
+        "重放轮次或验证范围不一致",
+    )
+    for row, slot in zip(rows, plan, strict=True):
+        card = registered[row["model"]]
+        ensure(
+            (row["round"], row["strategy"], row["seed"]) == slot
+            and row["scope"] == "validation"
+            and row["validation"] == report["validation"]
+            and row["images"] == 30
+            and row["fields"] == 150
+            and row["checks"]
+            and all(row["checks"].values())
+            and row["device"] == "gpu:0"
+            and not any(
+                row[k] for k in ("training_run", "locked_test_present", "training_set_present")
+            )
+            and all(
+                row[k] == card[k]
+                for k in ("round", "strategy", "seed", "config", "dataset", "validation")
+            )
+            and row["archive"] == card["source"]["sha256"]
+            and row["code"] == card["source"]["commit"]
+            and all(row[k] == card["metrics"][k] for k in ("field_f1", "map50", "text_accuracy"))
+            and all(row["original_latency"][k] == card["metrics"][k] for k in ("p50_ms", "p95_ms"))
+            and 0
+            < row["replay_latency"]["p50_ms"]
+            <= row["replay_latency"]["p95_ms"]
+            < float("inf"),
+            "重放顺序、身份、指标或时延发生变化",
+        )
+
+
 def audit(root, bootstrap=False):
     def load(name):
         return json.loads((root / name).read_text(encoding="utf-8"))
@@ -100,6 +152,9 @@ def audit(root, bootstrap=False):
     }
     if n:
         required.update(["pairs.csv", "membership.csv", *[f"R{i}.json" for i in range(1, n + 1)]])
+    if "replayed.json" in files:
+        ensure(n == 3, "重放结果不能提前汇总")
+        required.add("replayed.json")
     ensure(set(files) == required, "证据清单不完整")
     for name, checksum in files.items():
         ensure(
@@ -116,6 +171,8 @@ def audit(root, bootstrap=False):
         "仅核查开发验证结果",
     )
     models = rows("validation.csv")
+    if "replayed.json" in files:
+        check_replay(load("replayed.json"), load("model-cards.json"))
     derivatives = load("derivatives.json")
     digest = hashlib.sha256(
         json.dumps(derivatives, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()

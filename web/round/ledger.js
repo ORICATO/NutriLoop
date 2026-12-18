@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const {report,models,rounds,note}=JSON.parse($("bundle").textContent);
+const {report,models,rounds,note,replays}=JSON.parse($("bundle").textContent);
 const p=x=>(x*100).toFixed(2)+"%";
 const signed=(x,d=2)=>(x>0?"+":"")+x.toFixed(d);
 const pp=x=>signed(x*100);
@@ -189,9 +189,13 @@ function showCard(id){
 function cards(){
   const scope=$("scope").value;
   const view=models.filter(c=>(scope==="all"||c.strategy===scope)&&chosen().includes(String(c.seed)));
-  table("models",["模型","样本","字段 F1","mAP@0.5","文本准确率","P50 / P95 (ms)","体积 (MiB)","数据版本","模型版本"],
+  const columns=replays?["重放 P50 / P95 (ms)"]:[];
+  $("replayNote").hidden=!replays;
+  table("models",["模型","样本","字段 F1","mAP@0.5","文本准确率","P50 / P95 (ms)",...columns,"体积 (MiB)","数据版本","模型版本"],
     view.map(c=>[names(c),c.training.images,p(c.metrics.field_f1),p(c.metrics.map50),p(c.metrics.text_accuracy),
-       c.metrics.p50_ms.toFixed(0)+" / "+c.metrics.p95_ms.toFixed(0),(c.metrics.weights_bytes/1048576).toFixed(2),
+       c.metrics.p50_ms.toFixed(0)+" / "+c.metrics.p95_ms.toFixed(0),
+       ...(replays?[replays[c.model].p50_ms.toFixed(0)+" / "+replays[c.model].p95_ms.toFixed(0)]:[]),
+       (c.metrics.weights_bytes/1048576).toFixed(2),
        "<code>"+short(c.dataset)+"</code>",`<button type="button" class="link" data-id="${esc(c.model)}" aria-label="查看 ${names(c)} 版本">${short(c.model)}</button>`]));
   for(const b of $("models").querySelectorAll("button"))b.onclick=()=>showCard(b.dataset.id);
   showCard(view.at(-1)?.model);
