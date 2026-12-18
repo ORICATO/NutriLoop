@@ -1,0 +1,16 @@
+{
+  "when": "2026-12-18T19:00:58.566530+08:00",
+  "source": "human_crossover",
+  "reference_reviewer": "01",
+  "trials": 24,
+  "distinct_photos": 12,
+  "packet_version": 1,
+  "blur_pause": false,
+  "page_hidden_pause": true,
+  "operator_pause": true,
+  "both_ciphertexts_verified": true,
+  "sha256": {
+    "02": "1ab3cefbf1f76e7d97c4610877235a67ef11d3b8b5617ca69e0b9b626ede28ea",
+    "03": "18491929521ee112966e9af73889c594ea5da2daac727ffc683610cefab6e0c7"
+  }
+}

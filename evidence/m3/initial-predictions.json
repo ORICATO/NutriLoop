@@ -1,0 +1,16 @@
+{
+  "model": "264032f6a5b9dd8f05bfde88bcf479f3df4c5ea6dbcef9bde0459b2053fff254",
+  "source": "model_only",
+  "prefill": {
+    "images": 20,
+    "complete_tables": 18,
+    "proposed_regions": 298,
+    "sha256": "130e6cca3124cc064699dd1c79f50250b9d01c9cdc8f1951c1654b4b1caf9544"
+  },
+  "timing": {
+    "images": 12,
+    "complete_tables": 10,
+    "proposed_regions": 166,
+    "sha256": "2d83f83985df88ee680ad11d597b34ea1b649510e21b3b592c2c27b7328edf66"
+  }
+}

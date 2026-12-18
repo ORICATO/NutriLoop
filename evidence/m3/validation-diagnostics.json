@@ -1,0 +1,61 @@
+[
+  {
+    "mode": "warm",
+    "seed": 17,
+    "model": "264032f6a5b9dd8f05bfde88bcf479f3df4c5ea6dbcef9bde0459b2053fff254",
+    "counts": {
+      "correct": 83,
+      "name_missing": 16,
+      "amount_or_row": 32,
+      "basis": 14,
+      "table_missing": 5
+    },
+    "reassigned_missing_amount": 11,
+    "outputs_sha256": "c571a4063ff223c85f6bdee5a7cd7c866e67f8cc9b8d0fe67305a9b9cc46b54d"
+  },
+  {
+    "mode": "baseline",
+    "seed": 17,
+    "model": "e42c08c38edaa7b54379c2bc716d9506d40e4dc0027c77e603764c5c1272c031",
+    "counts": {
+      "correct": 98,
+      "name_missing": 7,
+      "amount_or_row": 31,
+      "unit": 1,
+      "value": 1,
+      "basis": 12
+    },
+    "reassigned_missing_amount": 1,
+    "outputs_sha256": "d70e520f2162401440a0ab30b1281a203e519339482f8f2042a7864391bcec06"
+  },
+  {
+    "mode": "baseline",
+    "seed": 43,
+    "model": "3c966e264ca2eb8597529f4529058a44d2060a165726889dc157ef05684ddf13",
+    "counts": {
+      "correct": 100,
+      "amount_or_row": 36,
+      "name_missing": 3,
+      "unit": 1,
+      "value": 1,
+      "basis": 9
+    },
+    "reassigned_missing_amount": 2,
+    "outputs_sha256": "d0db3151323f094a180b9811c09be97b9ae55f13d3e5c02ba93f515ea96c499e"
+  },
+  {
+    "mode": "baseline",
+    "seed": 89,
+    "model": "9d7e8a85652de6c5f8cf32b20f88def6655bc7289f34a573db3d2a195a013ddb",
+    "counts": {
+      "correct": 98,
+      "amount_or_row": 32,
+      "name_missing": 3,
+      "basis": 15,
+      "unit": 1,
+      "value": 1
+    },
+    "reassigned_missing_amount": 1,
+    "outputs_sha256": "5eb83bbc7d12bb1d67c3b5d0f4496f7f67da4c7d834d2525ad9f32c4771e5351"
+  }
+]

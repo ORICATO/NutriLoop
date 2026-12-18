@@ -1,0 +1,42 @@
+{
+  "when": "2026-12-18T19:19:56.764126+08:00",
+  "purpose": "isolated_validation_only",
+  "training_run": false,
+  "code_commit": "3a7c4c32f7316eae2cdeec3dec56812cbcff6d63",
+  "code_zip_sha256": "a6818afe4afe943188387bbfab6db790ad0984157e08be7b67004948cff2c41d",
+  "dataset": "601fb9cf8291097dea871915b47f9be174a8a5e95e75caee0c3e1ce11bd2e0ff",
+  "seed": 43,
+  "model": "3c966e264ca2eb8597529f4529058a44d2060a165726889dc157ef05684ddf13",
+  "validation": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5",
+  "images": 30,
+  "checks": {
+    "model": true,
+    "version": true,
+    "dataset": true,
+    "images": true,
+    "tables_exact": true,
+    "manual_ocr": true,
+    "manual_text": true,
+    "text": true,
+    "ap50": true,
+    "map50": true,
+    "e2e": true,
+    "errors": true
+  },
+  "training_images_present": false,
+  "locked_images_present": false,
+  "locked_answers_present": false,
+  "environment": "existing local WSL packages and vendor runtimes",
+  "device": "gpu:0",
+  "map50": 0.9828273459185911,
+  "text_accuracy": 0.980806142034549,
+  "field_f1": 0.796812749003984,
+  "original_latency": {
+    "p50_ms": 210.8465774981596,
+    "p95_ms": 546.8479880002632
+  },
+  "replayed_latency": {
+    "p50_ms": 208.05171550091472,
+    "p95_ms": 569.4830773993089
+  }
+}

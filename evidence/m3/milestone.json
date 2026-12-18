@@ -1,0 +1,60 @@
+{
+  "stage": "M3",
+  "when": "2026-12-18T19:12:25.757965+08:00",
+  "state": "verified",
+  "completed": true,
+  "pending": [],
+  "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "training_holdout_overlap": 0,
+  "training": {
+    "start": {
+      "images": 10,
+      "boxes": 185,
+      "readable_texts": 175,
+      "classes": {
+        "table": 10,
+        "basis": 10,
+        "name": 56,
+        "amount": 56,
+        "reference_pct": 53
+      },
+      "sources": {
+        "off-aws": 10
+      }
+    },
+    "baseline": {
+      "images": 30,
+      "boxes": 572,
+      "readable_texts": 542,
+      "classes": {
+        "table": 30,
+        "basis": 30,
+        "name": 175,
+        "amount": 175,
+        "reference_pct": 162
+      },
+      "sources": {
+        "off-aws": 30
+      }
+    },
+    "version": "601fb9cf8291097dea871915b47f9be174a8a5e95e75caee0c3e1ce11bd2e0ff"
+  },
+  "prefill_regions": 298,
+  "timing_reference": 12,
+  "paired_trials": 24,
+  "feedback": {
+    "source": "demo",
+    "task": 1,
+    "status": "reviewed",
+    "training_eligible": false
+  },
+  "validation": {
+    "images": 30,
+    "scope": "validation",
+    "chosen_seed": 43,
+    "chosen_model": "3c966e264ca2eb8597529f4529058a44d2060a165726889dc157ef05684ddf13",
+    "mean_field_f1": 0.7903699792530013,
+    "model_count": 3
+  },
+  "next": "M4"
+}

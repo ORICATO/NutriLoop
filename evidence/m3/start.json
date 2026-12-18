@@ -1,0 +1,32 @@
+{
+  "stage": "start",
+  "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "approved": 10,
+  "project_id": 1,
+  "reviewed_sha256": "86f6c0d09d75cdde310759da296483097c071e10390394972ebbdc5844409067",
+  "counts": {
+    "total": 10,
+    "new": 0,
+    "submitted": 0,
+    "returned": 0,
+    "approved": 10
+  },
+  "independent_review": true,
+  "dataset": "506fba4805078f8283a0c32fcf5f57b3a0b058e9120774210f1722c5bcdc3543",
+  "parent": null,
+  "stats": {
+    "images": 10,
+    "boxes": 185,
+    "readable_texts": 175,
+    "classes": {
+      "table": 10,
+      "basis": 10,
+      "name": 56,
+      "amount": 56,
+      "reference_pct": 53
+    },
+    "sources": {
+      "off-aws": 10
+    }
+  }
+}

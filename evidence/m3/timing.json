@@ -1,0 +1,15 @@
+{
+  "stage": "timing",
+  "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "approved": 12,
+  "project_id": 2,
+  "reviewed_sha256": "aacd2c06ee9df4688d968fe80e015a7753ade5dedcd3fa53acf32a59fa8185a2",
+  "counts": {
+    "total": 12,
+    "new": 0,
+    "submitted": 0,
+    "returned": 0,
+    "approved": 12
+  },
+  "independent_review": true
+}

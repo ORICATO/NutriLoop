@@ -1,0 +1,27 @@
+{
+  "when": "2026-12-18T18:30:11.521545+08:00",
+  "protocol": "linked",
+  "version": "264032f6a5b9dd8f05bfde88bcf479f3df4c5ea6dbcef9bde0459b2053fff254",
+  "synthetic_labels": 0,
+  "real_inference": true,
+  "private_project": true,
+  "platform_states": [
+    "CO"
+  ],
+  "registration_notice": "RuntimeError",
+  "requests": {
+    "health": 4,
+    "setup": 4,
+    "predict": 1,
+    "media": 0
+  },
+  "matched_regions": 19,
+  "coordinate_error_px": 0.0,
+  "approved_export_counts": {
+    "start": 10,
+    "prefill": 20,
+    "prefill_with_regions": 18,
+    "timing": 12
+  },
+  "original_predictions_preserved": true
+}

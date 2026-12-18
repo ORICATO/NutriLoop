@@ -1,0 +1,317 @@
+{
+  "scope": "validation",
+  "models": [
+    {
+      "images": 30,
+      "ap50": {
+        "table": 1.0,
+        "basis": 0.9712793155444363,
+        "name": 0.9804165264610266,
+        "amount": 0.9973514792952305,
+        "reference_pct": 0.9952130985344374
+      },
+      "map50": 0.9888520839670262,
+      "text": {
+        "accuracy": 0.9731285988483686,
+        "cer": 0.007142857142857143,
+        "correct": 507,
+        "cells": 521,
+        "errors": 14,
+        "reference_characters": 1960
+      },
+      "e2e": {
+        "tp": 98,
+        "fp": 1,
+        "fn": 52,
+        "precision": 0.98989898989899,
+        "recall": 0.6533333333333333,
+        "f1": 0.7871485943775101,
+        "coverage": 0.66,
+        "reference_fields": 150,
+        "emitted": 99,
+        "ignored_unreadable": 0,
+        "nrv_count": 150,
+        "nrv_accuracy": 0.56
+      },
+      "manual_ocr": {
+        "tp": 122,
+        "fp": 1,
+        "fn": 28,
+        "precision": 0.991869918699187,
+        "recall": 0.8133333333333334,
+        "f1": 0.8937728937728938,
+        "coverage": 0.82,
+        "reference_fields": 150,
+        "emitted": 123,
+        "ignored_unreadable": 0,
+        "nrv_count": 150,
+        "nrv_accuracy": 0.7466666666666667
+      },
+      "manual_text": {
+        "tp": 124,
+        "fp": 1,
+        "fn": 26,
+        "precision": 0.992,
+        "recall": 0.8266666666666667,
+        "f1": 0.9018181818181819,
+        "coverage": 0.8333333333333334,
+        "reference_fields": 150,
+        "emitted": 125,
+        "ignored_unreadable": 0,
+        "nrv_count": 150,
+        "nrv_accuracy": 0.7533333333333333
+      },
+      "tables_exact": 10,
+      "table_accuracy": 0.3333333333333333,
+      "errors": {
+        "correct": 98,
+        "name_missing": 8,
+        "amount_or_row": 30,
+        "unit": 1,
+        "value": 1,
+        "basis": 12
+      },
+      "serious_basis_or_unit": 13,
+      "latency": {
+        "elapsed_ms": {
+          "p50_ms": 192.62730950140394,
+          "p95_ms": 545.8932075007397
+        },
+        "det_ms": {
+          "p50_ms": 21.15824050088122,
+          "p95_ms": 29.881111399299694
+        },
+        "rec_ms": {
+          "p50_ms": 75.29856450128136,
+          "p95_ms": 92.52607074977277
+        }
+      },
+      "version": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5",
+      "scope": "validation",
+      "model": "e42c08c38edaa7b54379c2bc716d9506d40e4dc0027c77e603764c5c1272c031",
+      "dataset": "601fb9cf8291097dea871915b47f9be174a8a5e95e75caee0c3e1ce11bd2e0ff",
+      "mode": "baseline",
+      "seed": 17,
+      "device": "gpu:0",
+      "warmup": 5,
+      "load_s": 5.425359769000352,
+      "when": "2026-12-18T17:58:06.137238+08:00",
+      "code": {
+        "nutri/experiment/evaluate.py": "b58c734de2a40f5db5f82b0b1b106573e51e8bf0e60ebd258935b5f64e70e0e7",
+        "nutri/service/inference.py": "8220ffc5b56c8f8f0a9e945e05f5c62b1ff02f2878ffa638fd491c061625f49d",
+        "nutri/fields/parse.py": "c5045f762810cdf06cf1a6314acdfa7a2f141599d4ac5dabb00c3c8442b0bc67",
+        "nutri/service/model_worker.py": "04624a2aec84756d4a7555445017dc163ce72b45e70bda21bfd43c8e35941011"
+      },
+      "weights_bytes": 41682481,
+      "outputs_sha256": "d70e520f2162401440a0ab30b1281a203e519339482f8f2042a7864391bcec06"
+    },
+    {
+      "images": 30,
+      "ap50": {
+        "table": 1.0,
+        "basis": 0.9460749646393211,
+        "name": 0.9841205726538115,
+        "amount": 0.9840657330557856,
+        "reference_pct": 0.9998754592440376
+      },
+      "map50": 0.9828273459185911,
+      "text": {
+        "accuracy": 0.980806142034549,
+        "cer": 0.006122448979591836,
+        "correct": 511,
+        "cells": 521,
+        "errors": 12,
+        "reference_characters": 1960
+      },
+      "e2e": {
+        "tp": 100,
+        "fp": 1,
+        "fn": 50,
+        "precision": 0.9900990099009901,
+        "recall": 0.6666666666666666,
+        "f1": 0.796812749003984,
+        "coverage": 0.6733333333333333,
+        "reference_fields": 150,
+        "emitted": 101,
+        "ignored_unreadable": 0,
+        "nrv_count": 150,
+        "nrv_accuracy": 0.64
+      },
+      "manual_ocr": {
+        "tp": 121,
+        "fp": 1,
+        "fn": 29,
+        "precision": 0.9918032786885246,
+        "recall": 0.8066666666666666,
+        "f1": 0.8897058823529411,
+        "coverage": 0.8133333333333334,
+        "reference_fields": 150,
+        "emitted": 122,
+        "ignored_unreadable": 0,
+        "nrv_count": 150,
+        "nrv_accuracy": 0.7533333333333333
+      },
+      "manual_text": {
+        "tp": 124,
+        "fp": 1,
+        "fn": 26,
+        "precision": 0.992,
+        "recall": 0.8266666666666667,
+        "f1": 0.9018181818181819,
+        "coverage": 0.8333333333333334,
+        "reference_fields": 150,
+        "emitted": 125,
+        "ignored_unreadable": 0,
+        "nrv_count": 150,
+        "nrv_accuracy": 0.7533333333333333
+      },
+      "tables_exact": 11,
+      "table_accuracy": 0.36666666666666664,
+      "errors": {
+        "correct": 100,
+        "amount_or_row": 34,
+        "name_missing": 5,
+        "unit": 1,
+        "value": 1,
+        "basis": 9
+      },
+      "serious_basis_or_unit": 10,
+      "latency": {
+        "elapsed_ms": {
+          "p50_ms": 210.8465774981596,
+          "p95_ms": 546.8479880002632
+        },
+        "det_ms": {
+          "p50_ms": 21.621482001137338,
+          "p95_ms": 33.5554052495354
+        },
+        "rec_ms": {
+          "p50_ms": 70.28742950024025,
+          "p95_ms": 104.53034854836001
+        }
+      },
+      "version": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5",
+      "scope": "validation",
+      "model": "3c966e264ca2eb8597529f4529058a44d2060a165726889dc157ef05684ddf13",
+      "dataset": "601fb9cf8291097dea871915b47f9be174a8a5e95e75caee0c3e1ce11bd2e0ff",
+      "mode": "baseline",
+      "seed": 43,
+      "device": "gpu:0",
+      "warmup": 5,
+      "load_s": 5.831848164001713,
+      "when": "2026-12-18T17:58:32.144043+08:00",
+      "code": {
+        "nutri/experiment/evaluate.py": "b58c734de2a40f5db5f82b0b1b106573e51e8bf0e60ebd258935b5f64e70e0e7",
+        "nutri/service/inference.py": "8220ffc5b56c8f8f0a9e945e05f5c62b1ff02f2878ffa638fd491c061625f49d",
+        "nutri/fields/parse.py": "c5045f762810cdf06cf1a6314acdfa7a2f141599d4ac5dabb00c3c8442b0bc67",
+        "nutri/service/model_worker.py": "04624a2aec84756d4a7555445017dc163ce72b45e70bda21bfd43c8e35941011"
+      },
+      "weights_bytes": 41682481,
+      "outputs_sha256": "d0db3151323f094a180b9811c09be97b9ae55f13d3e5c02ba93f515ea96c499e"
+    },
+    {
+      "images": 30,
+      "ap50": {
+        "table": 1.0,
+        "basis": 0.9594059405940595,
+        "name": 0.9751495616959331,
+        "amount": 0.9986481001041281,
+        "reference_pct": 0.997843879653239
+      },
+      "map50": 0.986209496409472,
+      "text": {
+        "accuracy": 0.9846449136276392,
+        "cer": 0.004591836734693878,
+        "correct": 513,
+        "cells": 521,
+        "errors": 9,
+        "reference_characters": 1960
+      },
+      "e2e": {
+        "tp": 98,
+        "fp": 1,
+        "fn": 52,
+        "precision": 0.98989898989899,
+        "recall": 0.6533333333333333,
+        "f1": 0.7871485943775101,
+        "coverage": 0.66,
+        "reference_fields": 150,
+        "emitted": 99,
+        "ignored_unreadable": 0,
+        "nrv_count": 150,
+        "nrv_accuracy": 0.5666666666666667
+      },
+      "manual_ocr": {
+        "tp": 122,
+        "fp": 1,
+        "fn": 28,
+        "precision": 0.991869918699187,
+        "recall": 0.8133333333333334,
+        "f1": 0.8937728937728938,
+        "coverage": 0.82,
+        "reference_fields": 150,
+        "emitted": 123,
+        "ignored_unreadable": 0,
+        "nrv_count": 150,
+        "nrv_accuracy": 0.7533333333333333
+      },
+      "manual_text": {
+        "tp": 124,
+        "fp": 1,
+        "fn": 26,
+        "precision": 0.992,
+        "recall": 0.8266666666666667,
+        "f1": 0.9018181818181819,
+        "coverage": 0.8333333333333334,
+        "reference_fields": 150,
+        "emitted": 125,
+        "ignored_unreadable": 0,
+        "nrv_count": 150,
+        "nrv_accuracy": 0.7533333333333333
+      },
+      "tables_exact": 12,
+      "table_accuracy": 0.4,
+      "errors": {
+        "correct": 98,
+        "amount_or_row": 31,
+        "name_missing": 4,
+        "basis": 15,
+        "unit": 1,
+        "value": 1
+      },
+      "serious_basis_or_unit": 16,
+      "latency": {
+        "elapsed_ms": {
+          "p50_ms": 191.90063099995314,
+          "p95_ms": 540.1349136003773
+        },
+        "det_ms": {
+          "p50_ms": 21.13685549920774,
+          "p95_ms": 33.98881050161435
+        },
+        "rec_ms": {
+          "p50_ms": 71.32163100141042,
+          "p95_ms": 91.38733175113883
+        }
+      },
+      "version": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5",
+      "scope": "validation",
+      "model": "9d7e8a85652de6c5f8cf32b20f88def6655bc7289f34a573db3d2a195a013ddb",
+      "dataset": "601fb9cf8291097dea871915b47f9be174a8a5e95e75caee0c3e1ce11bd2e0ff",
+      "mode": "baseline",
+      "seed": 89,
+      "device": "gpu:0",
+      "warmup": 5,
+      "load_s": 5.887567464997119,
+      "when": "2026-12-18T17:58:57.660647+08:00",
+      "code": {
+        "nutri/experiment/evaluate.py": "b58c734de2a40f5db5f82b0b1b106573e51e8bf0e60ebd258935b5f64e70e0e7",
+        "nutri/service/inference.py": "8220ffc5b56c8f8f0a9e945e05f5c62b1ff02f2878ffa638fd491c061625f49d",
+        "nutri/fields/parse.py": "c5045f762810cdf06cf1a6314acdfa7a2f141599d4ac5dabb00c3c8442b0bc67",
+        "nutri/service/model_worker.py": "04624a2aec84756d4a7555445017dc163ce72b45e70bda21bfd43c8e35941011"
+      },
+      "weights_bytes": 41682481,
+      "outputs_sha256": "5eb83bbc7d12bb1d67c3b5d0f4496f7f67da4c7d834d2525ad9f32c4771e5351"
+    }
+  ]
+}

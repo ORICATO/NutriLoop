@@ -1,0 +1,26 @@
+{
+  "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "model": "264032f6a5b9dd8f05bfde88bcf479f3df4c5ea6dbcef9bde0459b2053fff254",
+  "pairs": 12,
+  "packets": [
+    {
+      "actor": "02",
+      "manual": 6,
+      "assisted": 6,
+      "suggested_regions": 86,
+      "file": "成员02_独立计时_12张_727a23d1.zip",
+      "bytes": 57381423,
+      "sha256": "75c250c4ee2dda1c7e5fa12659afe76561131f1125a03d9058254dab40056f9c"
+    },
+    {
+      "actor": "03",
+      "manual": 6,
+      "assisted": 6,
+      "suggested_regions": 80,
+      "file": "成员03_独立计时_12张_c37773cf.zip",
+      "bytes": 57379782,
+      "sha256": "08b258115ccdc1f4364f473091da0c50d4c0ce73b393c75ad516708ecefba7f9"
+    }
+  ],
+  "independent_reference_included": false
+}

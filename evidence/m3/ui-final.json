@@ -1,0 +1,11 @@
+{
+  "when": "2026-12-18",
+  "browser": "151.0.7922.34",
+  "desktop_width": 1440,
+  "phone_width": 390,
+  "actual_comparison_pairs": 12,
+  "no_prediction_trials": 2,
+  "comparison_after_change": true,
+  "feedback_status": "reviewed",
+  "page_errors": 0
+}

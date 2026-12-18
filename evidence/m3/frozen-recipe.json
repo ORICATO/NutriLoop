@@ -1,0 +1,78 @@
+{
+  "config": {
+    "checkpoint_interval": 50,
+    "det": {
+      "baseline_steps": 540,
+      "batch": 4,
+      "decay": 0.0005,
+      "ema": 0.96,
+      "init": "yolo11n.pt",
+      "lr": 0.0008,
+      "max_degrees": 4.5,
+      "optimizer": "AdamW",
+      "size": 960,
+      "threads": 2,
+      "view_probability": 0.48,
+      "warm_steps": 360
+    },
+    "gate": {
+      "allowed_field_f1_drop": 0.005,
+      "max_p95_cpu_ms": 3000,
+      "max_p95_gpu_ms": 1000,
+      "max_p95_ratio": 1.1,
+      "max_serious_error_delta": 0,
+      "minimum_field_f1": 0.7,
+      "ranking": [
+        "field_f1_desc",
+        "serious_errors_asc",
+        "p95_asc",
+        "seed_asc"
+      ],
+      "require_gain_for_regular_update": true,
+      "require_gain_in_bytes_or_latency_for_compression": true
+    },
+    "precision": "fp32",
+    "predict": {
+      "crop_pad": 0.035,
+      "max_regions": 96,
+      "nms_iou": 0.44,
+      "parser": "typed-nutrition-v1",
+      "rec_batch": 16,
+      "roi_margin": 0.15,
+      "roi_second_pass": true,
+      "score": 0.16,
+      "table_score": 0.09
+    },
+    "rec": {
+      "baseline_steps": 120,
+      "batch": 32,
+      "batch_norm": "frozen",
+      "branch": "PP-OCRv5_mobile_rec_CTC",
+      "grad_clip": 5,
+      "height": 48,
+      "init": "PP-OCRv5_mobile_rec_pretrained.pdparams",
+      "lr": 1.2e-05,
+      "optimizer": "Adam",
+      "threads": 2,
+      "warm_steps": 80,
+      "width": 320
+    },
+    "schema": 1,
+    "seeds": [
+      17,
+      43,
+      89
+    ],
+    "validation": {
+      "ap_iou": 0.5,
+      "recall_points": 101,
+      "scope": "validation",
+      "version": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5",
+      "warmup": 5
+    },
+    "warm_seed": 17
+  },
+  "recipe_sha256": "cb54f267c5e0bf2e14a05066782382b693a8907e001c10d82903fb372b933d06",
+  "trial_model": "264032f6a5b9dd8f05bfde88bcf479f3df4c5ea6dbcef9bde0459b2053fff254",
+  "validation_version": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5"
+}

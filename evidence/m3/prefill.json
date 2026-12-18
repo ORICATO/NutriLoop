@@ -1,0 +1,32 @@
+{
+  "stage": "prefill",
+  "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "approved": 20,
+  "project_id": 3,
+  "reviewed_sha256": "cf066fdb0b583eb0388bedba908fb278fcab8ba01142ba540b49a019fba4c5a6",
+  "counts": {
+    "total": 20,
+    "new": 0,
+    "submitted": 0,
+    "returned": 0,
+    "approved": 20
+  },
+  "independent_review": true,
+  "dataset": "601fb9cf8291097dea871915b47f9be174a8a5e95e75caee0c3e1ce11bd2e0ff",
+  "parent": "506fba4805078f8283a0c32fcf5f57b3a0b058e9120774210f1722c5bcdc3543",
+  "stats": {
+    "images": 30,
+    "boxes": 572,
+    "readable_texts": 542,
+    "classes": {
+      "table": 30,
+      "basis": 30,
+      "name": 175,
+      "amount": 175,
+      "reference_pct": 162
+    },
+    "sources": {
+      "off-aws": 30
+    }
+  }
+}

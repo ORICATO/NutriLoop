@@ -1,0 +1,20 @@
+{
+  "browser": "151.0.7922.34",
+  "formal_trials_started": 0,
+  "checks": [
+    {
+      "actor": "02",
+      "labels": 86,
+      "blank": 6,
+      "decoded": 12,
+      "shown": 6
+    },
+    {
+      "actor": "03",
+      "labels": 80,
+      "blank": 6,
+      "decoded": 12,
+      "shown": 6
+    }
+  ]
+}
