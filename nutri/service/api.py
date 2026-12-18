@@ -131,9 +131,11 @@ def as_csv(item):
     return raw.getvalue().encode("utf-8-sig")
 
 
-def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=None):
+def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=None, history=None):
     app = FastAPI(docs_url=None, openapi_url=None, redoc_url=None)
     local_only(app, port, max_bytes=MAX_UPLOAD + 256 * 1024)
+    if history is not None:
+        history.install(app)
     uploads = threading.BoundedSemaphore(2)
 
     def stats():
@@ -162,6 +164,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
             **snapshot,
             stats=stats(),
             demos=[dict(id=uid, image="/api/demo/" + uid) for uid in demos],
+            ledger_available=history is not None,
         )
 
     if hasattr(model, "catalog"):

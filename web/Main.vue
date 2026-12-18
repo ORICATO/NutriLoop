@@ -8,6 +8,7 @@ import Photo from './Photo.vue'
 import Timing from './Timing.vue'
 import Release from './Release.vue'
 import Iteration from './Iteration.vue'
+import Ledger from './Ledger.vue'
 
 const labels={energy:'能量',protein:'蛋白质',fat:'脂肪',carbohydrate:'碳水化合物',sodium:'钠'}
 const kinds={table:'整表',basis:'基准',name:'名称',amount:'含量',reference_pct:'参考值'}
@@ -19,6 +20,7 @@ const reasons={missing_table:'整表未识别',missing:'漏行或漏项',row:'�
 const states={pending:'等待同步',submitted:'待复核',reviewed:'已复核',excluded:'已排除'}
 const pages=[{id:'scan',name:'图像识别',icon:ScanLine},{id:'compare',name:'商品对比',icon:ArrowLeftRight},{id:'queue',name:'反馈队列',icon:Inbox},{id:'models',name:'模型部署',icon:ChartNoAxesColumn},{id:'timing',name:'标注对照',icon:Clock3}]
 const status=ref({metrics:{runs:[]},stats:{},demos:[]}),error=ref(''),notice=ref(''),busy=ref(false),syncing=ref(false)
+const navigation=computed(()=>status.value.ledger_available?[...pages,{id:'ledger',name:'进化账本',icon:Database}]:pages)
 const page=ref('scan'),localFile=ref(null),url=ref(''),upload=ref(null),selected=ref(''),masks=ref([]),masking=ref(false)
 const result=ref(null),fieldKey=ref('energy'),boxId=ref(''),scope=ref(''),queue=ref([]),recent=ref([]),rightChoice=ref(''),leftChoice=ref(''),diff=ref(null)
 const form=ref(null),errKind=ref('text'),correction=ref(''),reporting=ref(false),feedback=ref(null),sending=ref(false),exporting=ref(false)
@@ -158,7 +160,7 @@ async function setup(){
     const previous=recent.value.find(r=>r.source==='demo'&&r.deployment_id===status.value.deployment_id)
     const replay=new URLSearchParams(location.search).get("request")
     if(replay&&/^[a-f0-9]{32}$/.test(replay))await openRecord(replay)
-    else if(["queue","timing","models","iterations"].includes(new URLSearchParams(location.search).get("tab"))){
+    else if(["queue","timing","models","iterations",...(status.value.ledger_available?["ledger"]:[])].includes(new URLSearchParams(location.search).get("tab"))){
       if(previous)apply(await api("requests/"+previous.request_id))
       else if(status.value.demos.length)pick(status.value.demos[0])
       go(new URLSearchParams(location.search).get("tab"))
@@ -185,7 +187,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
 <header class="mast">
   <div class="navbar">
     <button class="wordmark" @click="go('scan')"><span class="logo"><ScanLine/></span> NutriLoop</button>
-    <nav><button v-for="p in pages" :key="p.id" :class="{active:p.id===page||p.id==='queue'&&page==='iterations'}" @click="go(p.id)"><component :is="p.icon"/>{{p.name}}<b v-if="p.id==='queue'&&totalPending">{{totalPending}}</b></button></nav>
+    <nav><button v-for="p in navigation" :key="p.id" :class="{active:p.id===page||p.id==='queue'&&page==='iterations'}" @click="go(p.id)"><component :is="p.icon"/>{{p.name}}<b v-if="p.id==='queue'&&totalPending">{{totalPending}}</b></button></nav>
     <button class="device" @click="go('models')"><i></i>{{status.device==='gpu'?'本机 GPU':'本机 CPU'}}<span v-if="status.model">{{status.metrics.title||('R0 · '+status.metrics.seed)}}</span></button>
   </div>
 </header>
@@ -307,6 +309,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
     </div>
   </section>
   <Timing v-if="page==='timing'"/>
+  <Ledger v-if="page==='ledger'&&status.ledger_available"/>
   <Iteration v-if="page==='iterations'" @back="go('queue')" @changed="refreshStatus()" @models="go('models')"/>
   <Release v-if="page==='models'&&status.metrics.title" @updated="refreshStatus"/>
   <section v-else-if="page==='models'">

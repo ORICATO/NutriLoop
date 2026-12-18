@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NutriLoop · 模型进化账本</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;background:#f4f6f2;color:#17332e;font:14px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.offnav{background:white;border-bottom:1px solid #d7e3dc}.offnav>div,main,footer{width:min(1330px,93.5%);margin:auto}
+.offnav>div{display:flex;align-items:center;justify-content:space-between;height:66px}.offnav strong{font:750 21px system-ui;display:flex;align-items:center;gap:10px;letter-spacing:-.6px}
+.offnav span,footer{font-size:13px;color:#4c6761}main{padding-top:24px}footer{padding:22px 0 30px}
+@media(max-width:480px){main{padding-top:17px}.offnav>div{height:55px}.offnav strong{font-size:18px}}
+__M6_STYLE__
+</style>
+</head>
+<body>
+<header class="offnav"><div><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#096957"/><path d="M8 12V8h4m8 0h4v4m0 8v4h-4m-8 0H8v-4m3-4h10" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>NutriLoop</strong><span>离线账本　/　M6</span></div></header>
+<main id="ledgerRoot" class="m6"></main>
+<footer>本页展示已封存的历史结果，不访问网络或加载模型。实际重放请使用开发机工作台。</footer>
+<script type="application/json" id="ledgerData">__M6_PAYLOAD__</script>
+<script>
+__M6_SCRIPT__
+mountLedger(document.getElementById('ledgerRoot'),JSON.parse(document.getElementById('ledgerData').textContent))
+</script>
+</body>
+</html>

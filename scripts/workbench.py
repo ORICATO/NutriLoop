@@ -235,7 +235,14 @@ def main():
                             "validation_images",
                         )
                     }
-        app = make_app(queue, model, demos, blocked=blocked_digests(), iterations=iterations)
+        history = None
+        if managed and (ROOT / "evidence/m6/files.json").is_file():
+            from nutri.service.history import History
+
+            history = History(model)
+        app = make_app(
+            queue, model, demos, blocked=blocked_digests(), iterations=iterations, history=history
+        )
         server = uvicorn.Server(
             uvicorn.Config(app, host="127.0.0.1", port=8811, access_log=False, log_level="warning")
         )
