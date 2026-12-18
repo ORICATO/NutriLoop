@@ -52,3 +52,33 @@ def test_printed_serving_text_is_retained_for_training_reference(five):
     for wrong in ["每份食用量:1袋(5 6克)", "每份食用量:1袋(0克)", "每份食用量:1袋(56千焦)"]:
         with pytest.raises(ValueError):
             truth(s, labels(wrong))
+
+
+def test_explicit_serving_sentence_only_when_mass_is_unambiguous_on_pool(five):
+    from test_m2_review_cases import example
+
+    from nutri.fields.parse import parse_basis
+    from nutri.studio.codec import link_rows
+    from nutri.studio.reference import truth
+
+    s = replace(example(), usage="pool", batch="R2")
+
+    def labels(v):
+        return [replace(x, text=v) if x.kind == "basis" else x for x in link_rows(five)]
+
+    for text, g in [("每份食用量：30克", 30), ("*每份为一支，每支为65克", 65)]:
+        f = truth(s, labels(text))[0]
+        assert f.raw_text["basis"] == text and f.basis.quantity == g and f.basis.kind == "serving"
+        assert parse_basis(text) is None
+        with pytest.raises(ValueError):
+            truth(replace(s, usage="validation"), labels(text))
+    for text in (
+        "每份为两支，每支为65克",
+        "每份为一支，每包为65克",
+        "每份食用量:3 0克",
+        "每份食用量:0克",
+        "每份食用量:30千焦",
+        "每份为一支，每支为6 5克",
+    ):
+        with pytest.raises(ValueError):
+            truth(s, labels(text))

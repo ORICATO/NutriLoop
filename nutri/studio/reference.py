@@ -35,13 +35,19 @@ def truth(sample, regions):
     # The annotation may be an explicit package serving sentence. Keep the
     # verbatim crop for CTC and derive the amount only in reviewed pool data.
     if not basis and sample.usage == "pool" and not separated_digits(header.text):
-        serving = re.fullmatch(
-            r"每份食用量:?1(?:袋|包|盒|瓶|支|片|罐)\((\d+(?:\.\d+)?(?:克|g|毫升|ml))\)",
-            compact(header.text),
-            re.I,
-        )
-        if serving:
-            basis = parse_basis("每份" + serving[1])
+        # A counted serving can only be converted when the two count units
+        # agree and the serving is exactly one of them. Never infer from NRV.
+        amount = r"(?P<amount>[0-9]+(?:\.[0-9]+)?(?:克|g|毫升|ml))"
+        unit = r"[袋包盒瓶支片罐]"
+        for template in (
+            rf"每份食用量:?1{unit}\({amount}\)",
+            rf"每份食用量:?{amount}",
+            rf"\*?每份为[一1](?P<unit>{unit}),每(?P=unit)为{amount}",
+        ):
+            serving = re.fullmatch(template, compact(header.text), re.I)
+            if serving:
+                basis = parse_basis("每份" + serving["amount"])
+                break
     if not basis or header.readability != "readable":
         raise ValueError("计量基准无法确认，请检查原文和单位")
     for r in regions:
