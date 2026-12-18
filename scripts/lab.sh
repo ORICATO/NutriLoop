@@ -33,5 +33,6 @@ case "$mode" in
  handoff-setup) exec uv pip install --python "$py" --default-index "${UV_DEFAULT_INDEX:-https://mirrors.aliyun.com/pypi/simple}" --target "$NUTRI_HOME/m2/crypto" -r locks/handoff.txt ;;
  handoff) exec "$py" -m scripts.handoff "$@" ;;
  review-packets) exec "$py" -m scripts.offline_review "$@" ;;
+ cold-review) exec "$py" -m scripts.cold_stage "$@" ;;
  *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2|handoff-setup|handoff|review-packets}'; exit 2 ;;
 esac
