@@ -97,6 +97,21 @@ def timing_check(home):
     return record
 
 
+def restored_at_50(prof):
+    events = prof.get("resume_events")
+    if events is None:
+        # Previously verified single-restart cards remain immutable.
+        return prof.get("resume_step") == 50 and prof.get("restore_s", 0) > 0
+    steps = [x["step"] for x in events]
+    return bool(
+        steps
+        and steps == sorted(steps)
+        and steps[0] == 50
+        and steps[-1] == prof["resume_step"] <= prof["steps"]
+        and all(x["binding"] == prof["binding"] and x["restore_s"] > 0 for x in events)
+    )
+
+
 def progress(home=HOME):
     folder = home / "audit/m3"
 
@@ -157,6 +172,10 @@ def progress(home=HOME):
         "配方冻结缺失",
     )
     best, rows = configuration(home)
+    from nutri.experiment.diagnostics import breakdown
+
+    metrics = get("warm-validation")["models"] + rows
+    atomic_json(folder / "validation-diagnostics.json", [breakdown(home, r) for r in metrics])
     receipts = []
     capacity = []
     disk = 0
@@ -201,7 +220,7 @@ def progress(home=HOME):
                     "权重或更新记录缺失",
                 )
                 if mode == "warm":
-                    require(prof["resume_step"] == 50 and prof["restore_s"] > 0, "没有完成真实恢复")
+                    require(restored_at_50(prof), "没有完成真实恢复")
                 require(prof["seed"] == int(seed), "训练曲线与模型种子不一致")
                 capacity.append(dict(mode=mode, component=kind, **prof))
     issued = get("timing-issued")
@@ -220,7 +239,10 @@ def progress(home=HOME):
         "计时包未通过交叉检查",
     )
     study = timing_check(home)
-    feedback = get("feedback-verified")
+    # Always reconcile the current ticket and annotation. A cached approval can be stale.
+    from scripts.m3_protocol import feedback_check
+
+    feedback = feedback_check(home)
     require(
         feedback["source"] == "demo"
         and feedback["training_eligible"] is False

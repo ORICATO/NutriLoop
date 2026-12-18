@@ -180,6 +180,20 @@ def summary(home=HOME, desk=DESK):
     if len(versions) != 1:
         raise ValueError("预标注模型有变化")
     result = summarize_trials(trials, reference)
+    batch = json.loads((folder.parent / "predictions.json").read_text())
+    if batch["model"] not in versions:
+        raise ValueError("计时建议使用了不同的模型")
+    # Pre-computation occurred before the operators received a packet. Do not
+    # fold inference into either the active seconds or the local image wait.
+    result["pregeneration_ms"] = {
+        u: batch["predictions"][u]["snapshot"]["elapsed_ms"] for u in reference
+    }
+    with (desk / "仅组长保留" / "逐图配对差值.csv").open(
+        "w", encoding="utf-8-sig", newline=""
+    ) as f:
+        writer = csv.DictWriter(f, fieldnames=list(result["paired_deltas"][0]))
+        writer.writeheader()
+        writer.writerows(result["paired_deltas"])
     result.update(
         source="human_crossover",
         reviewer="01",

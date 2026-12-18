@@ -13,6 +13,7 @@ from nutri.train.common import (
     load_pointer,
     lr_at,
     publish_state,
+    record_resume,
     require_worker,
     resume_metadata,
     summarize,
@@ -90,6 +91,7 @@ def train(snapshot, recipe):
         ema = {k: v.to("cuda:0") for k, v in saved["ema"].items()}
         del saved
         resume_s = time.perf_counter() - tic
+        record_resume(folder, recipe["binding"], start, resume_s)
     else:
         ema = {k: v.detach().clone() for k, v in net.state_dict().items()}
     net.train()

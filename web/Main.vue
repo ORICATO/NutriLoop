@@ -13,7 +13,7 @@ const issues={missing_name:'未找到名称',duplicate_name:'名称重复',inval
     amount_column:'含量列偏移',table_count:'整表未检出',reference_review:'NRV 待核对',reference_missing:'未找到 NRV',
     reference_unreadable:'NRV 难辨',amount_unreadable:'含量难辨',row_conflict:'行号冲突'}
 const reasons={missing_table:'整表未识别',missing:'漏行或漏项',row:'行列错位',decimal:'小数点错误',unit:'单位有误',basis:'计量基准有误',text:'文字或数值错误',box:'框的位置有误',other:'其他问题'}
-const states={pending:'等待同步',submitted:'待复核',reviewed:'已复核'}
+const states={pending:'等待同步',submitted:'待复核',reviewed:'已复核',excluded:'已排除'}
 const pages=[{id:'scan',name:'图像识别',icon:ScanLine},{id:'compare',name:'商品对比',icon:ArrowLeftRight},{id:'queue',name:'反馈队列',icon:Inbox},{id:'models',name:'模型基线',icon:ChartNoAxesColumn}]
 const status=ref({metrics:{runs:[]},stats:{},demos:[]}),error=ref(''),notice=ref(''),busy=ref(false),syncing=ref(false)
 const page=ref('scan'),localFile=ref(null),url=ref(''),upload=ref(null),selected=ref(''),masks=ref([]),masking=ref(false)
@@ -128,10 +128,17 @@ function addCompare(){
   else rightChoice.value=key
   go('compare');if(leftChoice.value&&rightChoice.value)calculate()
 }
+let comparisonRevision=0
 async function calculate(){
+  const revision=++comparisonRevision
+  diff.value=null;compareBusy.value=false
   if(!leftChoice.value||!rightChoice.value||leftChoice.value===rightChoice.value)return
   compareBusy.value=true
-  try{diff.value=await post('compare',{left:leftChoice.value,right:rightChoice.value})}catch(e){fail(e)}finally{compareBusy.value=false}
+  try{
+    const rows=await post('compare',{left:leftChoice.value,right:rightChoice.value})
+    if(revision===comparisonRevision)diff.value=rows
+  }catch(e){if(revision===comparisonRevision)fail(e)}
+  finally{if(revision===comparisonRevision)compareBusy.value=false}
 }
 function exportFile(ext){
   exporting.value=false
@@ -267,7 +274,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
   <section v-if="page==='queue'">
     <div class="pagehead"><div><h1>反馈队列</h1><p>同一张图合并为一项任务，每次反馈均保留当时的识别记录。</p></div>
       <button class="secondary" :disabled="syncing" @click="refresh"><RefreshCw :class="{spin:syncing}"/>同步标注平台</button></div>
-    <div class="summarybar card"><div v-for="(label,key) in {pending:'等待同步',submitted:'待复核',reviewed:'已复核',events:'全部反馈'}" :key="key"><small>{{label}}</small><strong>{{status.stats[key]||0}}</strong></div></div>
+    <div class="summarybar card"><div v-for="(label,key) in {pending:'等待同步',submitted:'待复核',reviewed:'已复核',excluded:'已排除',events:'全部反馈'}" :key="key"><small>{{label}}</small><strong>{{status.stats[key]||0}}</strong></div></div>
     <div class="card queue">
       <div v-if="!queue.length" class="center muted">暂无异常图片。识别后点击“有误，反馈”可创建复核任务。</div>
       <article v-for="q in queue" :key="q.uid">

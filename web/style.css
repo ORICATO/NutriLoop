@@ -1,4 +1,6 @@
 *{box-sizing:border-box}
+.card.summarybar{grid-template-columns:repeat(5,1fr)}
+@media(max-width:480px){.card.summarybar>div{padding:0 5px;text-align:center}.card.summarybar small{font-size:11px}}
 :root{font:14px/1.56 "Microsoft YaHei", "PingFang SC",system-ui,sans-serif;color:#172f2b;background:#f4f6f2;--ink:#172f2b;--muted:#627570;--green:#096957;--border:#dbe4df;--tint:#eaf5ef;--orange:#a65b13;font-synthesis:none}
 body,h1,h2,h3,p{margin:0}h1,h2,h3,strong,b{font-weight:650}button,a,input,select,textarea{font:inherit;color:inherit}button,a{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s;text-decoration:none}
 button{background:none;border:none;padding:0}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,textarea:focus,select:focus{outline:3px solid #95d3b9;outline-offset:2px}svg.lucide{width:17px;height:17px;stroke-width:1.85;flex:none}

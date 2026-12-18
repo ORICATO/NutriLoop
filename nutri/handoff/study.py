@@ -15,7 +15,7 @@ from nutri.studio.timing import check_time, design
 from scripts.assets import ROOT, sha
 
 
-def study_page():
+def study_page(*, legacy=False):
     web = ROOT / "web"
     # Reuse the offline CSP, cryptographic envelope and image editor.
     page = offline_page()
@@ -57,6 +57,13 @@ def study_page():
     script = script.replace("当前编号没有可处理的任务，换人或切换工作类型后继续。", "本批已结束。")
     if "fetch(" in script or "await prepareTrial();" not in script or "/work/" in script:
         raise ValueError("离线计时页构建异常")
+    # Preserve the exact already-delivered v1 bytes and their batch IDs. Only
+    # newly issued batches also pause on focus loss in side-by-side windows.
+    if not legacy:
+        script = script.replace(
+            'window.addEventListener("pagehide",pauseTrial);',
+            'window.addEventListener("pagehide",pauseTrial);window.addEventListener("blur",pauseTrial);',
+        )
     return shell + "<script>" + script + "</script></body></html>"
 
 
@@ -64,7 +71,7 @@ def inspect_study(file, key):
     with zipfile.ZipFile(file) as z:
         if sorted(z.namelist()) != ["README.txt", "START.html", "tasks.nlpack"] or z.testzip():
             raise ValueError("计时压缩包不完整")
-        if z.read("START.html") != study_page().encode():
+        if z.read("START.html") not in (study_page().encode(), study_page(legacy=True).encode()):
             raise ValueError("计时程序版本不符")
         with z.open("tasks.nlpack") as source:
             header = inspect_packet(source, key)
@@ -103,6 +110,10 @@ def issue(rows, split, model, actor, private, desk):
     registry = private / (actor + ".json")
     if registry.exists():
         rec = json.loads(registry.read_text())
+        legacy_id = digest([split, model, actor, payload, digest(study_page(legacy=True))])[:24]
+        if rec["id"] == legacy_id:
+            id = legacy_id
+            target = desk / "待分发" / f"成员{actor}_独立计时_12张_{id[:8]}.zip"
         if rec["id"] != id or not target.exists() or sha(target) != rec["sha256"]:
             raise ValueError("已有不同的计时包，禁止覆盖")
         return target

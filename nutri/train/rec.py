@@ -14,6 +14,7 @@ from nutri.train.common import (
     load_pointer,
     lr_at,
     publish_state,
+    record_resume,
     require_worker,
     resume_metadata,
     summarize,
@@ -77,6 +78,7 @@ def train(snapshot, recipe):
             raise ValueError("Paddle 优化器摘要不匹配")
         opt.set_state_dict(state["opt"])
         resume_s = time.perf_counter() - t
+        record_resume(folder, recipe["binding"], start, resume_s)
     criterion = paddle.nn.CTCLoss(blank=0, reduction="none")
     model.train()
     # Retain the pretrained population moments on a very small corpus.

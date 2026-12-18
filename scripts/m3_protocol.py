@@ -205,6 +205,18 @@ def live_warm(home=HOME):
         http.close()
 
 
+def review_binding(ticket, approval):
+    """The latest decision must cover the most recent event on this ticket."""
+    return bool(
+        approval
+        and ticket["state"] == "reviewed"
+        and approval["actor"] == "01"
+        and approval["revision"] + 1 == ticket["revision"]
+        and approval["annotation_id"]
+        and approval["result_sha"]
+    )
+
+
 def feedback_check(home=HOME):
     """Reconcile the one documented demonstration through the public API."""
     folder = home / "m3/private/workbench"
@@ -255,12 +267,24 @@ def feedback_check(home=HOME):
                 platform_task_verified=True,
                 source_prediction_preserved=True,
                 final_status=job["state"],
+                ticket_revision=job["revision"],
+                event_count=job["reports"],
                 status_count=queue.stats(),
                 human_approved=False,
             )
             if job["state"] == "reviewed":
                 with queue.db() as db:
                     approval = db.execute("SELECT * FROM decisions WHERE uid=?", (uid,)).fetchone()
+                require(review_binding(job, approval), "本机回流记录已变化，需重新确认")
+                require(
+                    any(
+                        h["revision"] == approval["revision"]
+                        and h["reports"] == job["reports"]
+                        and h["result_sha"] == approval["result_sha"]
+                        for h in data["history"]
+                    ),
+                    "反馈历史与当前复核不符",
+                )
                 actual = next(
                     (a for a in platform["annotations"] if a["id"] == approval["annotation_id"]),
                     None,
@@ -280,6 +304,7 @@ def feedback_check(home=HOME):
                     annotation_sha256=approval["result_sha"],
                     revised=actual["result"] != before,
                 )
+            require(queue.ticket(uid) == job, "核验期间收到新反馈，请重试")
             atomic_json(loc / "feedback-verified.json", record)
             print(
                 "Feedback",
@@ -289,6 +314,7 @@ def feedback_check(home=HOME):
                 "approved",
                 record["human_approved"],
             )
+            return record
         finally:
             client.http.close()
 

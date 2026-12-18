@@ -68,6 +68,14 @@ class FeedbackQueue:
             CREATE TABLE IF NOT EXISTS decisions (
               uid TEXT PRIMARY KEY, actor TEXT, stamp TEXT, revision INTEGER,
               intent TEXT, annotation_id INTEGER, result_sha TEXT);
+            CREATE TABLE IF NOT EXISTS decision_log (
+              uid TEXT, revision INTEGER, outcome TEXT, actor TEXT, stamp TEXT,
+              intent TEXT, annotation_id INTEGER, result_sha TEXT, reason TEXT, reports INTEGER,
+              PRIMARY KEY(uid,revision));
+            INSERT OR IGNORE INTO decision_log
+              SELECT d.uid,d.revision,'reviewed',d.actor,d.stamp,d.intent,d.annotation_id,
+                     d.result_sha,'',t.reports
+              FROM decisions d JOIN tickets t ON d.uid=t.uid WHERE d.result_sha IS NOT NULL;
             """)
 
     @contextmanager
@@ -161,6 +169,7 @@ class FeedbackQueue:
             pending=by_state.get("pending", 0),
             submitted=by_state.get("submitted", 0),
             reviewed=by_state.get("reviewed", 0),
+            excluded=by_state.get("excluded", 0),
             ingested=0,
         )
 
@@ -188,7 +197,8 @@ class FeedbackQueue:
                     )
                 )
         return sorted(
-            items, key=lambda x: (x["state"] == "reviewed", -x["priority"], x["first_time"])
+            items,
+            key=lambda x: (x["state"] in ("reviewed", "excluded"), -x["priority"], x["first_time"]),
         )
 
     def ticket(self, uid):
@@ -201,6 +211,10 @@ class FeedbackQueue:
         return dict(row)
 
     def record_feedback(self, event):
+        with self.mu:
+            return self._record(event)
+
+    def _record(self, event):
         rid = safe_id(event.get("request_id"))
         eid = safe_id(event.get("event_id"))
         snap = self.prediction(rid)
@@ -242,7 +256,9 @@ class FeedbackQueue:
                     db.execute(
                         """INSERT INTO tickets(uid,first_request,state,project_id,first_time,reports,severity)
                        VALUES(?,?,'pending',?,?,1,?) ON CONFLICT(uid) DO UPDATE SET
-                       reports=tickets.reports+1,severity=MAX(tickets.severity,excluded.severity)""",
+                       reports=tickets.reports+1,severity=MAX(tickets.severity,excluded.severity),
+                       revision=tickets.revision+1,
+                       state=CASE WHEN tickets.task_id IS NULL THEN 'pending' ELSE 'submitted' END""",
                         (uid, rid, self.client.project_id, time.time(), SEVERITY[category]),
                     )
         if correct:
@@ -321,9 +337,22 @@ class FeedbackQueue:
                     "SELECT body FROM events WHERE uid=? AND correct=0 ORDER BY rowid", (uid,)
                 )
             ]
-        data = dict(ticket=row, events=events, original=snap)
+            history = [
+                dict(r)
+                for r in db.execute(
+                    "SELECT revision,outcome,actor,stamp,annotation_id,result_sha,reason,reports FROM decision_log WHERE uid=? ORDER BY revision",
+                    (uid,),
+                )
+            ]
+        data = dict(
+            ticket=row,
+            events=events,
+            original=snap,
+            history=history,
+            latest=self.prediction(events[-1]["request_id"]),
+        )
         path = self.root / "suggestions" / (uid + ".json")
-        if path.exists():
+        if path.exists() and not history and len(events) == 1:
             item = json.loads(path.read_text())
             if (
                 item.get("source_snapshot") != digest(snap)
@@ -359,7 +388,45 @@ class FeedbackQueue:
         item = dict(actor="AI", confirmed=False, regions=rows, source_snapshot=digest(snap))
         store_bytes(self.root / "suggestions" / (uid + ".json"), json_text(item).encode())
 
+    def exclude(self, uid, body):
+        """Close an unreadable/out-of-scope photo without inventing reference data."""
+        reason = body.get("message")
+        if (
+            body.get("accept") is not False
+            or not isinstance(reason, str)
+            or not reason.strip()
+            or len(reason) > 160
+            or body.get("operator") != "01"
+            or body.get("uid") != uid
+            or type(body.get("revision")) is not int
+        ):
+            raise ValueError("请核实身份并说明无法确认的原因")
+        with self.mu, self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT * FROM tickets WHERE uid=?", (uid,)).fetchone()
+            if (
+                not row
+                or row["state"] != "submitted"
+                or row["revision"] != body["revision"]
+                or db.execute(
+                    "SELECT 1 FROM decisions WHERE uid=? AND result_sha IS NULL", (uid,)
+                ).fetchone()
+            ):
+                raise ValueError("任务已更新或有待同步修订，请刷新后再处理")
+            db.execute(
+                "INSERT INTO decision_log VALUES(?,?,?,?,?,NULL,NULL,NULL,?,?)",
+                (uid, row["revision"], "excluded", "01", now(), reason.strip(), row["reports"]),
+            )
+            db.execute(
+                "UPDATE tickets SET state='excluded',revision=revision+1 WHERE uid=?", (uid,)
+            )
+        return self.ticket(uid)
+
     def review(self, uid, body):
+        with self.mu:
+            return self._review(uid, body)
+
+    def _review(self, uid, body):
         row = self.ticket(uid)
         snap = self.prediction(row["first_request"])
         if (
@@ -391,14 +458,20 @@ class FeedbackQueue:
         intent = json_text(encode(regs, s.width, s.height))
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
+            live = db.execute("SELECT revision,state FROM tickets WHERE uid=?", (uid,)).fetchone()
+            if live["revision"] != row["revision"] or live["state"] != "submitted":
+                raise ValueError("有新的反馈，请刷新后确认")
             db.execute(
-                "INSERT OR IGNORE INTO decisions(uid,actor,stamp,revision,intent) VALUES(?,?,?,?,?)",
+                """INSERT INTO decisions(uid,actor,stamp,revision,intent) VALUES(?,?,?,?,?)
+                    ON CONFLICT(uid) DO UPDATE SET actor=excluded.actor,stamp=excluded.stamp,
+                    revision=excluded.revision,intent=excluded.intent,annotation_id=NULL,result_sha=NULL
+                    WHERE decisions.result_sha IS NOT NULL AND decisions.revision < excluded.revision""",
                 (uid, "01", now(), row["revision"], intent),
             )
-            if (
-                db.execute("SELECT intent FROM decisions WHERE uid=?", (uid,)).fetchone()[0]
-                != intent
-            ):
+            pending = db.execute(
+                "SELECT intent,revision FROM decisions WHERE uid=?", (uid,)
+            ).fetchone()
+            if pending["intent"] != intent or pending["revision"] != row["revision"]:
                 raise ValueError("已有不同的修订，不能覆盖")
         self._resolve(uid)
         return self.ticket(uid)
@@ -410,7 +483,11 @@ class FeedbackQueue:
                 return
             with self.db() as db:
                 decision = db.execute("SELECT * FROM decisions WHERE uid=?", (uid,)).fetchone()
-            if not decision:
+                previous = db.execute(
+                    "SELECT * FROM decision_log WHERE uid=? AND outcome='reviewed' ORDER BY revision DESC LIMIT 1",
+                    (uid,),
+                ).fetchone()
+            if not decision or decision["result_sha"] is not None:
                 return
             expected = json.loads(decision["intent"])
 
@@ -426,8 +503,18 @@ class FeedbackQueue:
                     raise ValueError("平台与原预测不一致")
                 return [r for r in task["annotations"] if not r.get("was_cancelled")]
 
-            if not current():
+            remote = current()
+            if not remote and previous:
+                raise ValueError("先前人工标注已撤销，需核对任务")
+            if not remote:
                 self.client.submit(row["task_id"], expected)
+            elif len(remote) == 1 and previous:
+                if remote[0]["id"] != previous["annotation_id"]:
+                    raise ValueError("平台标注编号已变化")
+                if remote[0]["result"] != expected:
+                    if annotation_hash(remote[0]) != previous["result_sha"]:
+                        raise ValueError("平台已有新的修订，禁止覆盖")
+                    self.client.revise(remote[0]["id"], expected)
             anns = current()
             if (
                 len(anns) != 1
@@ -437,13 +524,31 @@ class FeedbackQueue:
             ):
                 raise ValueError("人工复核与回读结果不一致")
             with self.db() as db:
+                db.execute("BEGIN IMMEDIATE")
                 db.execute(
-                    "UPDATE decisions SET annotation_id=?, result_sha=? WHERE uid=?",
-                    (anns[0]["id"], annotation_hash(anns[0]), uid),
+                    """INSERT OR IGNORE INTO decision_log VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                    (
+                        uid,
+                        decision["revision"],
+                        "reviewed",
+                        decision["actor"],
+                        decision["stamp"],
+                        decision["intent"],
+                        anns[0]["id"],
+                        annotation_hash(anns[0]),
+                        "",
+                        row["reports"] - (row["revision"] - decision["revision"]),
+                    ),
                 )
                 db.execute(
-                    "UPDATE tickets SET state='reviewed',revision=revision+1 WHERE uid=? AND state='submitted'",
-                    (uid,),
+                    "UPDATE decisions SET annotation_id=?, result_sha=? WHERE uid=? AND revision=?",
+                    (anns[0]["id"], annotation_hash(anns[0]), uid, decision["revision"]),
+                )
+                # A timeout may have left an old accepted intent to reconcile.
+                # Only that revision is covered. Newer events still need review.
+                db.execute(
+                    "UPDATE tickets SET state='reviewed',revision=revision+1 WHERE uid=? AND state='submitted' AND revision=?",
+                    (uid, decision["revision"]),
                 )
 
     def sync_reviewed(self):

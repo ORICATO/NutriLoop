@@ -129,6 +129,22 @@ def validate_resume(state, step, recipe):
     return state["history"]
 
 
+def record_resume(folder, binding, step, seconds):
+    """Track each successful process restart, including a subsequent restart after step 50."""
+    path = folder / "resumes.json"
+    records = json.loads(path.read_text()) if path.is_file() else []
+    if (
+        not math.isfinite(seconds)
+        or seconds <= 0
+        or step <= 0
+        or any(r["binding"] != binding or r["step"] > step for r in records)
+    ):
+        raise ValueError("恢复记录与本次训练不一致")
+    records.append(dict(binding=binding, step=step, restore_s=seconds))
+    atomic_json(path, records)
+    return records
+
+
 def summarize(folder, recipe, history, weights, start_step, restored, peak, updated):
     if len(history) != recipe["steps"] or not updated:
         raise ValueError("训练记录不完整或没有实际更新")
@@ -145,6 +161,9 @@ def summarize(folder, recipe, history, weights, start_step, restored, peak, upda
         weight_bytes=weights.stat().st_size,
         resume_step=start_step,
         restore_s=restored,
+        resume_events=json.loads((folder / "resumes.json").read_text())
+        if (folder / "resumes.json").is_file()
+        else [],
         changed_parameters=int(updated),
         binding=recipe["binding"],
         device="gpu:0",

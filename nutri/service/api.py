@@ -281,7 +281,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
         return Response(
             (ROOT / "web/review/style.css").read_text()
             + (ROOT / "web/offline/offline.css").read_text()
-            + "#return,#reason{display:none}#ident{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rows{max-height:280px}",
+            + "#ident{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rows{max-height:280px}",
             media_type="text/css",
         )
 
@@ -299,7 +299,20 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
         )
         script = script.replace("成员 01 · 独立复核", "成员 01 · 反馈核对")
         script = script.replace(
-            "备注选填。若无法确认，请注明具体问题后退回。", "核对原文与框，完成后勾选确认。"
+            "备注选填。若无法确认，请注明具体问题后退回。",
+            "原图缺项或不可读时写明原因并选择无法确认。",
+        )
+        script = script.replace("退回修改", "无法确认").replace(
+            "退回原因已保存", "已排除，原因已保存"
+        )
+        script = script.replace("退回仅保存原因", "标记无法确认仅保存原因").replace(
+            "确认退回吗", "确认排除此图吗"
+        )
+        script = script.replace("请写明具体的退回原因", "请说明无法确认的原因")
+        script = script.replace("　退回 ", "　已排除 ")
+        script = script.replace("回流复核已保存，可以关闭此页。", "本次处理已保存，可以关闭此页。")
+        script = script.replace(
+            "本批暂无待复核图。如有退回，请等初稿修订后再复核。", "本次任务已排除，不会进入训练。"
         )
         return Response(script, media_type="text/javascript")
 
@@ -309,13 +322,18 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
             raise HTTPException(403)
         data = db.details(uid)
         job = data["ticket"]
-        closed = job["state"] == "reviewed"
-        counts = dict(total=1, approved=int(closed), returned=0, title="回流复核")
+        closed = job["state"] in ("reviewed", "excluded")
+        counts = dict(
+            total=1,
+            approved=int(job["state"] == "reviewed"),
+            returned=int(job["state"] == "excluded"),
+            title="回流复核",
+        )
         if closed:
             return dict(task=None, counts=counts, available=0)
         if job["state"] != "submitted":
             raise ValueError("请先同步任务")
-        r = data["original"]
+        r = data["latest"]
         descriptions = {
             "decimal": "小数点",
             "basis": "计量基准",
@@ -344,13 +362,23 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None):
 
     @app.post("/api/review/{uid}/review")
     def review(uid: str, body: dict):
-        if body.get("accept") is not True:
-            raise ValueError("仅接收核对完成的回流稿")
         try:
-            db.review(uid, body)
+            if body.get("accept") is False:
+                item = db.exclude(uid, body)
+            elif body.get("accept") is True:
+                item = db.review(uid, body)
+            else:
+                raise ValueError("请提交复核决定")
         except TEMPORARY:
             raise HTTPException(503, "已保留修订，请恢复后同步") from None
-        return dict(counts=dict(total=1, approved=1, returned=0, title="回流复核"))
+        return dict(
+            counts=dict(
+                total=1,
+                approved=int(item["state"] == "reviewed"),
+                returned=int(item["state"] == "excluded"),
+                title="回流复核",
+            )
+        )
 
     dist = assets or ROOT / "outputs/desk"
     if (dist / "index.html").exists():

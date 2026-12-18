@@ -62,6 +62,34 @@ def check_time(r):
         raise ValueError("时间分项不一致或未由操作者确认")
 
 
+def association_count(reference, regions, matched):
+    """One complete name/amount/(printed NRV) group linked to the matched basis.
+
+    Region and row identifiers are local to an annotation. Compare memberships
+    through the IoU matching rather than requiring matching literal row IDs.
+    """
+    names = [(i, r) for i, r in enumerate(reference) if r["kind"] == "name" and r.get("row_id")]
+    anchors = {x.get("region_id"): i for i, x in enumerate(reference) if x["kind"] == "basis"}
+    good = 0
+    for i, name in names:
+        group = [k for k, r in enumerate(reference) if r.get("row_id") == name["row_id"]]
+        header = anchors.get(name.get("basis_id"))
+        if header not in matched or not all(k in matched for k in group):
+            continue
+        base = regions[matched[header]].get("region_id")
+        row = regions[matched[i]].get("row_id")
+        submitted = {k for k, x in enumerate(regions) if x.get("row_id") == row}
+        expected = {matched[k] for k in group}
+        if (
+            row
+            and base
+            and submitted == expected
+            and all(regions[k].get("basis_id") == base for k in expected)
+        ):
+            good += 1
+    return good, len(names)
+
+
 def summarize_trials(trials, reference):
     """No benchmark if a member, photo, condition or confirmation is missing."""
     if len(trials) != 24 or len(reference) != 12:
@@ -86,6 +114,7 @@ def summarize_trials(trials, reference):
             raise ValueError("缺少独立参考")
         pairs = match(ref, boxes)
         ids = {i: j for i, j in pairs}
+        linked, total = association_count(ref, boxes, ids)
         readable = [
             i
             for i, x in enumerate(ref)
@@ -107,15 +136,34 @@ def summarize_trials(trials, reference):
                 extra=len(boxes) - len(pairs),
                 readable=len(readable),
                 correct=correct,
+                linked=linked,
+                reference_rows=total,
                 **{k: r[k] for k in ("active_ms", "pause_ms", "wait_ms", "total_ms")},
             )
         )
-    result = {"paired_images": len(reference), "rows": reports}
+    pairs = []
+    for uid in reference:
+        by_cond = {t["condition"]: t for t in reports if t["uid"] == uid}
+        manual = by_cond["manual"]["active_ms"]
+        assisted = by_cond["assisted"]["active_ms"]
+        pairs.append(
+            dict(uid=uid, manual_ms=manual, assisted_ms=assisted, saved_ms=manual - assisted)
+        )
+    result = {"paired_images": len(reference), "rows": reports, "paired_deltas": pairs}
     for mode in ("manual", "assisted"):
         grp = [r for r in reports if r["condition"] == mode]
         s = {
             key: sum(r[key] for r in grp)
-            for key in ("missed", "reference", "extra", "readable", "correct", "matched")
+            for key in (
+                "missed",
+                "reference",
+                "extra",
+                "readable",
+                "correct",
+                "matched",
+                "linked",
+                "reference_rows",
+            )
         }
         result[mode] = dict(
             **s,
@@ -124,6 +172,9 @@ def summarize_trials(trials, reference):
             mean_active_s=mean(t["active_ms"] for t in grp) / 1000,
             median_active_s=median(t["active_ms"] for t in grp) / 1000,
             mean_total_s=mean(t["total_ms"] for t in grp) / 1000,
+            mean_wait_s=mean(t["wait_ms"] for t in grp) / 1000,
+            mean_pause_s=mean(t["pause_ms"] for t in grp) / 1000,
+            row_accuracy=s["linked"] / s["reference_rows"] if s["reference_rows"] else None,
             miss_rate=s["missed"] / s["reference"],
             full_text_accuracy=s["correct"] / s["readable"] if s["readable"] else None,
         )
