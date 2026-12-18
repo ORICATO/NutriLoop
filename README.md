@@ -1,5 +1,16 @@
 # NutriLoop · 食品包装营养成分表识别与结构化分析
 
+## M5 · 部署、轻量化与增量自检
+
+[本机识别](http://127.0.0.1:8811/) · [模型部署](http://127.0.0.1:8811/?tab=models) · [增量训练](http://127.0.0.1:8811/?tab=iterations) · [离线核查页](evidence/m5/index.html) · [操作与复查说明](docs/M5-部署与增量自检.md) · [验收状态](evidence/m5/milestone.json)
+
+**部署选择为 R1-B17 原生 GPU。** 30 款验证商品上，字段 F1 从 R0-43 的 79.68% 提高到 82.03%，计量基准或单位错误均为 10 项，GPU P95 从 546.8 ms 变为 550.4 ms。20 个原生更新候选中只有这一套通过冻结门槛。这个决定与下方三轮策略对照的统计结论分开。40 款锁定测试商品留给 M6 统一评估。
+
+- 开发机双击 [M5-启动工作台.cmd](M5-启动工作台.cmd)。在「模型部署」查看版本与回滚记录，在「反馈队列 → 增量训练」查看任务。关闭时运行 [M5-停止工作台.cmd](M5-停止工作台.cmd)。启动时恢复最近的持久部署，保留历史请求。
+- [CPU 对照](evidence/m5/cpu.csv)固定 4 线程、批量 1。W16 补测的双模型体积为 20.68 MiB，P95 为 1020.1 ms，对照原生 CPU 分别减少 47.97% 和 69.43%，字段 F1 同为 82.03%。INT8 的字段 F1 降至 69.26%，已拒绝上线。[240 条逐图计时](evidence/m5/timings.csv)来自同一批 30 张验证图。
+- [隔离自检](evidence/m5/smoke.json)以一款合成包装跑通反馈、公开 API 回读、50 → 51 张训练快照、实际双模型微调与拒绝上线。生成器提供参考框和文字，人工复核计数为 0。正式反馈、三轮对照和当前模型均未被改写。
+- 双击 [M5-离线核查.cmd](M5-离线核查.cmd) 或用 `python -B scripts/audit_m5.py` 检查摘要、逐图时延和准入。`outputs/M5-离线核查包.zip` 可单独解压查看。权重另存于本机 `outputs/M5-本机模型归档`。离线核查不执行推理。
+
 ## M4 · 三轮等预算对照
 
 [打开离线账本](evidence/m4/index.html) · [逐轮结果与核查方法](docs/M4-三轮对照与复查.md) · [九组配对 CSV](evidence/m4/pairs.csv) · [模型版本 CSV](evidence/m4/validation.csv) · [验收状态](evidence/m4/milestone.json)
@@ -17,7 +28,7 @@
 
 - 查看 [M4 进度](M4-查看进度.cmd) 或打开 [M4 重放验证](M4-重放验证.cmd)。后者从存档重新推理预先指定的 R3 反馈组种子 17，不改原始成绩或服务指针。开发机需要 WSL 环境和空闲的项目显卡锁。
 - 在项目根目录用 `python -B scripts/audit_m4.py` 可离线复算名单和字段分数。[模型卡](evidence/m4/model-cards.json)、[去重资产](evidence/m4/checks/unique-assets.json)、[复核记录摘要](evidence/m4/review-audit.json)和[原始数据到训练格式的核查](evidence/m4/derivatives.json)均有记录。
-- 识别工作台保持 R0-43。模型压缩和上线准入在 M5 处理。
+- M4 结束时工作台仍为 R0-43。M5 实际回滚过此版本，最终切至 R1-B17。
 - 已从归档逐一重放 21 套模型，非计时结果一致。详见[逆序重放结果](evidence/m4/replayed.json)、[本机模型备份核对](evidence/m4/checks/archive.json)和[软件测试记录](evidence/m4/checks/final-software.json)。本机副本存放在 `outputs/M4-本机模型归档`，训练图片和验证材料仍保留在 WSL 运行目录。
 - 本机 `outputs/M4-离线核查包.zip` 只含离线账本、匿名统计、验收凭证和核查脚本。完整解压后打开 `evidence/m4/index.html` 即可查看，网页无需联网和显卡。
 

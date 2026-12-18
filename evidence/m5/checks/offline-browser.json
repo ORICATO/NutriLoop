@@ -1,0 +1,32 @@
+{
+  "when": "2026-12-19T02:01:43.321327+08:00",
+  "engine": "Chromium",
+  "network": "offline",
+  "widths": [
+    1440,
+    1080,
+    920,
+    768,
+    700,
+    390,
+    360,
+    320
+  ],
+  "evidence": "8951afde913301f65eeb7e4b1ae4e803e5237bc5fca7596e02f36f144801d77f",
+  "csv_verified": 2,
+  "comparisons": 16,
+  "pages": [
+    "cpu",
+    "release",
+    "child"
+  ],
+  "screenshots": {
+    "offline-cpu-1440.png": "1895a042078d364166a32dce38cec93e78ec7b2fe8613d6a47fa85315f4f190d",
+    "offline-release-1440.png": "754a7b72b376a467c9f3bf067e1647a4c7a43d83bb8478abb5ffca7c3d742d45",
+    "offline-child-1440.png": "8d139cbad3cc7665ec335336a2aa44afad5c65c062c4099c98ada3672b4ba0c9",
+    "offline-cpu-390.png": "35eb08c9dc3ac7344642afeab5359cd334649e4b3b5a698311cb93e8a111814b",
+    "offline-release-390.png": "f685f2f0ba179de3da9b2f215ec562a5a9ab1d74aeff56501fe99c10f69f3918",
+    "offline-child-390.png": "15dfe242e12a213290d2343a49bfdae49f250e51794883fbadf67bea6bbe6689"
+  },
+  "errors": []
+}

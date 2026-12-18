@@ -1,0 +1,21 @@
+{
+  "files": 22,
+  "index_sha256": "5b004ff4f971e88c3d3f3c2674477f161924330fb27ad978917e035a53058223",
+  "bytes": 118411370,
+  "checked": true,
+  "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+  "native_pairs": 1,
+  "variants": 3,
+  "admitted": [
+    "fp32",
+    "w16"
+  ],
+  "rejected": [
+    "int8"
+  ],
+  "contains_images": false,
+  "contains_annotations": false,
+  "local_only": true,
+  "conversion_commit": "05a51470b7d95026736ea310e3f83dad198ed430",
+  "supplement_commit": "bef2a4f2cd4a8062a578ecbb4c0e843d89a14dbe"
+}

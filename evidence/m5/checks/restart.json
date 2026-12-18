@@ -1,0 +1,28 @@
+{
+  "when": "2026-12-19T02:07:39.451990+08:00",
+  "started": "2026-12-19T02:04:21.333455+08:00",
+  "device": "gpu",
+  "active": "D-c705501b3fe76550",
+  "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+  "history": 8,
+  "snapshots_rechecked": 6,
+  "stats": {
+    "events": 1,
+    "correct": 0,
+    "errors": 1,
+    "unique_tasks": 1,
+    "pending": 0,
+    "submitted": 0,
+    "reviewed": 1,
+    "excluded": 0,
+    "ingested": 0
+  },
+  "catalog": 24,
+  "iteration_policy": {
+    "auto_publish": false,
+    "auto_queue": false,
+    "threshold": 10
+  },
+  "synthetic_jobs_in_production": 0,
+  "live_jobs": 0
+}
