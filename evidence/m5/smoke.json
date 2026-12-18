@@ -1,0 +1,172 @@
+{
+  "actor": "fixture-review",
+  "annotation": 1,
+  "auto_publish": false,
+  "duplicate_deduplicated": true,
+  "event": "126b48f665684e999b70db6d6865f45a",
+  "gpu_on_sync": false,
+  "human_review_count": 0,
+  "job": "38c9f02b489349a0b79b993a6e066f8b",
+  "jobs_after_two_syncs": 1,
+  "observed": {
+    "error": "name_missing",
+    "error_type": "missing",
+    "field": "energy"
+  },
+  "prediction_digest": "2c6ecd72c07261aa00d8cbe318835bb32aa7dc6b99c39c7326426e547d09d3b2",
+  "project": 1,
+  "queued_at": "2026-12-19T01:32:29.225342+08:00",
+  "reference": "known_layout",
+  "result_sha": "f6ef5619634823b4ee0f8da4c531dea18fd5432996e903bdd5420cd21223e02a",
+  "review_id": "c14a75b394fd0975a90e8dadbdb9645c0c10ff1d194574e52c1e6d6ea6b869d2",
+  "review_revision": 2,
+  "sample": "84853801fe2d1d1b856bde1c78b777a4db7bc8c6e8eda86d04128fd159e6ca50",
+  "scope": "synthetic_fixture_only",
+  "source": "synthetic_fixture",
+  "task": 1,
+  "trial": 3,
+  "when": "2026-12-19T01:40:16.574221+08:00",
+  "parent_model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+  "parent_dataset": "458662d691b7e6c8f724ead78c0944d02e33fd8a468b8cf58dd596ce0074a7c3",
+  "parent_images": 50,
+  "child_model": "831dd52f109e7ca84f2b4460664b52eac95b9de4b65f232b7b4b9f0095c4b775",
+  "child_dataset": "0cb789dd7d8f8a6e4eb9ed78302f2997cb165da5f9aa59ef06977375ea5b08f6",
+  "child_images": 51,
+  "weights": {
+    "det": {
+      "steps": 540,
+      "changed_tensors": 255,
+      "weight_sha256": "634b9107ebb6e310bf54dbd605106ca1e66fc99b7e0c4716495c7ff4fba5dfd8",
+      "curve_sha256": "aae445db3e2f3f2e9a5687103ed97d1698e226e6a6f94eaa241ac4f5c898900f"
+    },
+    "rec": {
+      "steps": 120,
+      "changed_tensors": 582,
+      "weight_sha256": "18c4cf3ab4c79bbacb9eef2eabec87246ffc338197f523e6565c476361171eec",
+      "curve_sha256": "1b15110f6f05ed3c2ba534808735a0063a33b6c8fb083397591986c92d164a6a"
+    }
+  },
+  "training_code": "f8e668a43cf4c10d92c4a19a88dd7e083664fcf0",
+  "training_config": "00264658431b8a0f2894f21625b898d2a78efb57ae40b1d4eb24d863162c8654",
+  "test_data_present": false,
+  "formal_models_modified": false,
+  "validation": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5",
+  "validation_images": 30,
+  "field_f1": 0.782258064516129,
+  "map50": 0.9911095598446537,
+  "text_accuracy": 0.9884836852207294,
+  "serious": 9,
+  "validation_predictions": "564eaa15afb77c2a473febb4a97b9bd0bcb1f79586439744868ff42b656d21bc",
+  "run": "00cfc09868954e58aced3f12f734e40d",
+  "state": "rejected",
+  "decision": {
+    "passed": false,
+    "reasons": [
+      "字段 F1 下降超过容许值",
+      "常规更新未提高字段 F1"
+    ],
+    "candidate": "831dd52f109e7ca84f2b4460664b52eac95b9de4b65f232b7b4b9f0095c4b775",
+    "reference": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+    "device": "gpu",
+    "field_delta_pp": -3.8054435483870996,
+    "serious_delta": -1,
+    "latency_delta_pct": 6.007659818437627,
+    "size_delta_pct": 0.0
+  },
+  "before": {
+    "models": 21,
+    "versions": 19,
+    "digest": "68297212efbe8825daa3f80f344eecefe7c6090fa0f332b7ac93db1980b7a896",
+    "deployment": "2c6820545bbcdef84c6a427d1d5923d6210fcf2c419e8bc6df38bb1772bb0d2d"
+  },
+  "after": {
+    "models": 21,
+    "versions": 19,
+    "digest": "68297212efbe8825daa3f80f344eecefe7c6090fa0f332b7ac93db1980b7a896",
+    "deployment": "2c6820545bbcdef84c6a427d1d5923d6210fcf2c419e8bc6df38bb1772bb0d2d"
+  },
+  "unpublished": true,
+  "ingested_in_fixture": 1,
+  "api_review_verified": true,
+  "issue_details": {
+    "energy": [
+      "amount_missing"
+    ],
+    "protein": [
+      "amount_missing"
+    ],
+    "fat": [
+      "amount_missing"
+    ],
+    "carbohydrate": [
+      "amount_missing"
+    ],
+    "sodium": [
+      "amount_missing"
+    ]
+  },
+  "journal": [
+    {
+      "state": "queued",
+      "when": "2026-12-19T01:32:29.225400+08:00"
+    },
+    {
+      "state": "building",
+      "when": "2026-12-19T01:32:29.250274+08:00"
+    },
+    {
+      "state": "training",
+      "when": "2026-12-19T01:32:44.563921+08:00"
+    },
+    {
+      "state": "paused",
+      "when": "2026-12-19T01:32:46.152161+08:00"
+    },
+    {
+      "state": "building",
+      "when": "2026-12-19T01:34:28.685967+08:00"
+    },
+    {
+      "state": "training",
+      "when": "2026-12-19T01:34:43.373890+08:00"
+    },
+    {
+      "state": "validating",
+      "when": "2026-12-19T01:39:48.291987+08:00"
+    },
+    {
+      "state": "rejected",
+      "when": "2026-12-19T01:40:16.039477+08:00"
+    }
+  ],
+  "review_digest": "f9ef5f7e07069948c293ee3f27b7cdb248ce61021297afdf752a0c733abb4ba6",
+  "profile": {
+    "id": "831dd52f109e7ca84f2b4460664b52eac95b9de4b65f232b7b4b9f0095c4b775",
+    "mode": "native",
+    "parent": null,
+    "round": 1,
+    "strategy": "live",
+    "seed": 17,
+    "scope": "validation",
+    "images": 30,
+    "version": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5",
+    "device": "gpu",
+    "dataset": "0cb789dd7d8f8a6e4eb9ed78302f2997cb165da5f9aa59ef06977375ea5b08f6",
+    "dictionary": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
+    "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+    "field_f1": 0.782258064516129,
+    "map50": 0.9911095598446537,
+    "text_accuracy": 0.9884836852207294,
+    "serious": 9,
+    "p50_ms": 198.01703749908484,
+    "p95_ms": 583.4662531960929,
+    "bytes": 41682481,
+    "decimal": 0,
+    "unit": 1,
+    "weights": {
+      "det": "634b9107ebb6e310bf54dbd605106ca1e66fc99b7e0c4716495c7ff4fba5dfd8",
+      "rec": "18c4cf3ab4c79bbacb9eef2eabec87246ffc338197f523e6565c476361171eec"
+    },
+    "source_commit": "f8e668a43cf4c10d92c4a19a88dd7e083664fcf0"
+  }
+}

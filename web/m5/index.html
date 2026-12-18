@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NutriLoop · M5 部署与回流核查</title>
+<style>
+:root{--ink:#112f34;--muted:#536b70;--green:#006c56;--mint:#e3f4eb;--line:#dbe5e0;--tint:#f4f7f4;--rust:#ac461e;--orange:#fdf0e5;--blue:#3c668f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--tint);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--green);text-underline-offset:4px}
+a:hover{color:#004431}
+button{cursor:pointer;font:inherit;color:inherit;border:0;background:transparent;text-align:left}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2377bd;outline-offset:4px}
+[hidden]{display:none!important}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{width:min(1176px,93%);margin:auto}
+.flex{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header .wrap{height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:21px;letter-spacing:-.4px}
+header small,.hint,small,p{color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,2.6vw,34px);line-height:1.3;letter-spacing:-.6px}
+h2{font-size:20px;line-height:1.4}
+h3{font-size:16px}
+p{margin-top:7px}
+small,.hint{font-size:13px}
+.intro{margin:30px 0 20px}
+.file{background:#fff;border:1px solid var(--line);border-radius:9px;text-decoration:none;padding:9px 14px;font-weight:650;font-size:14px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);border-radius:16px;padding:22px 0;background:#103e3d;color:#fff}
+.summary>div{padding:0 24px}
+.summary>div+div{border-left:1px solid #37615f}
+.summary b{display:block;font-size:27px;line-height:1.45;margin:3px 0;letter-spacing:-.4px}
+.summary span,.summary small{color:#c3ddda;font-size:13px}
+.summary strong{color:#9df1c5}
+nav{display:flex;gap:28px;margin:20px 0;border-bottom:1px solid #cfded8}
+nav button{padding:10px 0 12px;color:var(--muted);border-bottom:3px solid transparent;font-weight:650;font-size:16px}
+nav button[aria-pressed=true],nav button:hover{border-color:var(--green);color:var(--green)}
+.panel,.grid{margin:0 0 17px}
+.panel{border:1px solid var(--line);background:white;border-radius:16px;padding:23px;min-width:0}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:17px}
+.grid>.panel{margin:0}
+.switch{display:inline-flex;background:var(--tint);padding:3px;border-radius:9px;border:1px solid var(--line)}
+.switch button{font-size:13px;font-weight:600;border-radius:6px;padding:4px 12px;text-align:center}
+.switch button[aria-pressed=true]{background:var(--green);color:white}
+#bars{display:grid;gap:4px;margin:17px 0}
+.bar{width:100%;display:grid;gap:13px;grid-template-columns:110px minmax(60px,1fr) 94px;align-items:center;padding:11px 10px;border:1px solid transparent;border-radius:9px;font-size:14px}
+.bar:hover{background:var(--tint)}
+.bar[aria-pressed=true]{background:#f1faf5;border-color:#82baa9}
+.bar span:last-child{text-align:right;font-weight:700}
+.track{height:15px;background:#edf1f0;border-radius:5px}
+.track i{display:block;border-radius:5px;height:100%;background:var(--color)}
+.chip{display:inline-block;color:var(--green);background:var(--mint);padding:3px 9px;border-radius:6px;font-size:12px;font-weight:650;white-space:nowrap}
+.bad{color:var(--rust);background:var(--orange)}
+.gray{color:var(--muted);background:var(--tint)}
+.focus{padding:15px 0 4px;margin:17px 0 12px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.focus b{font-size:24px;display:block;line-height:1.5}
+.notice{background:#f1f8f4;border-left:3px solid var(--green);border-radius:0 9px 9px 0;padding:12px 15px;margin:16px 0 4px;font-size:14px}
+.notice.warn{border-color:var(--rust);background:#fff6ed;color:#81431f}
+.tablewrap{overflow-x:auto;margin:13px 0}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+th{color:var(--muted);font-size:13px;background:var(--tint);font-weight:600}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;font-weight:650}
+tr.mark{background:#ecf8f1}
+tr:hover td{background:#f6f9f7}
+.two{grid-template-columns:1fr 1fr}
+.step{position:relative;border-left:2px solid #dbe7e2;padding:0 0 16px 22px;margin-left:6px;line-height:1.55}
+.step:before{content:"";position:absolute;left:-7px;top:5px;border-radius:50%;background:var(--green);width:12px;height:12px;box-shadow:0 0 0 4px #fff}
+.step.back:before{background:#ba693c}
+.step:last-child{border-color:transparent;padding-bottom:0}
+.step p{font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+code{font:13px/1.6 Consolas,monospace;overflow-wrap:anywhere}
+details{margin:14px 0 0}
+summary{cursor:pointer;color:var(--green);font-weight:650}
+.list{margin-top:16px}
+.list>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list b{font-weight:600}
+.list span{color:var(--muted)}
+#mock{display:block;width:100%;max-width:425px;margin:16px auto 0;border-radius:10px;aspect-ratio:1220/900}
+footer{padding:6px 0 32px;font-size:13px;color:var(--muted)}
+footer a{margin-right:17px}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.summary>div{padding:0 14px}.summary b{font-size:22px}.panel{padding:18px}}
+@media(max-width:700px){body{font-size:14px}.wrap{width:92%}header .wrap{height:57px}.brand{font-size:18px}.intro{margin:20px 0 16px}.summary{grid-template-columns:1fr 1fr;gap:18px 0;padding:16px 0}.summary>div:nth-child(3){border:0}.summary b{font-size:21px}.summary span,.summary small{font-size:12px}.file{padding:6px 10px}.panel{padding:16px}.grid{gap:13px}.bar{padding:10px 5px;grid-template-columns:80px minmax(45px,1fr) 75px;gap:7px;font-size:12px}.track{height:13px}nav{gap:20px;margin:12px 0 15px}nav button{font-size:14px;padding:8px 0}h2{font-size:18px}.focus b{font-size:21px}.hint{font-size:12px}.step{padding-left:15px}.switch button{padding:5px 10px}}
+@media print{body{background:#fff}nav,.file,.switch{display:none}.panel{break-inside:avoid}section[hidden]{display:block!important}.grid{display:block}.grid>.panel{margin-bottom:12px}header{display:none}*{print-color-adjust:exact}.tablewrap{overflow:visible}table{font-size:11px}th,td{padding:6px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap flex">
+    <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#006c56"/><path d="M8 12V8h4m8 0h4v4m0 8v4h-4m-8 0H8v-4m3-4h10" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>NutriLoop</div>
+    <small>M5 &nbsp; / &nbsp; 离线验收记录</small>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro flex">
+    <div><h1>模型发布与反馈回流</h1><p>30 款商品用于开发验证，40 款锁定测试商品尚未评估。</p></div>
+    <div class="flex"><a class="file" href="cpu.csv" download>↓ &nbsp;指标汇总</a><a class="file" href="timings.csv" download>↓ &nbsp;逐图计时</a></div>
+  </div>
+  <div id="overview" class="summary"></div>
+  <nav aria-label="核查内容">
+    <button type="button" data-page="cpu">轻量化对照</button>
+    <button type="button" data-page="release">准入与回滚</button>
+    <button type="button" data-page="child">回流与增量</button>
+  </nav>
+  <noscript>请开启 JavaScript，或直接查看目录里的 CSV、JSON 和合成样例。</noscript>
+  <section id="cpu">
+    <div class="grid">
+      <div class="panel">
+        <div class="flex"><h2>同机 CPU 对照</h2><div class="switch" aria-label="切换柱形图指标">
+          <button data-m="p95_ms">P95</button><button data-m="p50_ms">P50</button><button data-m="bytes">体积</button><button data-m="field_f1">字段 F1</button>
+        </div></div>
+        <p class="hint">选择任一横条查看该方案的准入理由。横条从零起算。</p>
+        <div id="bars"></div>
+        <div id="conditions" class="hint"></div>
+      </div>
+      <aside class="panel" id="compare" aria-live="polite"></aside>
+    </div>
+    <div class="panel">
+      <h2>四种方案的验证结果</h2>
+      <div class="tablewrap" id="metrics"></div>
+      <p class="hint">文本准确率使用真值框内可读文本的整串匹配。字段 F1 使用端到端输出。严重错误统计计量基准和单位错误，单位错误已包含在内。双模型体积不含共用字典与运行环境。</p>
+      <details><summary>分阶段时延与冷启动</summary><div id="breakdown"></div></details>
+      <details><summary>导出与校准范围</summary><div id="calibration"></div></details>
+    </div>
+  </section>
+  <section id="release" hidden>
+    <div class="grid two">
+      <div class="panel">
+        <h2>GPU 原生模型准入</h2>
+        <div id="policy"></div>
+      </div>
+      <div class="panel">
+        <h2>同图切换与回滚</h2>
+        <p class="hint" id="demo"></p>
+        <div style="margin-top:20px" id="history"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>21 个原生版本</h2><p class="hint">所有候选都和 R0-43 同口径比较。按字段 F1 从高到低排列。</p>
+      <div id="native" class="tablewrap"></div>
+    </div>
+  </section>
+  <section id="child" hidden>
+    <div class="grid two">
+      <div class="panel"><div class="flex"><h2>从漏识别到新候选</h2><span class="chip gray">隔离项目 · 人工复核 0 次</span></div>
+        <a href="fixture.png"><img src="fixture.png" alt="触发漏识别的虚构谷物包装自检图，含量列与名称错行" id="mock"></a>
+        <div id="origin"></div>
+      </div>
+      <div class="panel"><h2>实际执行链路</h2><div id="pipeline" style="margin-top:21px"></div></div>
+    </div>
+    <div class="panel"><h2>验证结果与版本对应</h2>
+      <div class="tablewrap" id="outcome"></div>
+      <p class="hint">自检用已知布局模拟复核，双模型实际更新了参数。这一个样例只验证系统流程，未加入三轮选样实验。</p>
+      <details><summary>查看隔离任务与训练日志</summary><div id="trace"></div></details>
+    </div>
+  </section>
+  <footer class="flex"><span>本页保存验收时的状态，不会连接服务或更改部署。</span>
+    <div><a href="milestone.json">验收记录</a><a href="files.json">完整性清单</a><a href="browser.json">界面核查</a></div>
+  </footer>
+</main>
+<script id="snapshot" type="application/json">__M5_DATA__</script>
+<script>
+'use strict'
+const data=JSON.parse(document.getElementById("snapshot").textContent)
+const {selection:S,benchmark:B,smoke:F,variants:V,switch:H,milestone:M}=data
+const by=id=>document.getElementById(id)
+const txt=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+const fixed=(v,n=2)=>v.toFixed(n)
+const pct=v=>fixed(100*v)+"%"
+const signed=v=>(v>0?"+":"")+fixed(v)
+const ms=v=>fixed(v,1)+" ms"
+const mib=v=>fixed(v/1048576)+" MiB"
+const names={native:"原生 CPU",fp32:"ONNX FP32",int8:"静态 INT8",w16:"ONNX W16"}
+const colors={native:"#799298",fp32:"#4978aa",int8:"#c9713d",w16:"#038568"}
+const modes=Object.keys(names), profiles=B.models, active=S.native[S.parent], base=S.native[S.initial]
+const modelName=r=>r.round?"R"+r.round+"-"+r.strategy+r.seed:"R0-"+r.seed
+const badge=(label,style="")=>`<span class="chip ${style}">${txt(label)}</span>`
+const table=(cols,items)=>`<table><thead><tr>${cols.map(v=>"<th>"+v+"</th>").join("")}</tr></thead><tbody>${items.map(([highlight,...row])=>`<tr class="${highlight?'mark':''}">${row.map(v=>"<td>"+v+"</td>").join("")}</tr>`).join("")}</tbody></table>`
+const detail=values=>'<div class="list">'+values.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")+'</div>'
+const step=(title,body,back=false)=>`<div class="step ${back?'back':''}"><b>${title}</b><p>${body}</p></div>`
+const gain=S.results[S.parent].field_delta_pp
+by("overview").innerHTML=[
+  ["验收结束时的部署",modelName(active),"GPU · "+M.native_passed.length+" / "+M.native_candidates+" 通过准入"],
+  ["验证集字段 F1",pct(active.field_f1),`较 ${modelName(base)} <strong>${signed(gain)} 个百分点</strong>`],
+  ["W16 模型体积",mib(profiles.w16.bytes),"较原生 CPU 减少 "+fixed(-B.comparisons.w16.size_delta_pct)+"%"],
+  ["增量自检",F.parent_images+" → "+F.child_images+" 张","独立训练完成 · "+(F.decision.passed?"仅登记候选":"拒绝上线")]
+].map(([label,value,note])=>`<div><span>${label}</span><b>${value}</b><small>${note}</small></div>`).join("")
+function showPage(){
+  const all=Array.from(document.querySelectorAll("[data-page]"))
+  const page=all.find(x=>"#"+x.dataset.page===location.hash)?.dataset.page||"cpu"
+  all.forEach(x=>{
+    const on=x.dataset.page===page
+    x.setAttribute("aria-pressed",on)
+    by(x.dataset.page).hidden=!on
+  })
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{history.replaceState(null,"","#"+b.dataset.page);showPage()})
+window.addEventListener("hashchange",showPage)
+showPage()
+let metric="p95_ms",mode="w16"
+function compare(){
+  const marked=profiles[mode],d=B.comparisons[mode]
+  const remark={
+    native:"原生 CPU 用作同机对照。其 P95 超过 3 秒，未作为独立上线版本。工作台默认使用原生 GPU。",
+    fp32:"字段 F1 与原生 CPU 相同，P95 明显降低，双模型文件略大。它可以作为 CPU 的兼容选项。",
+    int8:"文件最小，但字段 F1 跌破 70%，严重错误也增加。该版本只保留为对照，在线切换请求已被拒绝。",
+    w16:"将部分权重以半精度保存，计算时还原为单精度。该方案在 INT8 未通过后补测，验证集字段 F1 与原生相同。"
+  }
+  by("compare").innerHTML=`<div class="flex"><h2>${names[mode]}</h2>${d?badge(d.passed?"准入通过":"未通过",d.passed?"":"bad"):badge("比较基准","gray")}</div>
+    <div class="focus"><div><small>字段 F1</small><b>${pct(marked.field_f1)}</b></div><div><small>严重错误</small><b>${marked.serious} <small>/ 150</small></b></div></div>
+    <p>${remark[mode]}</p>
+    <div class="notice ${d&&!d.passed?"warn":""}">${d?`同机对比 · P95 ${signed(d.latency_delta_pct)}% &nbsp; 体积 ${signed(d.size_delta_pct)}%`:"全部压缩方案均与该组数据比较。"}</div>`
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode))
+  by("metrics").innerHTML=table(["方案","mAP@0.5","文本准确率","字段 F1","体积","P50","P95","小数点错误","单位错误","严重错误"],modes.map(k=>{
+    const r=profiles[k]
+    return [k===mode,names[k],fixed(r.map50,4),pct(r.text_accuracy),pct(r.field_f1),mib(r.bytes),ms(r.p50_ms),ms(r.p95_ms),r.decimal,r.unit,r.serious]
+  }))
+}
+function chart(){
+  document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===metric))
+  const max=metric==="field_f1"?1:Math.max(...modes.map(k=>profiles[k][metric]))
+  const format=metric==="bytes"?mib:metric==="field_f1"?pct:ms
+  by("bars").innerHTML=modes.map(k=>`<button class="bar" data-mode="${k}" style="--color:${colors[k]}"><b>${names[k]}</b><span class="track"><i style="width:${profiles[k][metric]*100/max}%"></i></span><span>${format(profiles[k][metric])}</span></button>`).join("")
+  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;compare()})
+  compare()
+}
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{metric=b.dataset.m;chart()})
+chart()
+by("conditions").innerHTML=`${txt(B.cpu)} · 4 线程 · 批量 1<br>正序、逆序各测 30 张，每次先预热 5 张。4 种方案共 ${M.cpu_measurements} 次计时。`
+by("breakdown").innerHTML=`<div class="tablewrap">`+table(["方案","读盘 P95","传输 P95","检测 P95","OCR P95","解析 P95","请求 P95","冷启动均值"],modes.map(k=>{
+  const r=profiles[k]
+  return [false,names[k],...["io_ms","transfer_ms","det_ms","rec_ms","parse_ms","request_ms"].map(c=>ms(r.latency[c].p95_ms)),ms(r.load_ms)]
+}))+`</div><p class="hint">主表按读盘与共享缓冲区写入完成后到字段解析结束计时。请求耗时包含这两步，各阶段的 P95 不能相加。</p>`
+by("calibration").innerHTML=`<p>INT8 只用父版本 50 款训练商品中的 ${V.int8.calibration_size} 款，生成 ${V.int8.checks.det.calibration_inputs} 个检测视图和 ${V.int8.checks.rec.calibration_inputs} 个文字裁剪。W16 只改变权重存储，不做静态校准。</p>
+<p><a href="variants.json">图结构、权重与校准摘要</a> &nbsp; <a href="benchmark.json">测量回执与逐阶段结果</a></p>`
+by("policy").innerHTML=`<p>冻结后使用同一组门槛。常规更新要求字段 F1 提高，严重错误不增加，GPU P95 不超过 1 秒且增幅不超过 10%。</p>
+<div class="tablewrap">${table(["版本","字段 F1","严重错误","P95"],[base,active].map(r=>[r===active,modelName(r),pct(r.field_f1),r.serious,ms(r.p95_ms)]))}</div>
+<div class="notice">R1-B17 同时满足三个条件。验证集结果只用于选择部署，三轮选样策略仍需按全部配对来判断。</div>
+${detail([["相对基线的字段 F1",signed(gain)+" 个百分点"],["相对基线的 P95",signed(S.results[S.parent].latency_delta_pct)+"%"],["过期的部署编号","HTTP 409 已拦截"],["不合格 INT8 切换","HTTP 422 已拦截"]])}
+<p class="hint">轻量化与同一父模型的 CPU 对照比较。字段 F1 下限为 70%，下降不得超过 0.5 个百分点。严重错误不得增加，P95 不超过 3 秒且增幅不超过 10%，体积或时延至少一项改善。</p>
+<p><a href="selection.json">准入判定明细</a> &nbsp; <a href="switch.json">部署与预测摘要</a></p>`
+by("demo").textContent=`演示图 ${H.demo_id} · ${M.deployments} 条部署记录 · ${M.saved_requests} 份预测可回读`
+by("history").innerHTML=H.deployments.map((d,i)=>{
+  const r=S.native[d.model]
+  const label=r?modelName(r)+" · GPU":names[d.mode]+" · CPU"
+  const op=({initial:"起点",promote:"切换",rollback:"回滚"})[d.action]
+  const snap=Object.values(H.snapshots).find(s=>s.deployment===d.id)
+  return step(`${i+1} &nbsp; ${op}至 ${label} ${i===H.deployments.length-1?badge("最终部署"):""}`.replace("起点至","起点 ·"),`<code>${txt(d.id)}</code> ${snap?" · "+snap.regions+" 个框":""}`,d.action==="rollback")
+}).join("")
+by("native").innerHTML=table(["版本","字段 F1","mAP@0.5","文本准确率","严重错误","GPU P95","准入结论"],Object.values(S.native).sort((a,b)=>b.field_f1-a.field_f1).map(r=>{
+  const rule=S.results[r.id]
+  return [r.id===S.parent,modelName(r),pct(r.field_f1),fixed(r.map50,4),pct(r.text_accuracy),r.serious,ms(r.p95_ms),!rule?badge("基线","gray"):rule.passed?badge("通过"):txt(rule.reasons.join("、"))]
+}))
+const missing=Object.values(F.issue_details).filter(v=>v.includes("amount_missing")).length
+by("origin").innerHTML=`<p>用四种排版依次识别。前三张未触发上报，第四张出现了漏识别，按第一处错误上报能量。</p>
+  <div class="notice warn">原快照的 ${missing} 个字段均记录 <code>amount_missing</code>，含量没有成功匹配。旧分类器的汇总代码为 <code>${txt(F.observed.error)}</code>，不能据此认定名称缺失。</div>`
+by("pipeline").innerHTML=[
+  step("1 &nbsp; 上报并去重",`同一事件发送两次，独立 Label Studio 项目只生成了任务 #${F.task}。原预测快照和错误记录均已保留。`),
+  step("2 &nbsp; 按生成时的排版核准",`以 ${txt(F.actor)} 身份确认标注 #${F.annotation}，任务版本从 ${F.review_revision-1} 更新到 ${F.review_revision}。已通过公开 API 再次回读。`),
+  step("3 &nbsp; 达到阈值后只排队",`自检阈值为 1，连续同步两次只有 ${F.jobs_after_two_syncs} 个任务。没有在同步时占用显卡，正式工作台默认阈值为 10。`),
+  step("4 &nbsp; 前台执行真实双模型微调",`父版本 ${F.parent_images} 张加 1 张合成图。YOLO 更新 ${F.weights.det.steps} 步，PaddleOCR 更新 ${F.weights.rec.steps} 步。使用固定初始化与配方。`),
+  step("5 &nbsp; "+(F.decision.passed?"保留为候选":"保留原部署"),`字段 F1 变化 ${signed(F.decision.field_delta_pp)} 个百分点。${txt(F.decision.reasons.join("，"))}。${F.before.models} 套正式模型和 ${F.before.versions} 份训练快照未变。`,true)
+].join("")
+by("outcome").innerHTML=table(["版本","字段 F1","mAP@0.5","文本准确率","严重错误","GPU P95"],[active,F.profile].map((r,i)=>[!i,i?"隔离子模型":"R1-B17",pct(r.field_f1),fixed(r.map50,4),pct(r.text_accuracy),r.serious,ms(r.p95_ms)]))
+by("trace").innerHTML=detail([["任务",F.job],["核准结果",F.result_sha],["父数据集",F.parent_dataset],["子数据集",F.child_dataset],["子模型",F.child_model],["训练配置",F.training_config],["训练代码",F.training_code]].map(([l,v])=>[l,`<code>${txt(v)}</code>`]))+
+  `<p>任务记录按实际发生顺序保留。首次尝试在依赖导入时暂停，修复后在同一任务上完成训练。</p><p class="hint">${F.journal.map(r=>r.when.slice(11,19)+" "+txt(r.state)).join(" → ")}</p><p><a href="smoke.json">自检与验证记录</a></p>`
+</script>
+</body>
+</html>

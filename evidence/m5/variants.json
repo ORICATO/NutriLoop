@@ -1,0 +1,190 @@
+{
+  "fp32": {
+    "id": "5bcec6399b2a752010d8a8e473225da0cb64afcadf24b8f45383c8ec9aae0c5b",
+    "parent": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+    "dataset": "458662d691b7e6c8f724ead78c0944d02e33fd8a468b8cf58dd596ce0074a7c3",
+    "files": {
+      "det": {
+        "path": "det.onnx",
+        "sha256": "ee975b70bf480bcb5788f4caea7a60e606cfef07d8bdb925dd0faa2c0370ad5f",
+        "bytes": 10798940
+      },
+      "rec": {
+        "path": "rec.onnx",
+        "sha256": "240435b16786a2746995aed887fc888fc2887018e65903eadc6ef3a50dca069c",
+        "bytes": 31200007
+      },
+      "dictionary": {
+        "path": "dict.txt",
+        "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
+        "bytes": 74012
+      }
+    },
+    "checks": {
+      "det": {
+        "bytes": 10798940,
+        "max_abs_error": 0.000244140625,
+        "mean_abs_error": 5.687869816028979e-06,
+        "reference": "seeded_tensor_not_an_experiment_image",
+        "sha256": "ee975b70bf480bcb5788f4caea7a60e606cfef07d8bdb925dd0faa2c0370ad5f",
+        "shape": [
+          1,
+          9,
+          18900
+        ]
+      },
+      "rec": {
+        "bytes": 31200007,
+        "max_abs_error": 5.841255187988281e-06,
+        "mean_abs_error": 1.4003889714508944e-10,
+        "reference": "seeded_tensor_not_an_experiment_image",
+        "sha256": "240435b16786a2746995aed887fc888fc2887018e65903eadc6ef3a50dca069c",
+        "shape": [
+          1,
+          40,
+          18385
+        ]
+      }
+    },
+    "code": {
+      "scripts/export_graph.py": "87792ab268da130f98911e33ec37e1d34fff433cfeac178669410d648bb6c40d",
+      "nutri/release/optimize.py": "108fa5f3e4e6a6c1637c0f5e1c42f771986b4cf9ea95fb37ba05b7d3ff079662"
+    },
+    "operation": "FP32 opset 17",
+    "calibration_scope": null,
+    "size": 41998947,
+    "calibration_size": 0,
+    "calibration_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exported_from": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+    "converter": {
+      "onnxruntime": "1.23.2",
+      "onnx": "1.19.1"
+    },
+    "initial": {
+      "det": "dd54383089f5e2b8ba9cd844d27315cb5ea70ae84d34b8791e5608e9d5b6475a",
+      "rec": "679bab857b563a3096dc9ff7cf1a5c3f5f17704ab62fc7eb14dc7e3614ba3a4b"
+    },
+    "config": "00264658431b8a0f2894f21625b898d2a78efb57ae40b1d4eb24d863162c8654"
+  },
+  "int8": {
+    "id": "2e0213ff929af312cb8a438ceec312aee1b0c545de50bab00760973f46eed523",
+    "parent": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+    "dataset": "458662d691b7e6c8f724ead78c0944d02e33fd8a468b8cf58dd596ce0074a7c3",
+    "files": {
+      "det": {
+        "path": "det.onnx",
+        "sha256": "3244f8c0c16a39d414b66adf7f8fc0c15ea909b4281b0271ec8472d69d36fe7a",
+        "bytes": 3381516
+      },
+      "rec": {
+        "path": "rec.onnx",
+        "sha256": "b06d3687ac663b467f495bb27e2b1fce6471051dd49d4d4ce8a89f7a34596147",
+        "bytes": 8913223
+      },
+      "dictionary": {
+        "path": "dict.txt",
+        "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
+        "bytes": 74012
+      }
+    },
+    "checks": {
+      "det": {
+        "calibration_inputs": 32,
+        "shape": [
+          1,
+          9,
+          18900
+        ],
+        "int8_values": 2583302,
+        "quantize_nodes": 174,
+        "dequantize_nodes": 349
+      },
+      "rec": {
+        "calibration_inputs": 64,
+        "shape": [
+          1,
+          40,
+          18385
+        ],
+        "int8_values": 7641392,
+        "quantize_nodes": 203,
+        "dequantize_nodes": 493
+      }
+    },
+    "code": {
+      "scripts/export_graph.py": "87792ab268da130f98911e33ec37e1d34fff433cfeac178669410d648bb6c40d",
+      "nutri/release/optimize.py": "108fa5f3e4e6a6c1637c0f5e1c42f771986b4cf9ea95fb37ba05b7d3ff079662"
+    },
+    "operation": "QDQ S8S8, per-channel weights, MinMax",
+    "calibration_scope": "training",
+    "size": 12294739,
+    "calibration_size": 16,
+    "calibration_digest": "3dc50ea2e03a2856417144310ce1af55d94e742b8d00e8f0d603c6747c475458",
+    "exported_from": "5bcec6399b2a752010d8a8e473225da0cb64afcadf24b8f45383c8ec9aae0c5b",
+    "converter": {
+      "onnxruntime": "1.23.2",
+      "onnx": "1.19.1"
+    },
+    "initial": {
+      "det": "dd54383089f5e2b8ba9cd844d27315cb5ea70ae84d34b8791e5608e9d5b6475a",
+      "rec": "679bab857b563a3096dc9ff7cf1a5c3f5f17704ab62fc7eb14dc7e3614ba3a4b"
+    },
+    "config": "00264658431b8a0f2894f21625b898d2a78efb57ae40b1d4eb24d863162c8654"
+  },
+  "w16": {
+    "id": "cae8f899ece89a3ce2fdc7091c556e3506621f1a52ebff5eb6593f4311e51835",
+    "parent": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+    "dataset": "458662d691b7e6c8f724ead78c0944d02e33fd8a468b8cf58dd596ce0074a7c3",
+    "files": {
+      "det": {
+        "path": "det.onnx",
+        "sha256": "cdd2b2cfe67cb303d3b294a1e69487228ff6b80c6a9c0e476e03202a8c767c49",
+        "bytes": 5655099
+      },
+      "rec": {
+        "path": "rec.onnx",
+        "sha256": "c56c85ca9de824bf6f957f64fa3e679d70feee69e5fbc695b0ed7c6a633ba993",
+        "bytes": 16031535
+      },
+      "dictionary": {
+        "path": "dict.txt",
+        "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
+        "bytes": 74012
+      }
+    },
+    "checks": {
+      "det": {
+        "packed_params": 2575216,
+        "packed_tensors": 87,
+        "compute_dtype": "float32",
+        "storage": "float16",
+        "bytes": 5655099
+      },
+      "rec": {
+        "packed_params": 7589688,
+        "packed_tensors": 141,
+        "compute_dtype": "float32",
+        "storage": "float16",
+        "bytes": 16031535
+      }
+    },
+    "code": {
+      "nutri/release/half.py": "61f8583d2a2b68b4d9c1eb7269e33913d713c86c45b0704cc2182158b7d09338"
+    },
+    "operation": "supplementary FP16 weights with FP32 compute",
+    "calibration_scope": null,
+    "size": 21686634,
+    "calibration_size": 0,
+    "calibration_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exported_from": "5bcec6399b2a752010d8a8e473225da0cb64afcadf24b8f45383c8ec9aae0c5b",
+    "converter": {
+      "onnxruntime": "1.23.2",
+      "onnx": "1.19.1"
+    },
+    "initial": {
+      "det": "dd54383089f5e2b8ba9cd844d27315cb5ea70ae84d34b8791e5608e9d5b6475a",
+      "rec": "679bab857b563a3096dc9ff7cf1a5c3f5f17704ab62fc7eb14dc7e3614ba3a4b"
+    },
+    "config": "00264658431b8a0f2894f21625b898d2a78efb57ae40b1d4eb24d863162c8654"
+  }
+}

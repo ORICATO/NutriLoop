@@ -1,0 +1,34 @@
+{
+  "stage": "M5",
+  "state": "verified",
+  "completed": true,
+  "next": "M6",
+  "scope": "validation",
+  "validation": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5",
+  "groups": 30,
+  "locked_test_evaluated": false,
+  "recipe": "cb54f267c5e0bf2e14a05066782382b693a8907e001c10d82903fb372b933d06",
+  "active_id": "D-c705501b3fe76550",
+  "active_model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+  "device": "gpu",
+  "active_dataset": "458662d691b7e6c8f724ead78c0944d02e33fd8a468b8cf58dd596ce0074a7c3",
+  "deployments": 8,
+  "deployment_sha256": "2c6820545bbcdef84c6a427d1d5923d6210fcf2c419e8bc6df38bb1772bb0d2d",
+  "saved_requests": 6,
+  "native_candidates": 20,
+  "native_passed": [
+    "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe"
+  ],
+  "cpu_measurements": 240,
+  "cpu_passed": [
+    "fp32",
+    "w16"
+  ],
+  "supplementary": [
+    "w16"
+  ],
+  "isolated_job": "38c9f02b489349a0b79b993a6e066f8b",
+  "isolated_result": "rejected",
+  "synthetic_images_in_main_experiment": 0,
+  "verified_browser_at": "2026-12-19T01:47:24.909377+08:00"
+}

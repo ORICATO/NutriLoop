@@ -1,0 +1,38 @@
+{
+  "when": "2026-12-19T01:47:24.909377+08:00",
+  "deployment": "R1-B17",
+  "engine": "Chromium",
+  "native_versions": 21,
+  "cpu_profiles": 4,
+  "no_int8_deploy_button": true,
+  "w16_switch_available": true,
+  "original_feedback_preserved": true,
+  "queue_no_synthetic_items": true,
+  "queue_defaults_off": true,
+  "verified_widths": [
+    1440,
+    1152,
+    935,
+    820,
+    390
+  ],
+  "pages": [
+    "scan",
+    "deployments",
+    "history",
+    "cpu",
+    "queue",
+    "iterations",
+    "timing"
+  ],
+  "errors": [],
+  "screenshots": {
+    "release.png": "ba0132a3e8bcba8c8aca9263788dfca5f369746b2a7893866f42633a797ac60d",
+    "cpu.png": "d3c46a021767aad4095d9ec5b6200e515903b5e7e8ff2a80bf297caa3ea8dfbf",
+    "cpu-mobile.png": "48569cee36d464104f6281daffc5e6bb8229c9904218b6263a19a00fc995881d",
+    "active.png": "a06e944669682fdab6512a985df851511ba2a7e7f1b5347b0bebdf5d0d3449e0",
+    "history.png": "0ca639bfaf256ebca15c592adde043ff0ae3bb9ed0d3ee377f96fc2e5fc9021a",
+    "iterations-1440.png": "5d689395e5543d03bcfa58b2c4393cc79f22f17563ade89ced6d7261171f0219",
+    "iterations-390.png": "d768b48d66796b4de3ed31b2740e0f42e2bcd82a0e0e9d9a572fa1dcf1eb267f"
+  }
+}
