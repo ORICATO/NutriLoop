@@ -1,0 +1,54 @@
+{
+  "checked_at": "2026-12-18T16:12:49.264442+08:00",
+  "stage": "M2",
+  "state": "verified",
+  "completed": true,
+  "application_version": "5639627904ce13487ae04eb845868d4e23f1bc60",
+  "frozen_split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "partitions": {
+    "cold": 30,
+    "pool": 120,
+    "validation": 30,
+    "test": 40,
+    "timing": 12,
+    "demo": 8
+  },
+  "groups": 240,
+  "independent_review": true,
+  "training_eligible": false,
+  "roles": {
+    "validation": {
+      "role": "validation",
+      "count": 30,
+      "fields": 150,
+      "version": "02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5",
+      "project_id": 1,
+      "training_eligible": false,
+      "images_matching_frozen_source": 30,
+      "read_only_files": 33,
+      "manifest_sha256": "3286e782d73ff68e87252a70a3aef80d53a8effd77466aadf1e7d018321b7243"
+    },
+    "test": {
+      "role": "test",
+      "count": 40,
+      "fields": 200,
+      "version": "e11df201c69e51bfaba8190ceea595a5a379784cd8369601c87289aa9addaa77",
+      "project_id": 2,
+      "training_eligible": false,
+      "images_matching_frozen_source": 40,
+      "read_only_files": 43,
+      "manifest_sha256": "e853d62e1bc8ab1dea60e018d43a05e8f1f68ec6176cc72e72342cb88cadcace"
+    }
+  },
+  "held_out_vs_training_pool_overlap": {
+    "image_id": 0,
+    "product_group": 0,
+    "duplicate_group": 0,
+    "sha256": 0,
+    "sanitized_sha256": 0,
+    "pixel_sha256": 0
+  },
+  "seal_receipt_sha256": "c9403333d198f0c03bf63f761c15d806b0bc8ca19204275f04f2e4b81edf85fa",
+  "review_receipt_sha256": "0b0b209756ef7a3bab12123396b5279f6ae4ea73c9a514ef4fcb2a744080d245",
+  "next": "M3"
+}

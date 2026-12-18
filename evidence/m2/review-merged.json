@@ -1,0 +1,79 @@
+{
+  "stage": "M2",
+  "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "verified_at": "2026-12-18T16:08:50.184823+08:00",
+  "source": "authenticated offline replies, append-only workbench revisions, Label Studio public task and export APIs",
+  "before": 2,
+  "authors": {
+    "AI": 67,
+    "01": 3
+  },
+  "reviewers": {
+    "01": 2,
+    "02": 34,
+    "03": 34
+  },
+  "members": {
+    "02": {
+      "box": 97,
+      "box_and_text": 1,
+      "changed_regions": 99,
+      "comments": 0,
+      "received": 34,
+      "removed": 2,
+      "text": 1,
+      "unchanged_images": 6,
+      "updated_images": 28
+    },
+    "03": {
+      "added": 3,
+      "box": 47,
+      "box_and_text": 23,
+      "changed_regions": 52,
+      "comments": 0,
+      "received": 34,
+      "removed": 2,
+      "text": 23,
+      "unchanged_images": 22,
+      "updated_images": 12
+    }
+  },
+  "totals": {
+    "received": 68,
+    "unchanged_images": 28,
+    "changed_regions": 151,
+    "updated_images": 40,
+    "box": 144,
+    "text": 24,
+    "box_and_text": 24,
+    "removed": 4,
+    "added": 3
+  },
+  "all": {
+    "total": 70,
+    "new": 0,
+    "submitted": 0,
+    "returned": 0,
+    "approved": 70
+  },
+  "preserved_prior_revisions": 72,
+  "new_review_revisions": 68,
+  "unchanged_on_repeat": 68,
+  "pending_writes": 0,
+  "originals_and_history_verified": true,
+  "live_verified": 70,
+  "public_exports": {
+    "validation": 30,
+    "test": 40
+  },
+  "initial_boxes": 1356,
+  "final_boxes": 1355,
+  "final_regions_by_class": {
+    "basis": 70,
+    "reference_pct": 389,
+    "name": 413,
+    "amount": 413,
+    "table": 70
+  },
+  "core_fields": 350
+}

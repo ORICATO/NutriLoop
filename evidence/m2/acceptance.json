@@ -1,0 +1,46 @@
+{
+  "stage": "M2",
+  "state": "verified",
+  "completed": true,
+  "when": "2026-12-18T16:09:48.354171+08:00",
+  "verified_at": "2026-12-18T16:15:56.523183+08:00",
+  "sealed": true,
+  "next": "M3",
+  "scope": "local review, versioning and sealing only; no benchmark score or training claim",
+  "split": "e329f6938df7af05943c5d4bf65fe7033a5ea8dc2f9b644bf5167a175310a007",
+  "groups": 240,
+  "partitions": {
+    "cold": 30,
+    "pool": 120,
+    "validation": 30,
+    "test": 40,
+    "timing": 12,
+    "demo": 8
+  },
+  "projects": 2,
+  "human": {
+    "total": 70,
+    "new": 0,
+    "submitted": 0,
+    "returned": 0,
+    "approved": 70
+  },
+  "training_eligible": false,
+  "checks": {
+    "official_api_readback": 70,
+    "offline_review_records": 68,
+    "offline_review_edits": 151,
+    "read_only_files": 76,
+    "independent_review": true,
+    "cold_and_pool_overlaps": 0,
+    "software_tests_passed": 259,
+    "software_tests_skipped": 0
+  },
+  "artifacts_sha256": {
+    "review-merged.json": "0b0b209756ef7a3bab12123396b5279f6ae4ea73c9a514ef4fcb2a744080d245",
+    "reference-receipt.json": "c9403333d198f0c03bf63f761c15d806b0bc8ca19204275f04f2e4b81edf85fa",
+    "seal-check.json": "e089cbaf55c6054bb33ebc22ccdc9452997ecfb79c667fddf643e9f7800ef6cc",
+    "final-software.json": "245cb49d723b449a08949155c24c1bea49b7ce76ccf8e4ee4584a8c5c71b150d",
+    "final-test-identities.json": "5eae7fdf4a48a2bdb6b46a75451ca71acafa7612e5098b4c11607dced1d5c9b6"
+  }
+}
