@@ -18,7 +18,7 @@ def valid(row):
         row.get("scope") == "validation"
         and row.get("images") == 30
         and row.get("device") in ("cpu", "gpu")
-        and row.get("mode") in ("native", "fp32", "int8")
+        and row.get("mode") in ("native", "fp32", "int8", "w16")
         and all(
             isinstance(row.get(k), str) and row[k] for k in ("dictionary", "split", "version", "id")
         )

@@ -1,4 +1,8 @@
 *{box-sizing:border-box}
+.snapshotLabel{margin:0;display:flex;align-items:center;gap:6px;color:#526a62;font-size:12px;overflow-wrap:anywhere}
+.snapshotLabel.historical{color:#975019}
+@media(max-width:1260px){header .navbar{gap:21px}header .navbar nav{gap:17px}}
+@media(max-width:450px){header .navbar .device span{font-size:10px;padding:4px 5px;margin-left:0}header .navbar .device{font-size:11px}}
 .card.summarybar{grid-template-columns:repeat(5,1fr)}
 @media(max-width:480px){.card.summarybar>div{padding:0 5px;text-align:center}.card.summarybar small{font-size:11px}}
 :root{font:14px/1.56 "Microsoft YaHei", "PingFang SC",system-ui,sans-serif;color:#172f2b;background:#f4f6f2;--ink:#172f2b;--muted:#627570;--green:#096957;--border:#dbe4df;--tint:#eaf5ef;--orange:#a65b13;font-synthesis:none}

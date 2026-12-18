@@ -159,7 +159,7 @@ def load_variant(key, home=HOME):
         raise ValueError("找不到已登记的变体")
     v = read(location)
     body = {k: val for k, val in v.items() if k != "id"}
-    if digest(body) != key or v["id"] != key or v["mode"] not in {"fp32", "int8"}:
+    if digest(body) != key or v["id"] != key or v["mode"] not in {"fp32", "int8", "w16"}:
         raise ValueError("变体身份不符")
     src = read_card(v["parent"], home)
     if (

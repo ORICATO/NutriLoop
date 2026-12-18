@@ -6,6 +6,7 @@ import {ScanLine, Layers, Inbox, ArrowRight, ArrowUpFromLine, SquareDashed, Circ
   ScanSearch, ArrowUpRight, FlaskConical, History, ChartNoAxesColumn, ChevronRight, Info, RotateCcw} from 'lucide-vue-next'
 import Photo from './Photo.vue'
 import Timing from './Timing.vue'
+import Release from './Release.vue'
 
 const labels={energy:'能量',protein:'蛋白质',fat:'脂肪',carbohydrate:'碳水化合物',sodium:'钠'}
 const kinds={table:'整表',basis:'基准',name:'名称',amount:'含量',reference_pct:'参考值'}
@@ -15,7 +16,7 @@ const issues={missing_name:'未找到名称',duplicate_name:'名称重复',inval
     reference_unreadable:'NRV 难辨',amount_unreadable:'含量难辨',row_conflict:'行号冲突'}
 const reasons={missing_table:'整表未识别',missing:'漏行或漏项',row:'行列错位',decimal:'小数点错误',unit:'单位有误',basis:'计量基准有误',text:'文字或数值错误',box:'框的位置有误',other:'其他问题'}
 const states={pending:'等待同步',submitted:'待复核',reviewed:'已复核',excluded:'已排除'}
-const pages=[{id:'scan',name:'图像识别',icon:ScanLine},{id:'compare',name:'商品对比',icon:ArrowLeftRight},{id:'queue',name:'反馈队列',icon:Inbox},{id:'models',name:'模型基线',icon:ChartNoAxesColumn},{id:'timing',name:'标注对照',icon:Clock3}]
+const pages=[{id:'scan',name:'图像识别',icon:ScanLine},{id:'compare',name:'商品对比',icon:ArrowLeftRight},{id:'queue',name:'反馈队列',icon:Inbox},{id:'models',name:'模型部署',icon:ChartNoAxesColumn},{id:'timing',name:'标注对照',icon:Clock3}]
 const status=ref({metrics:{runs:[]},stats:{},demos:[]}),error=ref(''),notice=ref(''),busy=ref(false),syncing=ref(false)
 const page=ref('scan'),localFile=ref(null),url=ref(''),upload=ref(null),selected=ref(''),masks=ref([]),masking=ref(false)
 const result=ref(null),fieldKey=ref('energy'),boxId=ref(''),scope=ref(''),queue=ref([]),recent=ref([]),rightChoice=ref(''),leftChoice=ref(''),diff=ref(null)
@@ -165,7 +166,16 @@ async function setup(){
     else if(status.value.demos.length)pick(status.value.demos.find(d=>d.id==='A4962')||status.value.demos[0])
   }catch(e){fail(e)}
 }
-function pageFocus(){if(page.value==='queue')loadQueue().catch(()=>{})}
+async function refreshStatus(message=''){
+  try{
+    status.value=await api('status')
+    if(message)toast(message)
+  }catch(e){fail(e)}
+}
+function pageFocus(){
+  if(page.value==='queue')loadQueue().catch(()=>{})
+  if(!document.hidden)refreshStatus()
+}
 onMounted(()=>{setup();window.addEventListener('focus',pageFocus);refreshId=setInterval(pageFocus,9000)})
 onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refreshId);clearTimeout(waiter);window.removeEventListener('focus',pageFocus)})
 </script>
@@ -175,7 +185,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
   <div class="navbar">
     <button class="wordmark" @click="go('scan')"><span class="logo"><ScanLine/></span> NutriLoop</button>
     <nav><button v-for="p in pages" :key="p.id" :class="{active:p.id===page}" @click="go(p.id)"><component :is="p.icon"/>{{p.name}}<b v-if="p.id==='queue'&&totalPending">{{totalPending}}</b></button></nav>
-    <button class="device" @click="go('models')"><i></i>{{status.device==='gpu'?'本机 GPU':'本机 CPU'}}<span v-if="status.model">R0 · {{status.metrics.seed}}</span></button>
+    <button class="device" @click="go('models')"><i></i>{{status.device==='gpu'?'本机 GPU':'本机 CPU'}}<span v-if="status.model">{{status.metrics.title||('R0 · '+status.metrics.seed)}}</span></button>
   </div>
 </header>
 <main class="container">
@@ -223,6 +233,10 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
       </div>
       <template v-else>
         <div class="resultinner">
+          <p class="snapshotLabel" :class="{historical:result.deployment_id!==status.deployment_id}">
+            <History v-if="result.deployment_id!==status.deployment_id"/>
+            {{result.deployment_id!==status.deployment_id?'历史快照':'识别版本'}}　{{result.profile_label||id(result.model)}} · {{result.deployment_id}}
+          </p>
           <div class="basisline"><div><small>计量基准</small><strong>{{observedBasis}}</strong></div>
             <div :class="['flag',mismatch?'warn':'']"><CircleAlert v-if="mismatch"/><CircleCheck v-else/>{{mismatch?mismatch+' 项待核对':'五项已提取'}}</div>
           </div>
@@ -291,7 +305,8 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
     </div>
   </section>
   <Timing v-if="page==='timing'"/>
-  <section v-if="page==='models'">
+  <Release v-if="page==='models'&&status.metrics.title" @updated="refreshStatus"/>
+  <section v-else-if="page==='models'">
     <div class="pagehead"><div><h1>模型基线</h1><p>30 张冷启动训练图 · 30 张独立验证图 · 三个随机种子</p></div></div>
     <div class="card pad modeltable">
       <h2><Cpu/>当前部署 {{status.deployment_id}}</h2>

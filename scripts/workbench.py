@@ -1,4 +1,4 @@
-"""Local R0 workbench. The frozen validation policy chooses a demonstration model."""
+"""Local workbench with a versioned deployment pointer and preserved M3 feedback records."""
 
 from __future__ import annotations
 
@@ -182,7 +182,14 @@ def main():
         raise ValueError("请先构建本地页面")
     best, rows = configuration()
     demos = images_for("demo")
-    model = LocalRecognizer(best, rows, args.device)
+    managed = (HOME / "audit/m5/benchmark.json").is_file() and args.device == "gpu"
+    if managed:
+        from nutri.release.deploy import Deployments
+        from nutri.release.runtime import Registry
+
+        model = Deployments(HOME / "m5/private/release", Registry(demos))
+    else:
+        model = LocalRecognizer(best, rows, args.device)
     auth = credentials(folder / "studio")
     with local_studio(
         folder / "studio/local-instance", 8812, credentials=(auth["token"], auth["password"])
@@ -211,7 +218,7 @@ def main():
                 dict(pid=os.getpid(), started=Path("/proc/self/stat").read_text().split()[21]),
             )
             atomic_json(
-                HOME / "audit/m3/workbench.json",
+                HOME / ("audit/m5/workbench.json" if managed else "audit/m3/workbench.json"),
                 dict(
                     deployment_id=model.deployment_id,
                     model=model.model_id,
@@ -219,7 +226,7 @@ def main():
                     start=now(),
                     project=client.project_id,
                     policy="validation_only",
-                    metrics=model.metrics,
+                    metrics=model.status()["metrics"] if managed else model.metrics,
                 ),
             )
             print("NutriLoop http://127.0.0.1:8811/", model.deployment_id, flush=True)
@@ -228,7 +235,10 @@ def main():
                 server.run()
             finally:
                 closing.set()
-                model.idle(0)
+                if managed:
+                    model.close()
+                else:
+                    model.idle(0)
                 if state.exists() and json.loads(state.read_text())["pid"] == os.getpid():
                     state.unlink()
 

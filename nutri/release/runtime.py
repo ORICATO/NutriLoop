@@ -117,7 +117,9 @@ class Runner:
 
 def title(r):
     label = "R0" if r["round"] == 0 else "R" + str(r["round"]) + "-" + r["strategy"]
-    mode = {"native": "原生", "fp32": "ONNX FP32", "int8": "ONNX INT8"}[r["mode"]]
+    mode = {"native": "原生", "fp32": "ONNX FP32", "int8": "ONNX INT8", "w16": "ONNX W16"}[
+        r["mode"]
+    ]
     return f"{label} · {r['seed']} · {mode}"
 
 
@@ -137,12 +139,28 @@ class Registry:
         bench = read(home / "audit/m5/benchmark.json")
         if bench != aggregate(home, recalculate=True):
             raise ValueError("CPU 测量与原始预测不一致")
-        self.public_benchmark = bench
+        # Retain the preplanned three-way comparison and label any follow-up measurement separately.
+        self.public_benchmark = copy.deepcopy(bench)
         self.native = a["native"]
+        self.coverage = {
+            c["model"]: c["metrics"]["automatic_coverage"]
+            for c in read(home / "audit/m4/model-cards.json")
+        }
         self.items = dict(self.native)
         for m in ("fp32", "int8"):
             row = bench["models"][m]
             self.items[row["id"]] = row
+        if (home / "audit/m5/supplement.json").exists():
+            from nutri.release.half import supplement
+
+            extra = read(home / "audit/m5/supplement.json")
+            if extra != supplement(bench, home):
+                raise ValueError("补测回执与验证记录不一致")
+            row = extra["profile"]
+            self.items[row["id"]] = row
+            self.public_benchmark["supplement"] = dict(
+                profile=row, decision=extra["decision"], trials=extra["trials"]
+            )
         demo = "A4962" if "A4962" in demos else sorted(demos)[0]
         self.warm_image = (demo, demos[demo][1])
 
@@ -179,6 +197,7 @@ class Registry:
                     text_accuracy=t["text_accuracy"],
                     latency=dict(p95_ms=t["p95_ms"], p50_ms=t["p50_ms"]),
                     weight_bytes=t["bytes"],
+                    coverage=self.coverage[k],
                 )
                 for k, t in self.native.items()
                 if t["round"] == 0
