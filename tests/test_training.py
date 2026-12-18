@@ -129,3 +129,27 @@ def test_framework_named_losses_survive_curve_recording():
         "cls_loss": 0.5,
     }
     assert component_values(np.array([0.5, 0.25, 0.125])) == [0.5, 0.25, 0.125]
+
+
+def test_recipe_freeze_blocks_threshold_edit_and_unreviewed_validation(tmp_path):
+    from nutri.train.pair import freeze_recipe
+
+    conf = {"gate": {"minimum_field_f1": 0.7, "max_p95_gpu_ms": 1000}, "seeds": [17, 43, 89]}
+    trial = dict(scope="validation", version="v", images=30, mode="warm", model="warm17")
+    with pytest.raises(ValueError):
+        freeze_recipe(tmp_path, conf, dict(trial, scope="test"))
+    assert freeze_recipe(tmp_path, conf, trial) == freeze_recipe(tmp_path, conf, trial)
+    with pytest.raises(ValueError):
+        freeze_recipe(tmp_path, {**conf, "gate": {"minimum_field_f1": 0.2}}, trial)
+
+
+def test_existing_training_receipt_is_bound_to_dataset_and_seed(tmp_path):
+    from nutri.train.pair import confirmed_receipt
+
+    obj = dict(mode="baseline", dataset="original", models={"17": "a", "43": "b", "89": "c"})
+    with pytest.raises(ValueError):
+        confirmed_receipt(obj, "new", "baseline", [17, 43, 89], tmp_path)
+    with pytest.raises(ValueError):
+        confirmed_receipt(obj, "original", "warm", [17], tmp_path)
+    with pytest.raises(ValueError):
+        confirmed_receipt(obj, "original", "baseline", [17], tmp_path)

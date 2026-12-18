@@ -44,6 +44,12 @@ def write_packet(path, batch_id, actor, mode, split, tasks, key, *, edit_review=
             k: task[k]
             for k in ("uid", "revision", "width", "height", "regions", "message", "asset_sha256")
         }
+        if mode == "timing":
+            if task.get("condition") not in ("manual", "assisted") or (
+                task["condition"] == "manual" and task["regions"]
+            ):
+                raise ValueError("手工计时图不得带预填内容")
+            entry["condition"] = task["condition"]
         metadata.append(dict(entry, offset=offset, length=length))
         offset += length
     header = dict(

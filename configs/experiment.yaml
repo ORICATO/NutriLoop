@@ -39,3 +39,20 @@ predict:
   roi_margin: 0.15
   roi_second_pass: true
   parser: typed-nutrition-v1
+validation:
+  version: 02e20dbd0777928867eca08c8ae47c4c60f9ae53ed6c3cac7994d26871d316c5
+  scope: validation
+  warmup: 5
+  ap_iou: 0.50
+  recall_points: 101
+# Freeze before R0. Same thresholds apply to both later strategies.
+gate:
+  minimum_field_f1: 0.70
+  max_p95_gpu_ms: 1000
+  max_p95_cpu_ms: 3000
+  allowed_field_f1_drop: 0.005
+  max_serious_error_delta: 0
+  max_p95_ratio: 1.10
+  require_gain_for_regular_update: true
+  require_gain_in_bytes_or_latency_for_compression: true
+  ranking: [field_f1_desc, serious_errors_asc, p95_asc, seed_asc]

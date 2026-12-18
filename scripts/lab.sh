@@ -35,5 +35,8 @@ case "$mode" in
  review-packets) exec "$py" -m scripts.offline_review "$@" ;;
  cold-review) exec "$py" -m scripts.cold_stage "$@" ;;
  warm|baseline) exec "$py" -m nutri.train.pair "$mode" "$@" ;;
+ prelabel) exec "$py" -m nutri.service.inference "$@" ;;
+ study) exec "$py" -m scripts.study "$@" ;;
+ validate) exec "$py" -m nutri.experiment.evaluate "$@" ;;
  *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2|handoff-setup|handoff|review-packets}'; exit 2 ;;
 esac

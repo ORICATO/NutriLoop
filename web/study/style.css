@@ -1,0 +1,13 @@
+body.waiting main{visibility:hidden}
+#studyGate{width:min(460px,94vw);padding:28px}
+#studyGate h2{font-size:24px}
+#studyGate button{width:100%;margin-top:10px}
+#studyGate p{line-height:1.8}
+#studyGate::backdrop{background:#eaf2f0}
+#stopClock{min-height:30px;padding:4px 10px;font-size:13px}
+#clock{font:600 14px Consolas,monospace;color:#0a624f}
+#skip[hidden]{display:none}
+#role{letter-spacing:.6px}
+#decision .check{font-size:13px}
+#rows{max-height:310px}
+@media(max-height:800px){#rows{max-height:220px}}

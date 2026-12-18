@@ -94,6 +94,14 @@ def parse_amount(text):
     if not m:
         return None
     op, num, u, repeated = m.groups()
+    # A bilingual label may print the same unit twice, e.g. 千焦/kJ.
+    # A ratio, a different physical unit or an empty suffix stays unresolved.
+    if "/" in u:
+        if repeated or u.count("/") != 1:
+            return None
+        u, repeated = u.split("/")
+        if not repeated:
+            return None
     unit = UNITS.get(u.lower())
     if not unit or (repeated and UNITS.get(repeated.lower()) != unit):
         return None

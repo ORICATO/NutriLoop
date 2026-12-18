@@ -17,6 +17,7 @@ from pathlib import Path
 import yaml
 
 from nutri.data.freeze import verify_training_selection
+from nutri.data.intake import store_bytes
 from nutri.data.snapshot import verify_snapshot
 from nutri.studio.cold import active_split
 from nutri.train.common import load_pointer, stable
@@ -298,10 +299,50 @@ def run_component(name, root, snapshot, settings, window, code, home=HOME):
     )
 
 
-def train_pair(snapshot, recipe, home=HOME):
+def freeze_recipe(home, config, trial):
+    if (
+        trial.get("scope") != "validation"
+        or trial.get("mode") != "warm"
+        or trial.get("images") != 30
+        or "gate" not in config
+        or config.get("seeds") != [17, 43, 89]
+        or config.get("validation", {}).get("version", trial["version"]) != trial["version"]
+    ):
+        raise ValueError("必须在正式基线前用固定验证集完成预实验")
+    data = dict(
+        config=config,
+        trial_model=trial["model"],
+        validation_version=trial["version"],
+        recipe_sha256=stable(config),
+    )
+    store_bytes(
+        home / "audit/m3/frozen-recipe.json",
+        json.dumps(data, sort_keys=True, ensure_ascii=False, indent=2).encode(),
+    )
+    return data
+
+
+def confirmed_receipt(obj, dataset, mode, seeds, home):
+    if (
+        obj.get("dataset") != dataset
+        or obj.get("mode") != mode
+        or set(obj.get("models", {})) != {str(s) for s in seeds}
+    ):
+        raise ValueError("训练回执与数据或种子不匹配")
+    for seed, model_id in obj["models"].items():
+        card = read_card(model_id, home)
+        if card["mode"] != mode or card["dataset"] != dataset or str(card["seed"]) != seed:
+            raise ValueError("模型卡引用不符")
+    return obj
+
+
+def train_pair(snapshot, recipe, home=HOME, *, source=None, config=None):
     if snapshot != training_data(home, recipe["mode"]):
         raise ValueError("训练快照变更")
-    conf = yaml.safe_load((ROOT / "configs/experiment.yaml").read_text())
+    conf = config or yaml.safe_load((ROOT / "configs/experiment.yaml").read_text())
+    if recipe["mode"] == "baseline":
+        trial = json.loads((home / "audit/m3/warm-validation.json").read_text())["models"][0]
+        freeze_recipe(home, conf, trial)
     seed = recipe["seed"]
     if seed not in conf["seeds"] or (recipe["mode"] == "warm" and seed != conf["warm_seed"]):
         raise ValueError("种子无效")
@@ -311,7 +352,7 @@ def train_pair(snapshot, recipe, home=HOME):
     dictionary = home / "vendor" / OCR_DIR / "ppocr/utils/dict/ppocrv5_dict.txt"
     if sha(dictionary) != INDEX["paddle_files"]["ppocr/utils/dict/ppocrv5_dict.txt"]:
         raise ValueError("字典变动")
-    source = archive_source(home)
+    source = source or archive_source(home)
     code = home / "registry/code" / source["commit"] / "tree"
     args = {**conf, "mode": recipe["mode"], "seed": seed}
     identity = dict(
@@ -349,9 +390,15 @@ def main(mode):
     conf = yaml.safe_load((ROOT / "configs/experiment.yaml").read_text())
     target = HOME / "audit/m3" / (mode + "-models.json")
     seeds = conf["seeds"] if mode == "baseline" else [conf["warm_seed"]]
+    if target.is_file():
+        confirmed_receipt(json.loads(target.read_text()), snapshot["version"], mode, seeds, HOME)
+        print("已核对相同版本的模型，未重复训练", mode)
+        return
+    # All three seeds execute one immutable source tree even while the UI is developed.
+    source = archive_source(HOME)
     models = {}
     for seed in seeds:
-        result = train_pair(snapshot, dict(mode=mode, seed=seed))
+        result = train_pair(snapshot, dict(mode=mode, seed=seed), source=source, config=conf)
         models[str(seed)] = result["id"]
         print(mode, seed, result["id"], flush=True)
     receipt = dict(mode=mode, dataset=snapshot["version"], models=models)
