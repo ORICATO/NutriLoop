@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-19T03:24:04.428259+08:00",
+  "when": "2026-12-19T03:39:57.205065+08:00",
   "live_deployment": "D-c705501b3fe76550",
   "live_mode": "native",
   "live_device": "gpu",
@@ -21,7 +21,7 @@
   "host_inputs": 136,
   "project_inputs": 54,
   "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
-  "evidence_index": "3beed03f9277d0803ca2f1acf9ed8e0b97e0fccba9d84f2727e46c57f5a4f02f",
-  "software_cases": 486,
+  "evidence_index": "6051b4350e66ba97024d2bc6fffc82fd48a566cad51f1e26ab861cd9f91fdbda",
+  "software_cases": 500,
   "last_replay_match": true
 }

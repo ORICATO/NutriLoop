@@ -1,10 +1,10 @@
 {
-  "when": "2026-12-19T03:23:11.279701+08:00",
+  "when": "2026-12-19T03:35:53.096684+08:00",
   "engine": "Chromium",
   "source": "live",
   "network": "local_only",
   "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
-  "files": "3beed03f9277d0803ca2f1acf9ed8e0b97e0fccba9d84f2727e46c57f5a4f02f",
+  "files": "6051b4350e66ba97024d2bc6fffc82fd48a566cad51f1e26ab861cd9f91fdbda",
   "widths": [
     1440,
     1220,
@@ -26,12 +26,12 @@
   "errors": [],
   "screenshots": {
     "live-evolution-1440.png": "26daac2a470ab2b6b647494e05019e8500696a87e1134eb1c76d4c3cd12a8ff1",
-    "live-errors-1440.png": "2f5e5ac122dc8f8b2b1373b24ceb062b74814c14ddec2b86b4305f2bc02f2452",
+    "live-errors-1440.png": "f03929c9d6764083fe78016dbcdb931ba7ff02ec7e53367024a9c15439d808f5",
     "live-cost-1440.png": "238ec249223ba64b5b80c54c8e9c67277362e67e12c2d4e76eaf9975b74eb769",
-    "live-replay-1440.png": "2c7413f4b057fcd02c0df097ae12e7051728d3557c88ce6fe4643b48610c5702",
+    "live-replay-1440.png": "eec332dfd721345ac84bcfffaab2ecd1ba97a7ea03a7e1ed6730990ba047c1d8",
     "live-evolution-390.png": "ebfaed00de3c4db17173d6ba2c56dabc566e7a91ad556160f15e0fbbc6524a29",
-    "live-errors-390.png": "c0be4b9d5ff18e63b23257538728a318103a2287e91553f99f1ab46ec63849e9",
-    "live-cost-390.png": "33359c627fb5580248b14467558374d657bf8ecbaec4969a71b5bae8aa7eb8a7",
-    "live-replay-390.png": "a074cef0676ead0a09fabb418bb1a925e0357440b557b61e683b3e8ceb38fc87"
+    "live-errors-390.png": "bda47e1d183daab75fb0fb1d951bf5ec0c0bf2b6f7f17e88a56c631be26feb6c",
+    "live-cost-390.png": "a7e84189166502dac263525b237bee7408801e796a36dab1d630d5068c6d04b1",
+    "live-replay-390.png": "9199dccf4114dca318e372820de1468688e181e4ff15bf938d6e304832e9ec39"
   }
 }

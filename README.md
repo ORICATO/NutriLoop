@@ -17,6 +17,7 @@
 - **现场演示**可双击 [M6-启动工作台.cmd](M6-启动工作台.cmd)，切换「等预算对照」「误差归因」「精度与时延」「历史重放」。[M6-重放历史模型.cmd](M6-重放历史模型.cmd) 会加载原版 R0-17 权重重新识别 40 张图。停机可使用 [M6-停止工作台.cmd](M6-停止工作台.cmd)。
 - **复现核对**已完成 [R0-17 独立复训](evidence/m6/reproduction.json)及[锁定集重放](evidence/m6/replay.json)。原版和复训副本的双权重逐字节相同。重放字段 F1 为 75.69%，原始预测、命中与错项均一致。`outputs/M6-历史模型-M0-s17.zip` 归档了权重、配置、代码、字典与数据清单，训练照片及测试答案留在开发机运行目录。
 - **离线复算**可使用 [M6-离线核查.cmd](M6-离线核查.cmd) 或 `python -B scripts/audit_m6.py`。完整解压 `outputs/M6-离线核查包.zip` 可单独浏览。现场推理另需本机依赖和实际模型。查看[封存清单](evidence/m6/seal.json)、[阶段回执](evidence/m6/milestone.json)和[软件测试](evidence/m6/checks/final-software.json)。
+- **本机验收**共 500 项测试通过，零跳过。已用 [GPU 历史版](evidence/m6/checks/browser-replay.json)和 [W16 正逆序](evidence/m6/checks/cpu-replay.json)做独立重放。已完成的正式试次只读校验，若文件丢失请恢复原备份。答辩设备和干净目录移交由 M7 实测。
 
 ## M5 · 部署、轻量化与增量自检
 

@@ -1,0 +1,82 @@
+{
+  "when": "2026-12-19T03:38:18.047098+08:00",
+  "request": "3d1a4230dc4a418b8d0230e2c817b61f",
+  "name": "M-CPU-w16",
+  "model": "cae8f899ece89a3ce2fdc7091c556e3506621f1a52ebff5eb6593f4311e51835",
+  "device": "cpu",
+  "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
+  "scope": "locked",
+  "images": 40,
+  "fields": 200,
+  "historical": "e772923df3fa160af9759cfce440f0eba4c558f3ea6e4f1621c60d08c7b527cf",
+  "deployment_unchanged": true,
+  "feedback_unchanged": true,
+  "formal_unchanged": true,
+  "refreshed_while_running": true,
+  "refreshed_after_completion": true,
+  "checks": {
+    "counts_equal": true,
+    "scores_equal": true,
+    "output_equal": true,
+    "field_equal": true,
+    "errors_equal": true,
+    "all_passes_equal": true
+  },
+  "passes": [
+    {
+      "direction": "forward",
+      "order_digest": "85775b5dfb3766d93f8ddd7519fe4006f512b04ad65654a2cb2152d7035a83e8",
+      "batch": 1,
+      "threads": 4,
+      "warmup": 5,
+      "cores": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "output_digest": "bc9decfac61472886671bf0ba4782f4f890c8816e20852f51cbca434ffb5cf20",
+      "field_digest": "b6336225b8b147705d371c8b999075d9a0be6eff5d942ee2c8a8dabbb94ad4ed"
+    },
+    {
+      "direction": "reverse",
+      "order_digest": "1ef7e3bbc3c4aa9a67487e80c820374a71cacd798c7bc612ec6c03e7399150be",
+      "batch": 1,
+      "threads": 4,
+      "warmup": 5,
+      "cores": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "output_digest": "bc9decfac61472886671bf0ba4782f4f890c8816e20852f51cbca434ffb5cf20",
+      "field_digest": "b6336225b8b147705d371c8b999075d9a0be6eff5d942ee2c8a8dabbb94ad4ed"
+    }
+  ],
+  "delta": {
+    "map50": 0.0,
+    "text_accuracy": 0.0,
+    "cer": 0.0,
+    "field_f1": 0.0,
+    "table_accuracy": 0.0,
+    "nrv_accuracy": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "p50_ms": -7.406371496472275,
+    "p95_ms": -25.22586054947169
+  },
+  "old_outputs": [
+    "832242874a44a64bdd62eb5c9a109c70aa9000773092840571056ca886e27565",
+    "bd56522978b85913d2dceb5d73ff61cdf343283deb70d85e1c3262b3e752aadf"
+  ],
+  "new_outputs": [
+    "30e2121bbead52dc03af27d68268fc62301caf3a84c36f03befc2d223ff3ada6",
+    "ea09e39da86ef4c49d22f87a58726a0955b02dfc831cd8d6fb1730de299405bf"
+  ],
+  "screenshots": {
+    "cpu-running-after-refresh.png": "0a1bb4e7506982bf5bd5e5f32fefe673d8b71aa66b6153e93ad488214d3ec9c5",
+    "cpu-passed-after-refresh.png": "18df7ce58cf3fe5153bb354246e6e9d562ebabb4cb57cf3e339e4cea8a949a5f"
+  }
+}

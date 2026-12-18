@@ -1,5 +1,6 @@
 {
   "checks": {
+    "all_passes_equal": true,
     "counts_equal": true,
     "errors_equal": true,
     "field_equal": true,
@@ -14,8 +15,8 @@
     "fp": 0,
     "map50": 0.0,
     "nrv_accuracy": 0.0,
-    "p50_ms": 3.783414500503568,
-    "p95_ms": 31.706909006607134,
+    "p50_ms": 52.35899300168967,
+    "p95_ms": 29.804036553832816,
     "table_accuracy": 0.0,
     "text_accuracy": 0.0,
     "tp": 0
@@ -29,7 +30,7 @@
   "model": "e42c08c38edaa7b54379c2bc716d9506d40e4dc0027c77e603764c5c1272c031",
   "name": "M0-s17",
   "new_outputs": [
-    "96e08c99a1afaf0f818568240b1e4710d696d1a5249d5998b44735042a9062f1"
+    "06a42e180193e3b056fdc4c8b158d5322c03bb3d7cf165d413277c11b6077bd7"
   ],
   "old_outputs": [
     "0efc73bb48da16365945df74b5639641eeed2a247326cc86918b0f12d8c3f629"
@@ -48,6 +49,33 @@
     "tp": 123
   },
   "passed": true,
+  "passes": [
+    {
+      "batch": null,
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "direction": "forward",
+      "field_digest": "72b130db72ef0083e4c7f321a5071fcefda909cc9423f8f922717d5b28f88404",
+      "order_digest": "85775b5dfb3766d93f8ddd7519fe4006f512b04ad65654a2cb2152d7035a83e8",
+      "output_digest": "e276a268c288c62a1cbc08817a6960e415ab445ad14da4640a3752cf43b3c7d8",
+      "threads": null,
+      "warmup": 5
+    }
+  ],
   "replayed": {
     "cer": 0.013693560325684678,
     "field_f1": 0.7569230769230769,
@@ -55,15 +83,15 @@
     "fp": 2,
     "map50": 0.9427773506649362,
     "nrv_accuracy": 0.605,
-    "p50_ms": 206.80281450040638,
-    "p95_ms": 591.9783829529479,
+    "p50_ms": 255.37839300159249,
+    "p95_ms": 590.0755105001736,
     "table_accuracy": 0.325,
     "text_accuracy": 0.9685863874345549,
     "tp": 123
   },
-  "request": "88552126e66c4d798f90efd47f80214e",
+  "request": "aaf79cbd33e44210b6ea275a9f0e8220",
   "scope": "locked",
   "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
   "version": "e11df201c69e51bfaba8190ceea595a5a379784cd8369601c87289aa9addaa77",
-  "when": "2026-12-19T03:23:06.501221+08:00"
+  "when": "2026-12-19T03:39:48.533801+08:00"
 }

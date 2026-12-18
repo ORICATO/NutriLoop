@@ -1,0 +1,11 @@
+{
+  "when": "2026-12-19T03:27:04.665378+08:00",
+  "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
+  "original_retraining_receipt": "df7cbe270b954a772c5112ca3e8510e65798cecef16f2e89c348852289e4b14b",
+  "validation_reverified": true,
+  "additional_training_started": false,
+  "repeated_seal_identical": true,
+  "model_and_result_files_preserved": true,
+  "original_release_sha256": "2c6820545bbcdef84c6a427d1d5923d6210fcf2c419e8bc6df38bb1772bb0d2d",
+  "formal_manifest_sha256": "feaa458845305815b55e61bd70f36ced811e8f958210b10d073f087067b9d497"
+}

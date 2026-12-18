@@ -1,9 +1,9 @@
 {
-  "when": "2026-12-19T03:22:18.173014+08:00",
+  "when": "2026-12-19T03:39:04.006843+08:00",
   "engine": "Chromium",
   "route": "POST /api/replay",
   "sample_source": "locked",
-  "request": "8c31eff273524410a36e1ec13f4febd3",
+  "request": "4162dcc814bb4bdeb429e23478237241",
   "original_replay": "b489ab2857a945bfaf29f5dc00435baf",
   "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
   "deployment": "D-c705501b3fe76550",
@@ -16,7 +16,8 @@
     "scores_equal": true,
     "output_equal": true,
     "field_equal": true,
-    "errors_equal": true
+    "errors_equal": true,
+    "all_passes_equal": true
   },
   "delta": {
     "map50": 0.0,
@@ -28,16 +29,16 @@
     "tp": 0,
     "fp": 0,
     "fn": 0,
-    "p50_ms": -12.15095549923717,
-    "p95_ms": 17.374281657976212
+    "p50_ms": -3.5646319956867956,
+    "p95_ms": 13.229937152937168
   },
   "actual_outputs": [
-    "bd2b1338e75bea7029e1201b4300e2291ffcde8fca80bfb1049fdf4c8783cf07"
+    "fd0740a551ab392ed8d7dc32b80a133db5dfe095baaae70c03dc20b5fb2a0629"
   ],
   "blocked_duplicate": 409,
   "formal_manifest_preserved": true,
   "feedback_preserved": true,
   "deployment_preserved": true,
-  "screenshot": "2e31fce266e1123402cf6dd198fd0761d8d9bdf3b6cbd12243a117c612f434b5",
+  "screenshot": "ada20af93beafab8302743f4bda379a456a6042db63f15bf38d4351d1c43aaca",
   "errors": []
 }

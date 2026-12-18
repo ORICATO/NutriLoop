@@ -1,10 +1,10 @@
 {
-  "when": "2026-12-19T03:20:16.589256+08:00",
+  "when": "2026-12-19T03:33:54.918548+08:00",
   "engine": "Chromium",
   "source": "offline",
   "network": "offline",
   "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
-  "files": "3beed03f9277d0803ca2f1acf9ed8e0b97e0fccba9d84f2727e46c57f5a4f02f",
+  "files": "6051b4350e66ba97024d2bc6fffc82fd48a566cad51f1e26ab861cd9f91fdbda",
   "widths": [
     1440,
     1220,
@@ -28,10 +28,10 @@
     "offline-evolution-1440.png": "2c126500a1308577b70fff28f399cf494f3a2dbf26898cf28ad8669eb7abe396",
     "offline-errors-1440.png": "f8155734c6d892450fd31ed62d699c3d9feae1a4e0af234119d64e05b7396475",
     "offline-cost-1440.png": "e509086af32dd38d5e49bd19e07dcc298ec29cd561dd10dc1eccf3956fd7e3de",
-    "offline-replay-1440.png": "ff79b9555339530f078d633e5523f36a1017f8c8976f2af9829f9edd761e4d59",
+    "offline-replay-1440.png": "c331031d3053947a7b3cdb2a86a85fdac8e6093a024d1ab43043ec0d414d2cce",
     "offline-evolution-390.png": "3ce6169bbef33fc75a2b7ab719ca02f733dcc23158179060b6178c0fb85ef73d",
     "offline-errors-390.png": "ac976fb5eb7cc030f340148e538032b488328e1c331dfb93619fa499c8cbbfd3",
     "offline-cost-390.png": "7e99175dc96947a0e5270e8065e8b71a571f1a603750725d7eafbe3c8e72cb70",
-    "offline-replay-390.png": "c2077ba1ed7eadf4f934c591f350fe6d4cb432efadcbf33b048571bf178ac256"
+    "offline-replay-390.png": "068c887852169ae8a607960395cb3c6bc8a4070486db5d7ef24e6146544067e7"
   }
 }
