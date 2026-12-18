@@ -3,6 +3,25 @@ from dataclasses import replace
 import pytest
 
 
+def test_review_draft_requires_amount_per_extra_row_even_without_nrv(five):
+    from nutri.experiment.assist import check_editor_rows
+    from nutri.studio.codec import link_rows
+
+    regions = link_rows(five)
+    name = replace(
+        next(x for x in regions if x.kind == "name"), text="糖", region_id="n6", row_id="extra6"
+    )
+    amount = replace(
+        next(x for x in regions if x.kind == "amount"), text="0克", region_id="a6", row_id="extra6"
+    )
+    check_editor_rows([*regions, name, amount])
+    for orphan in (name, amount):
+        with pytest.raises(ValueError):
+            check_editor_rows([*regions, orphan])
+    with pytest.raises(ValueError):
+        check_editor_rows([*regions, name, replace(amount, row_id="extra7")])
+
+
 def test_pool_transcription_preserves_the_printed_short_form_without_changing_inference(five):
     from test_m2_review_cases import example
 

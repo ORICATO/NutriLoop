@@ -242,6 +242,14 @@ def prepare(n, home=HOME, dest=None):
     return len(initial)
 
 
+def check_editor_rows(regions):
+    """The editable desk expects both a name and amount, including rows without an NRV."""
+    names = Counter(r.row_id for r in regions if r.kind == "name")
+    amounts = Counter(r.row_id for r in regions if r.kind == "amount")
+    if names != amounts or None in names or any(x != 1 for x in names.values()):
+        raise ValueError("请逐行核对名称和含量框，附加行未印百分比可留空")
+
+
 def validate_drafts(n, home=HOME, dest=None):
     """Validate explicit visual corrections and generate thumbnails before any platform write."""
     locked = selection(n, home)
@@ -296,6 +304,7 @@ def validate_drafts(n, home=HOME, dest=None):
         s = sample_from(rows[uid])
         try:
             regs = regions_for(uid, list(mapping.values()))
+            check_editor_rows(regs)
             truth(s, regs)
         except (TypeError, ValueError) as e:
             issues[uid] = str(e)
