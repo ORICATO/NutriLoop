@@ -32,5 +32,5 @@ onBeforeUnmount(()=>{alive=false;instance?.destroy()})
 <template>
   <p class="warning" v-if="failure" role="alert">{{failure}}<button class="secondary" @click="init">重试</button></p>
   <p class="center muted" v-if="loading">正在核对封存编号与历史记录</p>
-  <div class="m6" ref="element"></div>
+  <div class="m6" ref="element" data-release="m6-ui-v2"></div>
 </template>

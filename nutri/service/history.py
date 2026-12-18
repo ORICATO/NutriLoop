@@ -9,7 +9,8 @@ from pathlib import Path
 from fastapi import HTTPException
 from fastapi.responses import Response
 
-from nutri.release.replay import replay, safe_artifact
+from nutri.release.finalized import replay
+from nutri.release.replay import safe_artifact
 from nutri.studio.client import digest
 from nutri.studio.reference import now
 from scripts.assets import HOME, ROOT
@@ -93,14 +94,17 @@ class History:
                 self.last = receipt
             return receipt
         except (OSError, ValueError, KeyError, RuntimeError, TimeoutError, TypeError) as exc:
-            message = (
-                "设备正忙，请在当前训练或识别结束后重试"
-                if isinstance(exc, (BlockingIOError, RuntimeError))
-                else "封存材料、参考或运行记录核验失败，已停止本次重放"
-            )
+            code = 409
+            if isinstance(exc, BlockingIOError) or isinstance(exc.__cause__, BlockingIOError):
+                message = "设备正忙，请在当前训练或识别结束后重试"
+            elif isinstance(exc, (RuntimeError, TimeoutError)):
+                code = 503
+                message = "模型推理中断，请检查本机运行环境和日志后重试"
+            else:
+                message = "封存材料、参考或运行记录核验失败，已停止本次重放"
             with self.mutex:
                 self.error = message
-            raise HTTPException(409, message) from None
+            raise HTTPException(code, message) from None
         finally:
             with self.mutex:
                 self.busy = None

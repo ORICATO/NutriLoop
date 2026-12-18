@@ -387,6 +387,7 @@ function mountLedger(root, data, service=null) {
   })
   pickPoint(inspect)
   let active="M0-s17",busy=null,latest=null,warning="",timer=null,disposed=false
+  let manualSelection=false,queryId=0
   const codes=items=>`<dl class="m6-codes">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd><code>${esc(value)}</code></dd></div>`).join("")}</dl>`
   const replayTab=panel("replay")
   replayTab.innerHTML=`<div class="m6-grid balanced">
@@ -416,39 +417,48 @@ function mountLedger(root, data, service=null) {
     resultBox()
   }
   function resultBox(){
-    const proof=(latest&&latest.name===active)?latest:(active===data.replay.name?data.replay:null)
+    const proof=busy?null:(latest&&latest.name===active)?latest:(active===data.replay.name?data.replay:null)
     const controls=service?`<p>重新运行 ${esc(attr(P[active]))}。封存校验通过后读取 40 张图。重放期间本机识别可能短暂不可用。</p>
         <button type="button" class="m6-cta m6-launch" id="m6-launch" ${busy?"disabled":""}>${busy?"正在重放 "+esc(busy.name)+"…":"开始重放 · "+esc(active)}</button>`:
       `<p>离线包可核对 M0-s17 的已保存结果。要重新推理，请在开发机打开工作台的“进化账本”。</p>`
-    let report=proof?`<div class="m6-compare"><div class="m6-cap"><h3>${proof===data.replay?"封存后的独立重放":"本机最新重放"}</h3>${badge(proof.passed?"核对一致":"存在差异",proof.passed?"":"warn")}</div>
+    let report=proof?`<div class="m6-compare"><div class="m6-cap"><h3>${proof===data.replay?"封存后的独立重放":"本机最新重放"} · ${esc(proof.name)}</h3>${badge(proof.passed?"核对一致":"存在差异",proof.passed?"":"warn")}</div>
       ${table(["指标","原记录","重放","变化"],[["field_f1","字段 F1"],["map50","mAP@0.5"],["text_accuracy","文本准确率"],["tp","命中 TP"],["fp","错报 FP"],["fn","漏项 FN"],["p95_ms","时延 P95"]].map(([k,l],i)=>{
         const show=i<3?pct:i===6?ms:v=>v
         return ["",l,show(proof.original[k]),show(proof.replayed[k]),i<3?delta(proof.delta[k]*100)+" pp":i===6?delta(proof.delta[k],1)+" ms":delta(proof.delta[k],0)]
       }))}
       <p class="m6-note">逐图计数${proof.checks.counts_equal?"相同":"不同"}，原始预测${proof.checks.output_equal?"相同":"不同"}。时延会随设备负载波动，单独列出。</p>
       ${codes([["运行编号",proof.request],["完成时间",proof.when.slice(0,19).replace("T"," ")]])}</div>`:
-        `<div class="m6-pending">${service?"核对完成后在这里显示指标差值。":"本地可查看该版本的模型资料。当前离线包仅附 M0-s17 的复核凭据。"}</div>`
+        `<div class="m6-pending">${busy?"正在重新推理 "+esc(busy.name)+"，完成后显示该版本的差值。":service?"核对完成后在这里显示指标差值。":"本地可查看该版本的模型资料。当前离线包仅附 M0-s17 的复核凭据。"}</div>`
     $("#m6-run").innerHTML=controls+(warning?`<p class="m6-warning" role="alert">${esc(warning)}</p>`:"")+report
     $("#m6-pick").disabled=!!busy
   }
-  $("#m6-pick").onchange=e=>{active=e.target.value;warning="";selectModel()}
+  $("#m6-pick").onchange=e=>{manualSelection=true;active=e.target.value;warning="";selectModel()}
   selectModel()
 
   let posting=false
   async function poll(){
     if(!service||disposed||posting)return
+    const query=++queryId
     try{
       const state=await service.status()
-      if(disposed||posting)return
+      if(disposed||posting||query!==queryId)return
       busy=state.current
       if(state.last&&state.last.seal===s.seal)latest=state.last
       warning=state.error||""
-      resultBox()
-    }catch(e){if(!disposed&&!posting){warning="暂时无法查询重放进度，请稍后刷新。";resultBox()}}
+      // Reattach to the in-flight or latest run after a refresh. Never overwrite a
+      // user's explicit selection, including one made before the query completed.
+      const restored=busy?.name||latest?.name
+      if(!manualSelection&&restored&&Object.hasOwn(P,restored)){
+        active=restored
+        $("#m6-pick").value=active
+        selectModel()
+      }else resultBox()
+    }catch(e){if(!disposed&&!posting&&query===queryId){warning="暂时无法查询重放进度，请稍后刷新。";resultBox()}}
     if(busy&&!disposed&&!posting)timer=setTimeout(poll,3000)
   }
   async function launch(){
     if(busy||!service||posting)return
+    queryId++
     clearTimeout(timer)
     posting=true;busy={name:active};warning="";resultBox()
     try{latest=await service.replay(active)}
@@ -466,6 +476,7 @@ function mountLedger(root, data, service=null) {
     const {view,jump,value}=button.dataset
     if(button.hasAttribute("data-check-run")){
       if(!busy){
+        manualSelection=true
         active=inspect
         $("#m6-pick").value=active
         selectModel()

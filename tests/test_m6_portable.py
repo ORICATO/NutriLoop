@@ -56,7 +56,14 @@ def miniature(dest):
             for d in (["forward"] if r["device"] == "gpu" else ["forward", "reverse"])
         ]
         m["latency"]["elapsed_ms"]["p50_ms"] = 75.0
-        diagnostics[r["name"]] = dict(metrics=m, targets=r["targets"], cold_ms=25.0)
+        diagnostics[r["name"]] = dict(
+            metrics=m,
+            targets=r["targets"],
+            cold_ms=25.0,
+            trials=[
+                dict(output_file="a" * 64, direction="forward", order_digest=digest(r["image_ids"]))
+            ],
+        )
     summary = summarize(rows)
     proof = dict(
         seal=fixed["seal"],
@@ -69,15 +76,31 @@ def miniature(dest):
         historical="synthetic-only",
         passed=True,
         files_preserved=True,
-        old_outputs=["a"],
-        new_outputs=["b"],
+        device="gpu",
+        image_ids_sha256=digest(rows[0]["image_ids"]),
+        old_outputs=["a" * 64],
+        new_outputs=["b" * 64],
         counts_sha256=digest(rows[0]["counts"]),
         checks={
             k: True
             for k in ("field_equal", "scores_equal", "errors_equal", "counts_equal", "output_equal")
         },
-        delta={"field_f1": 0},
+        original=dict(
+            map50=0.8,
+            text_accuracy=0.7,
+            cer=0.1,
+            field_f1=0.75,
+            table_accuracy=0.5,
+            nrv_accuracy=0.7,
+            tp=120,
+            fp=0,
+            fn=80,
+            p50_ms=75.0,
+            p95_ms=100.0,
+        ),
     )
+    proof["replayed"] = dict(proof["original"])
+    proof["delta"] = {k: 0 for k in proof["original"]}
     data = dict(
         summary=summary,
         testing=stamp["holdout"],
@@ -115,7 +138,22 @@ def test_portable_sample_rebuilds_all_9_pairs(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "error", ["interval", "delta", "cost", "replay", "verdict", "target", "withdraw"]
+    "error",
+    [
+        "interval",
+        "delta",
+        "cost",
+        "replay",
+        "verdict",
+        "target",
+        "withdraw",
+        "replay_value",
+        "both_values",
+        "latency_delta",
+        "wrong_version",
+        "wrong_outputs",
+        "wrong_device",
+    ],
 )
 def test_tampering_cannot_be_hidden_by_regenerating_checksums(tmp_path, error):
     from nutri.experiment.rounds import read
@@ -141,6 +179,20 @@ def test_tampering_cannot_be_hidden_by_regenerating_checksums(tmp_path, error):
         data["diagnostics"]["M0-s17"]["metrics"]["text"]["cells"] += 1
     if error == "withdraw":
         data["decision"]["active_id"] = "different"
+    if error == "replay_value":
+        data["replay"]["replayed"]["field_f1"] = 0.987654
+    if error == "both_values":
+        for k in ("original", "replayed"):
+            data["replay"][k]["field_f1"] = 0.123456
+    if error == "latency_delta":
+        data["replay"]["delta"]["p95_ms"] = 145
+    if error == "wrong_version":
+        data["replay"]["version"] = "altered"
+    if error == "wrong_outputs":
+        data["replay"]["old_outputs"] = ["e" * 64]
+    if error == "wrong_device":
+        data["replay"]["device"] = "cpu"
+    atomic_json(tmp_path / "replay.json", data["replay"])
     atomic_json(tmp_path / "ledger.json", data)
     (tmp_path / "index.html").write_text(render(data))
     links = read(tmp_path / "files.json")

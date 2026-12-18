@@ -236,7 +236,9 @@ def main():
                         )
                     }
         history = None
-        if managed and (ROOT / "evidence/m6/files.json").is_file():
+        from scripts.m6_ui_check import ready
+
+        if managed and (ROOT / "evidence/m6/files.json").is_file() and ready(ROOT / "outputs/desk"):
             from nutri.service.history import History
 
             history = History(model)

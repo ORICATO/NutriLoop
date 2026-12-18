@@ -165,15 +165,63 @@ def check_release(root):
         and rerun["seal"] == key
         and rerun["name"] == "M0-s17"
         and rerun["model"] == rep["original"]
-        and rerun["historical"] == stage["formal_signature"]
+        and rerun["version"] == s["version"]
+        and rerun["scope"] == "locked"
+        and rerun["device"] == "gpu"
+        and rerun["fields"] == 200
+        and rerun["images"] == 40
+        and rerun["historical"] == stage["formal_signature"] == data["formal_signature"]
         and rerun["passed"]
         and rerun["files_preserved"]
         and rerun["old_outputs"] != rerun["new_outputs"]
-        and rerun["checks"]
-        and all(rerun["checks"].values())
+        and set(rerun["checks"])
+        == {"field_equal", "scores_equal", "errors_equal", "counts_equal", "output_equal"}
+        and all(v is True for v in rerun["checks"].values())
         and all(equal(v, 0) for k, v in rerun["delta"].items() if k not in ("p50_ms", "p95_ms")),
         "重放记录与正式运行不同",
     )
+    # Check the *values* against the original scorer as well as the receipt's booleans.
+    detail = data["diagnostics"][rerun["name"]]
+    trials = detail["trials"]
+    require(
+        len(trials) == 1
+        and trials[0]["direction"] == "forward"
+        and trials[0]["order_digest"] == rerun["image_ids_sha256"]
+        and [t["output_file"] for t in trials] == rerun["old_outputs"]
+        and len(rerun["new_outputs"]) == 1
+        and all(
+            isinstance(x, str) and len(x) == 64 and all(c in "abcdef0123456789" for c in x)
+            for x in rerun["old_outputs"] + rerun["new_outputs"]
+        ),
+        "重放输出、图片顺序或试次不符",
+    )
+    m = detail["metrics"]
+    baseline = dict(
+        map50=m["map50"],
+        text_accuracy=m["text"]["accuracy"],
+        cer=m["text"]["cer"],
+        field_f1=m["e2e"]["f1"],
+        nrv_accuracy=m["e2e"]["nrv_accuracy"],
+        table_accuracy=m["table_accuracy"],
+        tp=m["e2e"]["tp"],
+        fp=m["e2e"]["fp"],
+        fn=m["e2e"]["fn"],
+        **m["latency"]["elapsed_ms"],
+    )
+    require(
+        set(baseline) == set(rerun["original"]) == set(rerun["replayed"]) == set(rerun["delta"]),
+        "缺少重放字段",
+    )
+    for k, expected in baseline.items():
+        a, b, d = (rerun[label][k] for label in ("original", "replayed", "delta"))
+        require(
+            all(type(x) in (int, float) and math.isfinite(x) for x in (a, b, d))
+            and a == expected
+            and equal(b - a, d)
+            and (b > 0 if k in ("p50_ms", "p95_ms") else a == b),
+            "重放原值、实测值或差额矛盾 " + k,
+        )
+    require(rerun["replayed"]["p50_ms"] <= rerun["replayed"]["p95_ms"], "重放时间分位数顺序错误")
     html = (root / "index.html").read_text(encoding="utf8")
     start = '<script type="application/json" id="ledgerData">'
     require(

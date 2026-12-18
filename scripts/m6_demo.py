@@ -5,7 +5,7 @@ import os
 import requests
 
 from nutri.experiment.rounds import read
-from nutri.release.replay import replay
+from nutri.release.finalized import replay
 from scripts.assets import ROOT
 
 SITE = "http://127.0.0.1:8811"

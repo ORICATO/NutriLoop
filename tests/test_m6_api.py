@@ -112,3 +112,32 @@ def test_replay_busy_error_and_immutable_original(tmp_path, monkeypatch):
         assert response.status_code == 409 and "internal path" not in response.text
         assert not c.get("/api/replay/status").json()["running"]
         assert not c.get("/api/replay/status").json()["last"]
+
+
+def test_runtime_failure_is_not_misreported_as_a_busy_gpu(tmp_path, monkeypatch):
+    import pytest
+    from fastapi import HTTPException
+
+    import nutri.service.history as h
+
+    key, d, _ = example(tmp_path)
+    service = h.History(SimpleNamespace(idle=lambda _: None), home=tmp_path, public=d)
+
+    def crash(*args, **kw):
+        raise RuntimeError("worker unexpectedly exited: /private/internal-path")
+
+    monkeypatch.setattr(h, "replay", crash)
+    with pytest.raises(HTTPException) as caught:
+        service.run(dict(model_id="M0-s17", seal_hash=key))
+    assert caught.value.status_code == 503
+    assert "设备正忙" not in caught.value.detail and "private" not in caught.value.detail
+    assert not service.state()["running"] and "推理" in service.state()["error"]
+
+
+def test_replay_example_documents_only_verifiable_public_fields():
+    from scripts.assets import ROOT
+
+    guide = next((ROOT / "docs/superpowers/plans").glob("*本地开发计划.md")).read_text()
+    example = guide.split("### T10　")[1].split("### T11　")[0]
+    assert '["image_ids"]' not in example and '["counts"]' not in example
+    assert '["image_ids_sha256"]' in example and '["counts_equal"]' in example

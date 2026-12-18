@@ -59,6 +59,7 @@ case "$mode" in
  m6-evidence) exec "$py" -u -m scripts.m6_evidence "$@" ;;
  m6-demo) exec "$py" -u -m scripts.m6_demo "$@" ;;
  m6-archive) exec "$py" -u -m scripts.m6_backup "$@" ;;
- seal|verify-seal|evaluate-locked|verify-locked|replay) exec "$py" -u -m scripts.m6_evaluate "$mode" "$@" ;;
+ seal|verify-seal) exec "$py" -u -m scripts.m6_evaluate "$mode" "$@" ;;
+ evaluate-locked|verify-locked|replay) exec "$py" -u -m nutri.release.finalized "$mode" "$@" ;;
  *) echo 'Use: bash scripts/lab.sh {bootstrap|test|doctor|status|platform|fetch|public|audit|read-cells|fields|m1|roundtrip|screen|split|review|m2|handoff-setup|handoff|review-packets}'; exit 2 ;;
 esac
