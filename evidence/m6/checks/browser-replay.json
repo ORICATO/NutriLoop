@@ -1,0 +1,43 @@
+{
+  "when": "2026-12-19T03:22:18.173014+08:00",
+  "engine": "Chromium",
+  "route": "POST /api/replay",
+  "sample_source": "locked",
+  "request": "8c31eff273524410a36e1ec13f4febd3",
+  "original_replay": "b489ab2857a945bfaf29f5dc00435baf",
+  "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
+  "deployment": "D-c705501b3fe76550",
+  "model": "e42c08c38edaa7b54379c2bc716d9506d40e4dc0027c77e603764c5c1272c031",
+  "label": "M0-s17",
+  "images": 40,
+  "fields": 200,
+  "checks": {
+    "counts_equal": true,
+    "scores_equal": true,
+    "output_equal": true,
+    "field_equal": true,
+    "errors_equal": true
+  },
+  "delta": {
+    "map50": 0.0,
+    "text_accuracy": 0.0,
+    "cer": 0.0,
+    "field_f1": 0.0,
+    "table_accuracy": 0.0,
+    "nrv_accuracy": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "p50_ms": -12.15095549923717,
+    "p95_ms": 17.374281657976212
+  },
+  "actual_outputs": [
+    "bd2b1338e75bea7029e1201b4300e2291ffcde8fca80bfb1049fdf4c8783cf07"
+  ],
+  "blocked_duplicate": 409,
+  "formal_manifest_preserved": true,
+  "feedback_preserved": true,
+  "deployment_preserved": true,
+  "screenshot": "2e31fce266e1123402cf6dd198fd0761d8d9bdf3b6cbd12243a117c612f434b5",
+  "errors": []
+}

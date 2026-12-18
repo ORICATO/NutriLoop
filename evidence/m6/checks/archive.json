@@ -1,0 +1,15 @@
+{
+  "sha256": "99c83a2838a7467b18f98733ddfc697253419061a24ce03bb3a01cfc15dafb0b",
+  "bytes": 38664759,
+  "file_count": 15,
+  "verified": true,
+  "scope": "local_model_and_metadata_only",
+  "name": "M0-s17",
+  "model": "e42c08c38edaa7b54379c2bc716d9506d40e4dc0027c77e603764c5c1272c031",
+  "training_commit": "3a7c4c32f7316eae2cdeec3dec56812cbcff6d63",
+  "dataset": "601fb9cf8291097dea871915b47f9be174a8a5e95e75caee0c3e1ce11bd2e0ff",
+  "recipe": "52a4d6e29c2472eb54eb35a3f08478c9171d8fdb1e8e7bb7c8b7fbb3605e7024",
+  "images_included": false,
+  "annotations_included": false,
+  "locked_answers_included": false
+}

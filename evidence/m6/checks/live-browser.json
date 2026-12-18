@@ -1,0 +1,37 @@
+{
+  "when": "2026-12-19T03:23:11.279701+08:00",
+  "engine": "Chromium",
+  "source": "live",
+  "network": "local_only",
+  "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
+  "files": "3beed03f9277d0803ca2f1acf9ed8e0b97e0fccba9d84f2727e46c57f5a4f02f",
+  "widths": [
+    1440,
+    1220,
+    1080,
+    968,
+    915,
+    820,
+    600,
+    430,
+    390,
+    360,
+    320
+  ],
+  "views": 4,
+  "seed_metric_combinations": 12,
+  "models_checked": 25,
+  "rounds": 3,
+  "csv_downloads": 6,
+  "errors": [],
+  "screenshots": {
+    "live-evolution-1440.png": "26daac2a470ab2b6b647494e05019e8500696a87e1134eb1c76d4c3cd12a8ff1",
+    "live-errors-1440.png": "2f5e5ac122dc8f8b2b1373b24ceb062b74814c14ddec2b86b4305f2bc02f2452",
+    "live-cost-1440.png": "238ec249223ba64b5b80c54c8e9c67277362e67e12c2d4e76eaf9975b74eb769",
+    "live-replay-1440.png": "2c7413f4b057fcd02c0df097ae12e7051728d3557c88ce6fe4643b48610c5702",
+    "live-evolution-390.png": "ebfaed00de3c4db17173d6ba2c56dabc566e7a91ad556160f15e0fbbc6524a29",
+    "live-errors-390.png": "c0be4b9d5ff18e63b23257538728a318103a2287e91553f99f1ab46ec63849e9",
+    "live-cost-390.png": "33359c627fb5580248b14467558374d657bf8ecbaec4969a71b5bae8aa7eb8a7",
+    "live-replay-390.png": "a074cef0676ead0a09fabb418bb1a925e0357440b557b61e683b3e8ceb38fc87"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "checks": {
+    "counts_equal": true,
+    "errors_equal": true,
+    "field_equal": true,
+    "output_equal": true,
+    "scores_equal": true
+  },
+  "counts_sha256": "8ebb0a903704e92198cb612bb49487d9dfaca19c01dc3971a0621559d04901b2",
+  "delta": {
+    "cer": 0.0,
+    "field_f1": 0.0,
+    "fn": 0,
+    "fp": 0,
+    "map50": 0.0,
+    "nrv_accuracy": 0.0,
+    "p50_ms": -3.7259800010360777,
+    "p95_ms": 15.952164403643224,
+    "table_accuracy": 0.0,
+    "text_accuracy": 0.0,
+    "tp": 0
+  },
+  "device": "gpu",
+  "fields": 200,
+  "files_preserved": true,
+  "historical": "e772923df3fa160af9759cfce440f0eba4c558f3ea6e4f1621c60d08c7b527cf",
+  "image_ids_sha256": "85775b5dfb3766d93f8ddd7519fe4006f512b04ad65654a2cb2152d7035a83e8",
+  "images": 40,
+  "model": "e42c08c38edaa7b54379c2bc716d9506d40e4dc0027c77e603764c5c1272c031",
+  "name": "M0-s17",
+  "new_outputs": [
+    "b70efe395e9e97b84f150fcaaec368ea9011c980dc58d259ec6f23793d96f393"
+  ],
+  "old_outputs": [
+    "0efc73bb48da16365945df74b5639641eeed2a247326cc86918b0f12d8c3f629"
+  ],
+  "original": {
+    "cer": 0.013693560325684678,
+    "field_f1": 0.7569230769230769,
+    "fn": 77,
+    "fp": 2,
+    "map50": 0.9427773506649362,
+    "nrv_accuracy": 0.605,
+    "p50_ms": 203.01939999990282,
+    "p95_ms": 560.2714739463407,
+    "table_accuracy": 0.325,
+    "text_accuracy": 0.9685863874345549,
+    "tp": 123
+  },
+  "passed": true,
+  "replayed": {
+    "cer": 0.013693560325684678,
+    "field_f1": 0.7569230769230769,
+    "fn": 77,
+    "fp": 2,
+    "map50": 0.9427773506649362,
+    "nrv_accuracy": 0.605,
+    "p50_ms": 199.29341999886674,
+    "p95_ms": 576.223638349984,
+    "table_accuracy": 0.325,
+    "text_accuracy": 0.9685863874345549,
+    "tp": 123
+  },
+  "request": "b489ab2857a945bfaf29f5dc00435baf",
+  "scope": "locked",
+  "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
+  "version": "e11df201c69e51bfaba8190ceea595a5a379784cd8369601c87289aa9addaa77",
+  "when": "2026-12-19T03:17:48.491923+08:00"
+}

@@ -1,0 +1,39 @@
+{
+  "stage": "M6",
+  "scope": "locked",
+  "state": "verified",
+  "next": "M7",
+  "completed": true,
+  "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
+  "test": "e11df201c69e51bfaba8190ceea595a5a379784cd8369601c87289aa9addaa77",
+  "products": 40,
+  "fields_per_profile": 200,
+  "formal_signature": "e772923df3fa160af9759cfce440f0eba4c558f3ea6e4f1621c60d08c7b527cf",
+  "native": 21,
+  "cpu": 4,
+  "measurements": 1160,
+  "trials": 29,
+  "primary": {
+    "by_seed": [
+      0.020058997050147465,
+      -0.01603438300686011,
+      -0.007294303366810917
+    ],
+    "delta": -0.0010898964411745204,
+    "draws": 5000,
+    "groups": 40,
+    "interpretation": "uncertain",
+    "interval": [
+      -0.01936991776315587,
+      0.020346423725832997
+    ],
+    "scope": "locked",
+    "seed": 17,
+    "unit": "product"
+  },
+  "replay": "M0-s17",
+  "evaluation_commit": "85540e982a7825e21d3c45c5f58dd456d012d311",
+  "deployment": "D-c705501b3fe76550",
+  "version": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+  "locked_results_used_for_selection": false
+}

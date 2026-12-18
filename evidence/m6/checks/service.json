@@ -1,0 +1,27 @@
+{
+  "when": "2026-12-19T03:24:04.428259+08:00",
+  "live_deployment": "D-c705501b3fe76550",
+  "live_mode": "native",
+  "live_device": "gpu",
+  "live_model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+  "same_as_m5": true,
+  "feedback": {
+    "events": 1,
+    "correct": 0,
+    "errors": 1,
+    "unique_tasks": 1,
+    "pending": 0,
+    "submitted": 0,
+    "reviewed": 1,
+    "excluded": 0,
+    "ingested": 0
+  },
+  "historical_predictions_reverified": 6,
+  "active_decision_preserved": true,
+  "host_inputs": 136,
+  "project_inputs": 54,
+  "seal": "ba8a54e3853342aa444a85bbde6677b15b563ec08b5f9c3bb2e71c487a0d0a40",
+  "evidence_index": "3beed03f9277d0803ca2f1acf9ed8e0b97e0fccba9d84f2727e46c57f5a4f02f",
+  "software_cases": 486,
+  "last_replay_match": true
+}

@@ -39,7 +39,7 @@ export function mountLedger(root, data, service=null) {
   const favorable=primary.by_seed.filter(x=>x>1e-12).length
   const unfavorable=primary.by_seed.filter(x=>x< -1e-12).length
   const statusText=primary.interval[0]<=0&&primary.interval[1]>=0?"配对区间包含零":"配对区间未跨零"
-  const sub=`第三轮每组均用 90 张训练图。3 个种子中反馈组 ${favorable} 高、${unfavorable} 低、${3-favorable-unfavorable} 平。${statusText}。`
+  const sub=`第三轮每组均用 90 张训练图。反馈组在 ${favorable} 个种子上领先，${unfavorable} 个种子上落后。${statusText}。`
   const kpi=(title,v,info="",c="")=>`<div class="m6-kpi ${c}"><span>${title}</span><strong>${v}</strong><small>${info}</small></div>`
   const lead=`<div class="m6-lead">
       <div class="m6-decision"><span>R3 主对照　/　端到端字段 F1</span><h2>${verdict}</h2><p>${sub}</p></div>
@@ -72,7 +72,7 @@ export function mountLedger(root, data, service=null) {
     ${group("seed",[["avg","均值"],["17","17"],["43","43"],["89","89"]])}</div>
     <div class="m6-cap m6-subhead">${legend}${group("metric",[["field_f1","字段 F1"],["map50","mAP@0.5"],["text_accuracy","文本准确率"]])}</div>
     <div id="m6-line" aria-live="polite"></div></div>
-    <div class="m6-box"><div class="m6-cap">${heading("反馈选样多带来了多少收益","同轮 B − A，单位为字段 F1 百分点")}</div>
+    <div class="m6-box"><div class="m6-cap">${heading("反馈选样和随机补样相差多少","同轮 B − A，单位为字段 F1 百分点")}</div>
     <div id="m6-ci"></div><p class="m6-note">横线为 5,000 次商品配对重抽得到的 95% 区间，圆点为三种子平均差。区间跨零时，现有样本不能确定差异方向。</p></div></div>
     <div class="m6-box"><div class="m6-cap">${heading("同预算逐轮对照","两组共享 R0。每轮新增 20 款，分别从统一初始权重微调 540 个检测步与 120 个识别步。")}</div>
     <div id="m6-trend-table"></div>
@@ -157,7 +157,7 @@ export function mountLedger(root, data, service=null) {
     const movement=arms.map((g,i)=>`<div><strong>${i?"B 反馈":"A 随机"}</strong><p>主要修复为${top(g,"resolved")}。主要退化为${top(g,"regressed")}。</p></div>`).join("")
     const nutrientRows=Object.entries(fieldNames).map(([k,v])=>{
       const hits=arms.map(g=>g.names.reduce((a,t)=>a+diag[t].nutrient_hits[k],0))
-      return ["",v,...hits.map(h=>h+" / 120"),mark(hits[1]-hits[0])]
+      return ["",v,...hits.map(h=>h+" / 120"),delta(hits[1]-hits[0],0)]
     })
     const title=`<h2>R${n} · 锁定测试错误分布</h2>`
     $("#m6-error-detail").innerHTML=`<div class="m6-grid balanced">${arms.map(transition).join("")}</div>
@@ -194,7 +194,7 @@ export function mountLedger(root, data, service=null) {
       return `<line x1="65" x2="591" y1="${y(v)}" y2="${y(v)}" stroke="#e0e8e4"/><text x="53" y="${y(v)+5}" text-anchor="end">${fmt(v,1)}%</text><text x="${x(u)}" y="254" text-anchor="middle">${fmt(u,0)}</text>`
     }).join("")
     return `<svg class="m6-plot" viewBox="0 0 635 288" role="img" aria-label="每个点代表一个原生 GPU 版本，横轴为 P95，纵轴为字段 F1">
-      ${grid}${workers.map(r=>`<circle stroke="${r.model===decision.active_model?"#0f3936":"white"}" stroke-width="${r.model===decision.active_model?3:1.4}" r="6.8" cx="${x(r.p95_ms)}" cy="${y(r.field_f1*100)}" fill="${seriesColors[r.strategy]||"#77858f"}" fill-opacity=".88">
+      ${grid}${workers.map(r=>`<circle data-run-point="${r.name}" tabindex="0" role="button" aria-label="${r.label}，字段 F1 ${pct(r.field_f1)}，P95 ${ms(r.p95_ms)}" stroke="${r.model===decision.active_model?"#0f3936":"white"}" stroke-width="${r.model===decision.active_model?3:1.4}" r="6.8" cx="${x(r.p95_ms)}" cy="${y(r.field_f1*100)}" fill="${seriesColors[r.strategy]||"#77858f"}" fill-opacity=".88">
       <title>${r.label} · ${ms(r.p95_ms)} · ${pct(r.field_f1)}</title></circle>`).join("")}
       <text x="325" y="282" text-anchor="middle">GPU P95（ms）</text></svg>`
   }
@@ -207,7 +207,7 @@ export function mountLedger(root, data, service=null) {
   panel("cost").innerHTML=`<div class="m6-grid"><div class="m6-box">
      <div class="m6-cap">${heading("原生版本 · 精度与时延","一个点代表一套双模型。左上角对应较高字段 F1、较短 P95。")}</div>
      <div class="m6-cap m6-subhead">${legend}<small>灰点为共享基线，描边为发布版本</small></div>
-     ${scatter()}</div>${diffBox}</div>
+     ${scatter()}<p class="m6-note">点选散点可核对模型版本、时延和指标。描边标记 M5 的发布决定。</p><div id="m6-dot-info" aria-live="polite"></div></div>${diffBox}</div>
      <div class="m6-box"><div class="m6-cap">${heading("同一父版本的 CPU 对照","固定 4 线程、批量 1。每次预热 5 张，正逆序合计测时 80 次。对照起点为原生 CPU。")}</div>
      ${table(["方案","字段 F1","mAP@0.5","文本准确率","体积","体积变化","P50","P95","P95 变化","M5 决策"],devices.map((r,i)=>[
         r.mode==="w16"?"m6-tint":"",display(r),pct(r.field_f1),pct(r.map50),pct(r.text_accuracy),size(r.weights_bytes),
@@ -221,6 +221,18 @@ export function mountLedger(root, data, service=null) {
      }))}
      <p class="m6-note">CPU 主时延从输入准备结束到字段解析结束。请求时延包含读盘和共享缓冲区写入。GPU 与 CPU 使用各自固定的计时管线，不跨设备计算加速比。</p></div>`
 
+  let inspect=live.name
+  function pickPoint(key){
+    inspect=key
+    const r=P[key]
+    $$("[data-run-point]").forEach(dot=>dot.setAttribute("aria-pressed",dot.dataset.runPoint===key))
+    $("#m6-dot-info").innerHTML=`<div><strong>${r.label}</strong><small>字段 F1 ${pct(r.field_f1)}　P95 ${ms(r.p95_ms)}</small></div><button type="button" data-check-run>查看版本 ↗</button>`
+  }
+  $$("[data-run-point]").forEach(dot=>{
+    dot.onclick=()=>pickPoint(dot.dataset.runPoint)
+    dot.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();pickPoint(dot.dataset.runPoint)}}
+  })
+  pickPoint(inspect)
   let active="M0-s17",busy=null,latest=null,warning="",timer=null,disposed=false
   const codes=items=>`<dl class="m6-codes">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd><code>${esc(value)}</code></dd></div>`).join("")}</dl>`
   const replayTab=panel("replay")
@@ -299,7 +311,17 @@ export function mountLedger(root, data, service=null) {
     if(!event.target.closest(".m6-files"))$(".m6-files").open=false
     if(!button)return
     const {view,jump,value}=button.dataset
-    if(view||jump){
+    if(button.hasAttribute("data-check-run")){
+      if(!busy){
+        active=inspect
+        $("#m6-pick").value=active
+        selectModel()
+      }
+      selectView("replay")
+      clearTimeout(timer)
+      poll()
+      $("#m6-picked").scrollIntoView({block:"nearest"})
+    }else if(view||jump){
       selectView(view||jump)
       if((view||jump)==="replay"){clearTimeout(timer);poll()}
     }else if(value){

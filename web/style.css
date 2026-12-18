@@ -1,4 +1,11 @@
 *{box-sizing:border-box}
+.container>.m6{padding-top:20px}
+@media(max-width:590px){
+  header.mast .navbar nav{gap:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible}
+  header.mast .navbar nav button{min-width:0;justify-content:center;font-size:clamp(11px,3.1vw,12px)}
+  header.mast .navbar nav b{position:absolute;top:-1px;right:-1px;padding:0 4px;font-size:10px}
+  .container>.m6{padding-top:15px}
+}
 .snapshotLabel{margin:0;display:flex;align-items:center;gap:6px;color:#526a62;font-size:12px;overflow-wrap:anywhere}
 .snapshotLabel.historical{color:#975019}
 @media(max-width:1260px){header .navbar{gap:21px}header .navbar nav{gap:17px}}

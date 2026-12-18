@@ -84,6 +84,14 @@
   .m6-kpi{padding:0 14px}.m6-kpis .m6-kpi span,.m6-kpis .m6-kpi small{font-size:12px}
   .m6-plot{margin:14px 0 8px}.m6-ci{gap:23px;margin-top:20px}
 }
+
+
+#m6-error-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.m6-plot [data-run-point]{cursor:pointer}
+.m6-plot [data-run-point][aria-pressed=true]{outline:1.8px dashed #42675f;outline-offset:4px;border-radius:50%}
+.m6-plot [data-run-point]:focus-visible{outline:3px solid #579bd8;outline-offset:4px}
+#m6-dot-info{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:11px;background:#f0f6f3;padding:14px 16px}
+#m6-dot-info strong{display:block;font-size:16px}#m6-dot-info button{font-weight:650;color:var(--m-green);padding:6px 0}
 @media(max-width:990px){
   .m6-lead{grid-template-columns:1fr;gap:18px}.m6-kpis .m6-kpi:first-child{border-left:0;padding-left:0}
   .m6-grid,.m6-grid:not(.balanced),.m6-grid.balanced{grid-template-columns:minmax(0,1fr)}
