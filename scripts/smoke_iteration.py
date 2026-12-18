@@ -211,25 +211,62 @@ def call(client, route, body=None, *, files=None):
 
 
 def route_fixture(cli, home, root, q):
-    for index in range(4):
+    # Save the exact event *before* the first POST. A response can be lost after
+    # Label Studio or the outbox has accepted the write. Retries must reuse it.
+    intent_path = root / "report-intent.json"
+    if intent_path.exists():
+        intent = read(intent_path)
+        index = intent["trial"]
         raw, regions = fixture(index)
-        snap = call(cli, "recognize", files={"file": ("fixture.png", raw, "image/png")})
+        snap = q.prediction(intent["request"])
         error = mismatch(snap, regions)
-        if error:
-            break
-    require(error, "自检图全部识别正确，未创建虚假错误任务")
+        require(
+            digest(snap) == intent["prediction_digest"]
+            and error
+            and error == intent["observed"]
+            and snap["image_sha256"] == intent["sample"]
+            and q.client.project_id == intent["project"],
+            "原预测、自检项目或错误证据改变",
+        )
+    else:
+        normal = call(cli, "iterations")
+        require(
+            normal["settings"] == dict(auto_queue=False, auto_publish=False, threshold=10)
+            and not normal["jobs"],
+            "默认策略或隔离队列不正确",
+        )
+        for index in range(4):
+            raw, regions = fixture(index)
+            snap = call(cli, "recognize", files={"file": ("fixture.png", raw, "image/png")})
+            error = mismatch(snap, regions)
+            if error:
+                break
+        require(error, "自检图全部识别正确，未创建虚假错误任务")
+        intent = dict(
+            trial=index,
+            project=q.client.project_id,
+            request=snap["request_id"],
+            sample=snap["image_sha256"],
+            observed=error,
+            prediction_digest=digest(snap),
+            event=uuid.uuid4().hex,
+            defaults=normal["settings"],
+        )
+        freeze_json(intent_path, intent)
     uid = snap["image_sha256"]
-    assert snap["source"] == "synthetic_fixture" and not snap["training_eligible"]
+    require(
+        snap["source"] == "synthetic_fixture" and not snap["training_eligible"], "自检样图来源不符"
+    )
     print("observed", error, "index", index, flush=True)
     payload = dict(
         request_id=snap["request_id"],
-        event_id=uuid.uuid4().hex,
+        event_id=intent["event"],
         correct=False,
         error_type=error["error_type"],
         correction="合成自检：按布局生成器给出的原文重新核对",
     )
     ticket = call(cli, "feedback", payload)
-    require(ticket["state"] == "submitted" and ticket["task_id"], "未回流到隔离项目")
+    require(ticket["state"] in {"submitted", "reviewed"} and ticket["task_id"], "未回流到隔离项目")
     duplicate = call(cli, "feedback", payload)
     require(
         duplicate["duplicate"]
@@ -237,19 +274,20 @@ def route_fixture(cli, home, root, q):
         and duplicate["reports"] == 1,
         "重复上报未合单",
     )
-    client_data = call(
-        cli, "review/" + uid + "/next", dict(operator="fixture-review", mode="review")
-    )
-    body = dict(
-        uid=uid,
-        revision=client_data["task"]["revision"],
-        operator="fixture-review",
-        accept=True,
-        confirmed=True,
-        message="合成夹具按生成时布局回读，非成员复核",
-        regions=[asdict(replace(r, image_id=uid)) for r in regions],
-    )
-    call(cli, "review/" + uid + "/review", body)
+    if ticket["state"] == "submitted":
+        client_data = call(
+            cli, "review/" + uid + "/next", dict(operator="fixture-review", mode="review")
+        )
+        body = dict(
+            uid=uid,
+            revision=client_data["task"]["revision"],
+            operator="fixture-review",
+            accept=True,
+            confirmed=True,
+            message="合成夹具按生成时布局回读，非成员复核",
+            regions=[asdict(replace(r, image_id=uid)) for r in regions],
+        )
+        call(cli, "review/" + uid + "/review", body)
     current = call(cli, "queue/" + uid)["ticket"]
     require(current["state"] == "reviewed", "模拟复核失败")
     signed = call(
@@ -263,12 +301,14 @@ def route_fixture(cli, home, root, q):
         ),
     )
     # Demonstrate both the normal default 10 and a 1-product isolated queue. Neither can start the GPU.
-    normal = call(cli, "iterations")
+    policy = dict(auto_queue=True, threshold=1, auto_publish=False)
+    defaults = dict(auto_queue=False, auto_publish=False, threshold=10)
+    options = call(cli, "iterations")["settings"]
     require(
-        normal["settings"] == dict(auto_queue=False, auto_publish=False, threshold=10),
-        "默认策略不正确",
+        intent["defaults"] == defaults and options in (defaults, policy), "自检排队策略发生变化"
     )
-    call(cli, "iterations/settings", dict(auto_queue=True, threshold=1, auto_publish=False))
+    if options != policy:
+        call(cli, "iterations/settings", policy)
     for _ in range(2):
         call(cli, "annotations/sync", {})
     queue = call(cli, "iterations")

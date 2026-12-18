@@ -72,6 +72,7 @@ def test_iteration_uses_approved_parent_and_verified_delta_only(tmp_path, five):
             source_id="live-reviewed",
             image_id="extra",
             product_group="group2",
+            sha256="e" * 64,
             sanitized_sha256="f" * 64,
         ),
         approval={"decision": "approved"},

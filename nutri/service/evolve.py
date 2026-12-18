@@ -100,7 +100,7 @@ def check_union(old, added, isolated):
     rows = old + added
     if any(not r.approval or r.approval.get("decision") != "approved" for r in rows):
         raise ValueError("存在未获核准的记录")
-    for k in ("image_id", "product_group", "sanitized_sha256"):
+    for k in ("image_id", "product_group", "sha256", "sanitized_sha256"):
         if len({getattr(r.sample, k) for r in rows}) != len(rows):
             raise ValueError("父子版本存在重复商品或图片")
     return sorted(r.sample.image_id for r in rows)
@@ -164,31 +164,62 @@ def child_snapshot(it, job, parent, work, home):
         previous.append(Reviewed(s, regs, a))
     if [r.sample.image_id for r in previous] != manifest["ids"]:
         raise ValueError("父训练商品清单不符")
+    # Reopen only real feedback inherited from earlier live iterations. Original
+    # experiment labels stay frozen. The old version always retains its own files.
+    retained = []
+    inherited = []
+    revised = []
+    removed = []
+    for prior in previous:
+        if prior.sample.usage != "feedback":
+            retained.append(prior)
+            continue
+        if prior.sample.source_id != "live-reviewed":
+            raise ValueError("不能从合成训练集继承样本")
+        uid = prior.sample.image_id
+        current, label = it.inherited_review(uid, prior.sample.product_group)
+        inherited.append(current)
+        if current["revision"] < prior.approval["revision"]:
+            raise ValueError("继承修订号早于父版本")
+        if label is None:
+            removed.append(uid)
+            continue
+        (approved,) = verified_additions([(current, label)], isolated=False)
+        if current["revision"] == prior.approval["revision"]:
+            if approved.approval != prior.approval:
+                raise ValueError("同版本继承标注发生变化")
+        else:
+            revised.append(uid)
+        retained.append(approved)
     pairs = it.confirm(job["id"], with_results=True)
     added = verified_additions(pairs, isolated=it.isolated)
-    expected = check_union(previous, added, it.isolated)
+    expected = check_union(retained, added, it.isolated)
     if sorted(r.approval["review_id"] for r in added) != job["reviews"]:
         raise ValueError("新增集合与排队任务不一致")
-    for r in previous:
+    for r in retained:
         store_bytes(
             media_path(work, r.sample),
             (location / "images" / (r.sample.image_id + ".png")).read_bytes(),
         )
     for r in added:
         store_bytes(media_path(work, r.sample), it.queue.image_path(r.sample.image_id).read_bytes())
-    combined = previous + added
+    combined = retained + added
     snap = _write(parent["dataset"], combined, home=work, training=True)
     check = verify_snapshot(snap.root)
     if check["ids"] != expected or check["parent"] != parent["dataset"]:
         raise ValueError("子快照预算不一致")
     assets = verify_derivatives(snap.root, check, {r.sample.image_id: r for r in combined}, {})
     for key in manifest["files"]:
+        # Only removed images and the explicitly re-reviewed labels/crops can differ.
+        name = Path(key).stem.split("--", 1)[0]
+        if name in removed or (name in revised and not key.startswith("images/")):
+            continue
         if (
             key.startswith(("ocr/crops/", "images/", "labels/"))
             and check["files"].get(key) != manifest["files"][key]
         ):
             raise ValueError("增量收录改写了历史图像或标签")
-    return check, dict(
+    budget = dict(
         parent=manifest["version"],
         dataset=check["version"],
         assets=assets,
@@ -200,6 +231,9 @@ def child_snapshot(it, job, parent, work, home):
         approval_signatures=[r.approval["result_sha"] for r in added],
         isolated=it.isolated,
     )
+    if inherited:
+        budget.update(inherited=inherited, removed_ids=removed, revised_ids=revised)
+    return check, budget
 
 
 def validation_only(work, home, split):
@@ -301,11 +335,13 @@ def evolve(it, job):
         round=parent.get("round", 0),
         strategy="live",
     )
+    if budget.get("inherited"):
+        identity["inherited_digest"] = digest(budget["inherited"])
     freeze_json(work / "contract.json", dict(identity=identity, budget=budget))
     # Never keep the serving GPU holder open while the training job needs it.
     it.model.idle(0)
-    it.confirm(job["id"])
     it.transition(job["id"], "training", dataset=check["version"], budget=budget)
+    it.confirm(job["id"])
     if not (work / "trained.json").exists():
         execute(work, "train")
     c = read_card(read(work / "trained.json")["model"], work)
@@ -341,6 +377,7 @@ def evolve(it, job):
             gate["reasons"].append("相对服务中的 CPU 版本未获得有效提升")
             gate["passed"] = False
     if gate["passed"] and not it.isolated:
+        it.confirm(job["id"])
         materialize_candidate(work, home, c)
     result = it.finish(
         job["id"],
@@ -361,6 +398,7 @@ def evolve(it, job):
             and it.options()["auto_publish"]
             and it.model.deployment_id == active["id"]
         ):
-            installed = it.model.promote(c["id"], active["id"])
-            result = it.transition(job["id"], "published", installed=installed["id"])
+            it.model.promote(c["id"], active["id"])
+            it.reconcile_publications()
+            result = it.get(job["id"])
     return result

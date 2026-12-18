@@ -75,17 +75,18 @@ onUnmounted(()=>clearInterval(timer))
     <div class="stack">
       <section class="card block">
         <h2><Layers/>真实回流商品</h2>
-        <p class="muted">只接收复核版本与标注平台一致的新商品。已冻结商品、近重复图、演示图和未核准的建议都会排除。</p>
+        <p class="muted">创建任务时逐一回读已核准标注。保留商品、近重复图、演示图和自检图均不入库。</p>
+        <p v-if="data.platform_ready===false" class="warning" role="status">标注平台暂时无法核准。已保留本机记录，恢复后请刷新进度。</p>
         <article v-for="r in live" :key="r.uid" class="entry">
           <img :src="r.image" alt="已复核的商品"><div><b>回流任务 #{{r.task_id}} · 修订 {{r.revision-1}}</b>
             <input :aria-label="'商品编号 '+r.task_id" type="text" placeholder="条码，或组内唯一商品编号" maxlength="64" v-model.trim="product[r.uid]">
             <label><input type="checkbox" v-model="confirmed[r.uid]">已核实为新商品，并确认可用于本机训练</label></div>
-          <button class="secondary" :disabled="!!pending||!confirmed[r.uid]||!product[r.uid]" @click="register(r)">登记</button>
+          <button class="secondary" :disabled="!!pending||data.platform_ready===false||!confirmed[r.uid]||!product[r.uid]" @click="register(r)">登记</button>
         </article>
         <label class="choice" v-for="r in data.available" :key="r.review_id">
           <input type="checkbox" v-model="selected" :value="r.review_id"><span>任务 #{{r.task}} · 复核版本 {{r.approval}}</span><code>{{r.review_id.slice(0,12)}}</code>
         </label>
-        <div v-if="!live.length&&!data.available.length" class="emptyInbox"><ShieldCheck/>暂无可添加的真实反馈</div>
+        <div v-if="data.platform_ready!==false&&!live.length&&!data.available.length" class="emptyInbox"><ShieldCheck/>暂无可添加的真实反馈</div>
         <div class="actions"><small>已选 {{selected.length}} 款</small>
           <button class="primary" :disabled="!selected.length||!!pending" @click="enqueue">创建迭代任务<ChevronRight/></button>
         </div>
@@ -99,6 +100,8 @@ onUnmounted(()=>clearInterval(timer))
           <div v-for="s in j.progress" :key="s.component" class="step"><span>{{s.component==='det'?'检测':'识别'}}</span><progress :max="s.total" :value="s.step"/><code>{{s.step}} / {{s.total}}</code></div>
           <p v-if="j.reason" class="why">{{j.reason}}</p>
           <p v-if="j.result">验证 F1 {{f(j.result.metrics.field_f1)}} · 严重错误 {{j.result.metrics.serious}} 项 · P95 {{j.result.metrics.p95_ms.toFixed(1)}} ms</p>
+          <p v-if="j.installed">首次发布 {{j.installed}}。当前使用版本请查看模型部署页。</p>
+          <p v-if="j.budget?.revised_ids?.length||j.budget?.removed_ids?.length">继承样本中更新 {{j.budget.revised_ids.length}} 张，移除 {{j.budget.removed_ids.length}} 张。历史版本保留原标注。</p>
           <details v-if="j.budget"><summary>查看版本链</summary><code>父集 {{j.budget.parent}}</code><code>子集 {{j.dataset}}</code>
             <code v-if="j.trained">模型 {{j.trained}}</code><code v-for="r in j.reviews" :key="r">审核 {{r}}</code></details>
           <div class="actions"><button v-if="['queued','paused','invalid'].includes(j.state)" class="secondary" :disabled="!!pending" @click="cancel(j)">取消任务</button>

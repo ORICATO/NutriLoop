@@ -170,6 +170,7 @@ def reviewed_fixture(root, home, sel, smoke):
         root / "studio/local-instance", 8832, credentials=(auth["token"], auth["password"])
     ) as client:
         client.project_id = smoke["project"]
+        require(client.project_ready(), "独立标注项目未响应")
         q = FixtureQueue(root / "feedback", client, bytes.fromhex(auth["media"]), media_port=8833)
         it = Iterations(
             q, FixtureRecognizer(sel), root / "steps", Protection.frozen(home), isolated=True

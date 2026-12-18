@@ -76,12 +76,21 @@ class Studio:
         if not endpoint.startswith("/api/"):
             raise ValueError("公开 API 路径无效")
         r = self.http.request(
-            method, self.url + endpoint, timeout=(6, 75), allow_redirects=False, **options
+            method,
+            self.url + endpoint,
+            timeout=options.pop("timeout", (6, 75)),
+            allow_redirects=False,
+            **options,
         )
         if not 200 <= r.status_code < 300:
             # Bodies and URLs can contain private task data. Never print them to the console.
             raise RuntimeError(f"Label Studio {method} {endpoint} HTTP {r.status_code}")
         return r.json() if r.content else None
+
+    def project_ready(self):
+        """One short, authenticated check for a read-only UI refresh, without listing tasks."""
+        row = self.call("GET", f"/api/projects/{int(self.project_id)}/", timeout=(0.5, 1.0))
+        return row.get("id") == self.project_id
 
     def create_project(self, title):
         result = self.call("POST", "/api/projects/", json={"title": title, "label_config": CONFIG})

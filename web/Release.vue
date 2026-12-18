@@ -142,7 +142,9 @@ onMounted(load)
             <b>{{ ({initial:'初始部署',promote:'切换',rollback:'回滚'})[h.action] }} · {{byId.get(h.model).title}}</b><code>{{h.id}}</code></summary>
           <div class="records"><small>模型</small><code>{{h.model}}</code><small>训练数据</small><code>{{byId.get(h.model).dataset}}</code>
            <small>上一部署</small><code>{{h.previous||'—'}}</code><small>验证版本</small><code>{{byId.get(h.model).version}}</code>
-           <small>权重凭据</small><code>{{h.model_digest}}</code></div>
+           <small>模型记录摘要</small><code>{{h.model_digest}}</code>
+           <small>检测权重</small><code>{{byId.get(h.model).weights.det}}</code>
+           <small>识别权重</small><code>{{byId.get(h.model).weights.rec}}</code></div>
         </details>
       </section>
     </template>

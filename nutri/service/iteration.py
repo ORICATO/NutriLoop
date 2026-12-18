@@ -21,9 +21,11 @@ from nutri.data.intake import safe_id
 from nutri.data.inventory import describe
 from nutri.data.sources import product_hash
 from nutri.experiment.rounds import read
+from nutri.service.fixture_guard import reject_fixture
+from nutri.service.queue import TEMPORARY
 from nutri.studio.client import annotation_hash, digest
 from nutri.studio.reference import now
-from scripts.assets import HOME
+from scripts.assets import HOME, ROOT, sha
 
 FINAL = ("rejected", "candidate", "published")
 DEFAULTS = dict(auto_queue=False, threshold=10, auto_publish=False)
@@ -37,7 +39,7 @@ class Protection:
 
     @classmethod
     def frozen(cls, home=HOME):
-        # Read only the 240 partition identities, never the test images or annotations.
+        # Only identity metadata and fingerprints are read, never test images/answers.
         frozen = home / "m2/private/frozen"
         meta = check_frozen(frozen, verify_files=False)
         rows = [
@@ -48,17 +50,43 @@ class Protection:
         ids = {r["image_id"] for r in rows}
         if len(ids) != meta["groups"]:
             raise ValueError("保留分区身份不完整")
-        by_id = {
-            r["uid"]: int(r["phash"], 16)
-            for r in read(home / "audit/inventory.json")
-            if r["uid"] in ids
-        }
-        if set(by_id) != ids:
-            raise ValueError("封存样本缺少近重复指纹")
+        inventory = home / "audit/inventory.json"
+        official = ROOT / "evidence/m1/official-exclusions.json"
+        if (
+            sha(inventory) != "c9459e5b2da12a6bc77f4c9cc92e5e17b9f65a275a50578affd56f2e56037f32"
+            or sha(official) != "44d1d1868582fcc521c5206e0162b4910539cbf8d9454b87790e75305c39994d"
+        ):
+            raise ValueError("M1 商品与排除清单发生变化，需核对后再登记")
+        return cls.from_inventory(rows, read(inventory), set(read(official)["blocked_sha256"]))
+
+    @classmethod
+    def from_inventory(cls, rows, inventory, official):
+        """Include every member of a reserved component, including transitive matches."""
+        by_id = {r["uid"]: r for r in inventory}
+        if len(by_id) != len(inventory) or any(
+            (item := by_id.get(r["image_id"])) is None
+            or any(
+                item[k] != r[k]
+                for k in ("product_group", "sha256", "pixel_sha256", "duplicate_group")
+            )
+            for r in rows
+        ):
+            raise ValueError("冻结代表图和原商品清单不一致")
+        groups = {r["duplicate_group"] for r in rows}
+        groups.update(
+            r["duplicate_group"]
+            for r in inventory
+            if r.get("official_holdout")
+            or r.get("quarantined")
+            or r.get("audit_viewed")
+            or product_hash(r["product_group"]) in official
+        )
+        guard = [r for r in inventory if r["duplicate_group"] in groups]
         return cls(
-            {product_hash(r["product_group"]) for r in rows},
-            {r[k] for r in rows for k in ("sha256", "pixel_sha256", "sanitized_sha256")},
-            set(by_id.values()),
+            {product_hash(r["product_group"]) for r in guard} | set(official),
+            {r[k] for r in guard for k in ("sha256", "pixel_sha256")}
+            | {r["sanitized_sha256"] for r in rows},
+            {int(r["phash"], 16) for r in guard},
         )
 
     def check(self, group, uid, raw_digest, info):
@@ -94,6 +122,28 @@ class Iterations:
                 CREATE TABLE IF NOT EXISTS journal(seq INTEGER PRIMARY KEY, job TEXT,state TEXT,entry TEXT);
             """)
             conn.execute("INSERT OR IGNORE INTO settings VALUES(1,?)", (encode(DEFAULTS),))
+        self.reconcile_publications()
+
+    def reconcile_publications(self):
+        """The deployment log is authoritative, even if the app stopped before updating jobs."""
+        if self.isolated or not hasattr(self.model, "catalog"):
+            return
+        history = self.model.catalog()["history"]
+        first = {}
+        for op in history:
+            if op["action"] == "promote" and op["gate"]["passed"]:
+                first.setdefault(op["model"], op["id"])
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            for row in db.execute("SELECT payload FROM jobs").fetchall():
+                j = json.loads(row[0])
+                if j["state"] != "candidate" or j["isolated"]:
+                    continue
+                outcome = j["result"]
+                deployed = first.get(j.get("trained"))
+                if deployed and outcome["model"] == j["trained"] and outcome["gate"]["passed"]:
+                    j.update(state="published", installed=deployed)
+                    self._save(db, j)
 
     @contextmanager
     def db(self):
@@ -167,6 +217,8 @@ class Iterations:
         ):
             raise ValueError("标注平台没有对应的有效核准记录")
         info = describe(self.queue.image_path(uid).read_bytes())
+        if not self.isolated:
+            reject_fixture(snap["original_digest"], info["pixel_sha256"], info["phash"])
         self.protected.check(product, uid, snap["original_digest"], info)
         proof = dict(
             uid=uid,
@@ -218,6 +270,8 @@ class Iterations:
                             raise ValueError("已登记、已入库或已有任务占用该图")
                     elif (
                         existing["product"] == group
+                        or json.loads(existing["proof"])["original_digest"]
+                        == info["original_digest"]
                         or (int(existing["phash"], 16) ^ int(info["phash"], 16)).bit_count() <= 6
                     ):
                         raise ValueError("已登记同一商品或近重复图片")
@@ -228,20 +282,44 @@ class Iterations:
                 )
         return info
 
-    def available(self):
+    def _free(self):
         with self.db() as db:
-            records = db.execute(
+            return db.execute(
                 "SELECT * FROM reviews WHERE job IS NULL AND consumed=0 ORDER BY rowid"
             ).fetchall()
+
+    def availability(self):
+        """Read jobs locally during an outage. Only writers can authorize training.
+
+        Polling performs at most one short project probe, never one network call per
+        task under the feedback mutex. Building a job still verifies each remote result.
+        """
+        records = self._free()
+        if not records:
+            return [], True
+        try:
+            if not hasattr(self.queue.client, "project_ready"):
+                return self.available(), True
+            if not self.queue.client.project_ready():
+                return [], False
+        except TEMPORARY:
+            return [], False
         ready = []
-        with self.queue.mu:
-            for r in records:
-                try:
-                    info, _ = self._verified(r["uid"], r["revision"], r["product"])
-                    if info == json.loads(r["proof"]):
-                        ready.append(info)
-                except ValueError:
-                    continue
+        for r in records:
+            ticket = self.queue.ticket(r["uid"])
+            if ticket["state"] == "reviewed" and ticket["revision"] == r["revision"]:
+                ready.append(json.loads(r["proof"]))
+        return ready, True
+
+    def available(self):
+        ready = []
+        for r in self._free():
+            try:
+                info, _ = self._verified(r["uid"], r["revision"], r["product"])
+                if info == json.loads(r["proof"]):
+                    ready.append(info)
+            except ValueError:
+                continue
         return ready
 
     def ingested(self):
@@ -366,6 +444,44 @@ class Iterations:
                 )
         return key
 
+    def inherited_review(self, uid, product):
+        """Read the current decision for a previously ingested product. Never rewrite its old proof."""
+        with self.db() as db:
+            prior = db.execute(
+                "SELECT proof,revision FROM reviews WHERE uid=? AND product=? AND consumed=1",
+                (uid, product),
+            ).fetchone()
+        if self.isolated or not prior:
+            raise ValueError("父版本回流商品缺少真实入库凭据")
+        data = self.queue.details(uid)
+        t = data["ticket"]
+        rev = t["revision"]
+        if rev < prior["revision"] or not data["history"]:
+            raise ValueError("继承商品的复核版本异常")
+        if t["state"] == "excluded":
+            last = data["history"][-1]
+            if not (
+                last["actor"] == "01"
+                and last["outcome"] == "excluded"
+                and last["revision"] + 1 == rev
+                and t["reports"] == last["reports"]
+                and rev > prior["revision"]
+            ):
+                raise ValueError("继承商品没有有效的排除决定")
+            return dict(
+                uid=uid, product=product, revision=rev, excluded=True, decision=digest(last)
+            ), None
+        if t["state"] != "reviewed":
+            raise ValueError("父版本回流商品有新反馈，请先核准或排除后再建任务")
+        info, label = self._verified(uid, rev, product)
+        saved = json.loads(prior["proof"])
+        if (rev == prior["revision"] and info != saved) or any(
+            info[k] != saved[k]
+            for k in ("task", "project", "snapshot", "original_digest", "pixel_digest", "product")
+        ):
+            raise ValueError("继承商品或原始核准记录不匹配")
+        return info, label
+
     def confirm(self, key, *, with_results=False):
         job = self.get(key)
         result = []
@@ -382,6 +498,10 @@ class Iterations:
                 result.append((record, label))
         if digest([v[0] for v in result]) != job["receipt"]:
             raise ValueError("任务绑定的输入发生变化")
+        for saved in job.get("budget", {}).get("inherited", []):
+            latest, _ = self.inherited_review(saved["uid"], saved["product"])
+            if latest != saved:
+                raise ValueError("训练期间父集商品的核准决定有变更，请重新建任务")
         return result if with_results else [v[0] for v in result]
 
     def on_sync(self):

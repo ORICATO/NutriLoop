@@ -1,0 +1,30 @@
+[
+  {
+    "index": 0,
+    "file": "4eca0a1d319ddecb9683d6cdcd298c6d5e666e5a5bd15bf45af85a2d82d50340",
+    "png": "2e4439d2ad67bfb186e4817cfe9cbcd917c8d26c379626b92c8f17920896f0c9",
+    "pixels": "dc9ac323448588519f165f4f42c5be383f6f373f0acd66b5d8d8eb96dcf9edeb",
+    "phash": "8b67691c2d6e942b"
+  },
+  {
+    "index": 1,
+    "file": "a25b7f60901880754ba6c68c31de925380f0aabd12b2af28a5d3fc59c7e54314",
+    "png": "6fa267d3f16607c31fd8e4c4458a5b5173fc89d2c5018c8a839cd6852c92622e",
+    "pixels": "e8240eecc0acde3b6e7645f3a7f524b6220505686139ddf78f4e46f89e1d7db6",
+    "phash": "8b67691c2d6e942b"
+  },
+  {
+    "index": 2,
+    "file": "a268a9f44cb1868a9fcccf1ead33a35c4c9af45e53d7db5a7912446b4cc03496",
+    "png": "f73e74c7112e8fbb1c989ffcce3f31e3587b02291cac66c0233362945bcad8e9",
+    "pixels": "045bda800cbe807a19ac50f09b584ea999e2ff74b6261a93cfd070bb6de992ea",
+    "phash": "0a67691c3d6db42b"
+  },
+  {
+    "index": 3,
+    "file": "ad2bc4576363928c49012fea091ef3379a1ed3a58eafd105c0ae510be4d953ab",
+    "png": "84853801fe2d1d1b856bde1c78b777a4db7bc8c6e8eda86d04128fd159e6ca50",
+    "pixels": "ee7046d89c9ed7f862edbb115691b13d04608bd53dcc49437f2d278d0929315a",
+    "phash": "0b67691c2c6f946b"
+  }
+]

@@ -19,8 +19,10 @@ from PIL import Image, UnidentifiedImageError
 
 from nutri.data.freeze import part
 from nutri.data.intake import clean_picture
+from nutri.data.inventory import perceptual_hash
 from nutri.fields.types import NUTRIENTS
 from nutri.screen.app import local_only
+from nutri.service.fixture_guard import reject_fixture
 from nutri.service.queue import TEMPORARY
 from nutri.studio.cold_ui import review_script
 from scripts.assets import HOME, ROOT
@@ -176,7 +178,10 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
             try:
                 if rollback:
                     return model.rollback(body["expected_id"])
-                return model.promote(body["model_id"], body["expected_id"])
+                installed = model.promote(body["model_id"], body["expected_id"])
+                if iterations is not None:
+                    iterations.reconcile_publications()
+                return installed
             except Conflict as exc:
                 raise HTTPException(409, str(exc)) from None
             except (OSError, TimeoutError, RuntimeError):
@@ -234,6 +239,19 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
                 picture = clean_picture(content)
                 sig = hashlib.sha256(f"{picture.width}x{picture.height}:RGB:".encode())
                 sig.update(picture.tobytes())
+                # Check the unobscured image, otherwise a client mask could hide the match.
+                if not (
+                    source == "synthetic_fixture" and iterations is not None and iterations.isolated
+                ):
+                    fingerprint = perceptual_hash(picture)
+                    reject_fixture(original, sig.hexdigest(), fingerprint)
+                    if source == "live_unverified" and iterations is not None:
+                        iterations.protected.check(
+                            None,
+                            original,
+                            original,
+                            dict(pixel_sha256=sig.hexdigest(), sha256=original, phash=fingerprint),
+                        )
                 if sig.hexdigest() in blocked:
                     raise ValueError("该图像与保留的实验样本相同")
                 if regions:
@@ -341,9 +359,11 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
 
         @app.get("/api/iterations")
         def jobs():
+            available, ready = iterations.availability()
             return dict(
                 jobs=iterations.list(),
-                available=iterations.available(),
+                available=available,
+                platform_ready=ready,
                 settings=iterations.options(),
                 ingested=iterations.ingested(),
                 rehearsal=iterations.rehearsal,
@@ -359,13 +379,19 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
         def register(body: dict):
             if set(body) != {"uid", "revision", "product", "confirmed"}:
                 raise ValueError("请提交商品与当前复核版本")
-            return iterations.register(**body)
+            try:
+                return iterations.register(**body)
+            except TEMPORARY:
+                raise HTTPException(503, "暂时无法核对标注平台，恢复后请重试登记") from None
 
         @app.post("/api/iterations")
         def enqueue(body: dict):
             if "review_ids" not in body or set(body) - {"review_ids", "auto_publish"}:
                 raise ValueError("只能引用核准记录")
-            return iterations.get(iterations.start_iteration(**body))
+            try:
+                return iterations.get(iterations.start_iteration(**body))
+            except TEMPORARY:
+                raise HTTPException(503, "标注平台暂不可用，未核准的任务不会启动") from None
 
         @app.get("/api/iterations/{key}")
         def progress(key: str):

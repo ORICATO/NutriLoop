@@ -51,6 +51,14 @@ COMMON = dict(
 )
 
 
+def perceptual_hash(im):
+    """Use the same upright, decoded pixels for intake checks and the offline inventory."""
+    g = im.convert("L").resize((32, 32), Image.Resampling.LANCZOS)
+    dct = cv2.dct(np.asarray(g, dtype=np.float32))[:8, :8].copy()
+    dct[0, 0] = 0
+    return np.packbits(dct > np.median(dct)).tobytes().hex()
+
+
 def describe(raw):
     """Match renamed files, exact decoded RGB, and 64-bit pHash (screening only)."""
     with Image.open(io.BytesIO(raw)) as image:
@@ -59,10 +67,7 @@ def describe(raw):
         im = ImageOps.exif_transpose(image).convert("RGB")
         digest = hashlib.sha256(f"{im.width}x{im.height}:RGB:".encode())
         digest.update(im.tobytes())
-        g = im.convert("L").resize((32, 32), Image.Resampling.LANCZOS)
-        dct = cv2.dct(np.asarray(g, dtype=np.float32))[:8, :8].copy()
-        dct[0, 0] = 0
-        fingerprint = np.packbits(dct > np.median(dct)).tobytes().hex()
+        fingerprint = perceptual_hash(im)
         return dict(
             sha256=hashlib.sha256(raw).hexdigest(),
             pixel_sha256=digest.hexdigest(),
