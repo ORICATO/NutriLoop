@@ -30,6 +30,7 @@ from scripts.assets import HOME, ROOT, sha
 from scripts.audit_m5 import audit as audit_decision
 from scripts.bundle_contract import require
 from scripts.m7_desk import DeliveryRegistry
+from scripts.m8_groups import factors, group_guard, groups
 from scripts.m8_intake import SCOPE, load_intake, supplements
 from scripts.m8_validation import assess, guard
 
@@ -99,11 +100,35 @@ def additional_guard(gate, verdict):
     )
 
 
+def check_candidate_groups(proof):
+    """A stored flag alone cannot substitute for the paired group counts."""
+    return bool(
+        proof
+        and proof.get("checks", {}).get("passed") is True
+        and proof["checks"] == group_guard(proof["previous"], proof["score"])
+    )
+
+
 def score_job(gate, parent, record, location):
     """Never promote on a v1-only gain. Only current validation is consulted."""
+    from nutri.train.pair import read_card
+
     images, refs, version = validation_reference(HOME)
     require(version == record["version"] == parent["version"], "训练任务的验证版本不符")
     data = read(location / "predictions.json")
+    card = read_card(parent["id"], HOME)
+    prior = HOME / "runs/m3" / card["binding"] / "validation"
+    require(
+        sha(prior / "predictions.json")
+        == read(prior / "metrics.json")["outputs_sha256"]
+        and sha(location / "predictions.json") == record["outputs_sha256"],
+        "分组比较的预测摘要不符",
+    )
+    past = read(prior / "predictions.json")
+    strata = factors(HOME)
+    old_groups = groups(past, refs, strata)["full"]
+    new_groups = groups(data, refs, strata)["full"]
+    group_verdict = group_guard(old_groups, new_groups)
     scores = assess(data, refs, ("full",))["full"]
     overhead = []
     for row in data.values():
@@ -116,20 +141,19 @@ def score_job(gate, parent, record, location):
             base["ablation"]["full"], p95_ms=base["gpu"]["timing"]["full"]["p95_ms"]
         )
     else:
-        from nutri.train.pair import read_card
-
-        card = read_card(parent["id"], HOME)
-        past = read(HOME / "runs/m3" / card["binding"] / "validation/predictions.json")
         previous = assess(past, refs, ("full",))["full"]
         previous["p95_ms"] = float(
             np.percentile([render(p)["elapsed_ms"] for p in past.values()], 95)
         )
     verdict = guard(previous, scores)
-    return additional_guard(gate, verdict), dict(
+    return additional_guard(additional_guard(gate, verdict), group_verdict), dict(
         structured=dict(
             score=scores,
             previous=previous,
             checks=verdict,
+            conditions=dict(
+                previous=old_groups, score=new_groups, checks=group_verdict
+            ),
             parser=VERSION,
             source=sha(BENCH),
         )
@@ -167,7 +191,8 @@ class ResearchRegistry(DeliveryRegistry):
             and x["source"] == sha(BENCH)
             and x["parser"] == VERSION
             and x["checks"] == guard(x["previous"], x["score"])
-            and x["checks"]["passed"],
+            and x["checks"]["passed"]
+            and check_candidate_groups(x.get("conditions")),
             "缺少 M8 新解析守门依据",
         )
         entry = super().add_candidate(key, parent, job_id)
