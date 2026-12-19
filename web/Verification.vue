@@ -4,13 +4,18 @@ import {ArrowRight,Clock3,Database,Download,ZoomIn,ArrowUpRight,Scale,Gauge} fro
 import {conditionName} from './decisions.mjs'
 import {pct,pp,verifiedStudy,scopeRows} from './verification.mjs'
 
-const sources=import.meta.glob('../evidence/m8/{validation,groups,independent,controls,fallback,trace}.json',{import:'default'})
+const sources=import.meta.glob('../evidence/m8/{validation,groups,independent,controls,fallback,trace,exploration}.json',{import:'default'})
 const record=ref(null),error=ref(''),scope=ref('validation')
 const rows=computed(()=>record.value?scopeRows(record.value,scope.value):null)
 const external=computed(()=>scope.value==='external')
 const human=computed(()=>record.value?.independent?.human)
 const t=computed(()=>human.value?.timing)
 const ctrl=computed(()=>record.value?.controls)
+const exploration=computed(()=>record.value?.exploration)
+const strategies={A:'随机',B:'反馈优先',C:'随机补位',D:'兼顾覆盖'}
+function strategyMean(key,field){
+  return [17,43,89].reduce((sum,s)=>sum+exploration.value.records[key+s][field],0)/3
+}
 const hardware=computed(()=>record.value?.fallback)
 const measureLabels={baseline:'原版解析',quality:'先筛候选',deskew:'筛选与校斜',ordered:'筛选与全表配行',full:'筛选、校斜与配行'}
 const scopeName={validation:'开发验证 · 30 款',external:'独立核验 · 4 款'}
@@ -43,7 +48,7 @@ onMounted(async()=>{
 <template>
 <section class="verification">
   <div class="pagehead">
-    <div><h1>整改验证</h1><p>R1-B17 · YOLO 与 PaddleOCR 保持不变，只比较同一张图如何配行和读数。</p></div>
+    <div><h1>整改验证</h1><p>主对照固定 R1-B17 的检测框与文字，比较同一张图的配行和读数结果。</p></div>
     <button class="secondary" v-if="record" @click="download"><Download/>导出核验数据</button>
   </div>
   <p v-if="error" class="warning">{{error}}</p>
@@ -65,6 +70,7 @@ onMounted(async()=>{
           <div class="numbers head"><span>共 {{rows.full.reference_fields}} 个字段</span><span>原版</span><span>新版</span></div>
           <div v-for="line in compare" :key="line[0]" class="numbers"><span>{{line[0]}}</span><span>{{line[1]}}</span><strong>{{line[2]}}</strong></div>
         </div>
+        <p v-if="external&&rows.full.fp" class="risk">新版仍有 {{rows.full.fp}} 项错误放行，含 {{rows.full.decimal}} 项小数点数量级错误。请逐项核对原文。</p>
       </article>
       <article class="card">
         <div class="sectionline"><h2>不同拍摄条件下的表现</h2><div class="legend"><i></i>原版<i></i>新版</div></div>
@@ -118,6 +124,17 @@ onMounted(async()=>{
       </table></div>
       <p>以上只比较原版解析，三个种子取平均，差值单位为百分点。按验证商品配对重抽，不能代表不同训练种子的全部波动。反馈来自原 AI 粗审。</p>
     </article>
+    <article v-if="exploration" class="card">
+      <h2><Database/>多选不同商品是否有帮助</h2>
+      <p>每份名单均为 20 款，三种种子按商品去重。C、D 各保留 16 款反馈优先商品，另外 4 款来自同层的原随机名单。D 在补位时优先覆盖更多不同商品。</p>
+      <div class="scroll"><table><thead><tr><th>策略</th><th>第 1 轮</th><th>第 2 轮</th><th>第 3 轮</th><th>原解析 F1</th><th>新版 F1</th></tr></thead>
+        <tbody><tr v-for="(title,k) in strategies" :key="k">
+          <th>{{k}} · {{title}}</th><td v-for="(n,i) in exploration.sizes" :key="i">{{n[k]}} 款</td>
+          <td>{{pct(strategyMean(k,'field_f1'))}}</td><td>{{pct(strategyMean(k,'full_f1'))}}</td>
+        </tr></tbody>
+      </table></div>
+      <p>原解析下 C−B 为 {{pp(exploration.deltas.C_minus_B.baseline.mean_pp)}} 个百分点，D−C 为 {{pp(exploration.deltas.D_minus_C.baseline.mean_pp)}} 个百分点。D 使用跨种子信息，各份名单相互关联。</p>
+    </article>
     <article v-if="hardware" class="card">
       <h2><Gauge/>本机性能复测</h2>
       <p>计时从读图到完成新版解析。每种配置正逆序各 30 次，预热和首次请求单列。</p>
@@ -165,6 +182,9 @@ onMounted(async()=>{
 .verification th:first-child{text-align:left}.verification th{font-weight:550}
 .verification thead th{font-size:13px;color:#516a64;background:#f0f6f3}
 .verification summary{cursor:pointer;color:var(--green);font-weight:600;margin-top:16px;font-size:14px}
+.verification article>p.risk{color:#864607;background:#fff3df;border-radius:7px;padding:8px 10px;font-size:13px}
+.verification .legend{padding:0;border:0;min-height:0}
+@media print{.verification button,.mast,.v2banner{display:none}.verification article{break-inside:avoid}.verification .scroll{overflow:visible}.verification table{white-space:normal}}
 .verification details p{font-size:13px;margin-top:9px;line-height:1.65;color:var(--muted)}.foot{font-size:12px}
 @media(max-width:900px){.two{display:block}.verification article{padding:18px}.verification .top small{font-size:12px}}
 @media(max-width:530px){.verification article{padding:15px}.choice button{font-size:13px;padding:9px 10px}.big{font-size:27px;gap:12px}.group{grid-template-columns:93px 1fr}.verification th,.verification td{padding:9px;font-size:13px}.verification h2{font-size:16px}.verification small,.verification article>p{font-size:13px}.verification .delta{padding:5px 6px;font-size:12px}}

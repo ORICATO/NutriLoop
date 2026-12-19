@@ -32,3 +32,25 @@ test('an incomplete or out-of-scope batch is never counted as independent eviden
     assert.throws(()=>verifiedStudy({validation,groups,independent:{...independent,...change}}))
   assert.throws(()=>verifiedStudy({validation,groups,controls:{scope:'test'}}))
 })
+
+
+test('do not credit unknown promotion or attach an exploration run to a different cohort',()=>{
+  const exploration={validation:validation.version,scope:'retrospective_validation_only',
+    per_draw:20,exploration:4,no_test_inference:true,no_release_decision:true,strata_preserved:true,
+    sizes:[1,2,3].map(()=>({A:36,B:24,C:26,D:31})),records:Object.fromEntries('ABCD'.split('').flatMap(a=>[17,43,89].map(s=>[a+s,{full_f1:.85,field_f1:.7}])) )}
+  verifiedStudy({validation,groups,exploration})
+  assert.throws(()=>verifiedStudy({validation,groups,exploration:{...exploration,validation:'different'}}))
+  assert.throws(()=>verifiedStudy({validation,groups,exploration:{...exploration,per_draw:24}}))
+  assert.throws(()=>verifiedStudy({validation,groups,exploration:{...exploration,no_release_decision:false}}))
+  assert.throws(()=>verifiedStudy({validation,groups,exploration:{...exploration,sizes:[{D:2,C:30}]}}))
+})
+test('all packaged summaries share the same validation contract',()=>{
+  const data={validation,groups,independent:nameWhenPresent('independent'),trace:nameWhenPresent('trace'),
+      controls:nameWhenPresent('controls'),fallback:nameWhenPresent('fallback'),exploration:nameWhenPresent('exploration')}
+  function nameWhenPresent(name){
+    try{return readFileSync(new URL('../evidence/m8/'+name+'.json',import.meta.url),'utf8')}
+    catch(e){if(e.code==='ENOENT')return undefined;throw e}
+  }
+  for(const k of Object.keys(data))if(typeof data[k]==='string')data[k]=JSON.parse(data[k])
+  verifiedStudy(data)
+})

@@ -25,6 +25,11 @@ export function verifiedStudy(data){
      &&Object.keys(c.records).length===18&&Object.values(c.records).every(x=>x.validation===v.version))
   if(b)ensure(b.parent===v.model&&b.parser===v.parser&&b.version===v.version&&b.locked_inference===false)
   if(t)ensure(t.validation===v.version&&t.parent_model===v.model&&t.source==='local_human_feedback')
+  const e=data.exploration
+  if(e)ensure(e.scope==='retrospective_validation_only'&&e.validation===v.version
+    &&e.per_draw===20&&e.exploration===4&&e.no_test_inference&&e.no_release_decision&&e.strata_preserved
+    &&e.sizes.length===3&&e.sizes.every(s=>s.D>=s.C&&Object.values(s).every(n=>n>=20&&n<=40))
+    &&['A','B','C','D'].every(a=>[17,43,89].every(seed=>Number.isFinite(e.records[a+seed]?.field_f1))))
   return data
 }
 export function scopeRows(data,scope){
