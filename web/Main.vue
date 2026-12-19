@@ -12,6 +12,8 @@ import Ledger from './Ledger.vue'
 
 import RowEvidence from './RowEvidence.vue'
 import ResolutionPanel from './ResolutionPanel.vue'
+import Verification from './Verification.vue'
+import {ChartSpline} from 'lucide-vue-next'
 import ReportDialog from './ReportDialog.vue'
 import {labels,kinds,explainRow,fieldForBox,reasons,preview,latestFor} from './decisions.mjs'
 const states={pending:'等待同步',submitted:'待复核',reviewed:'已复核',excluded:'已排除'}
@@ -56,7 +58,10 @@ async function openTrace(q){
   if(chain.value?.input===q.uid){chain.value=null;correctionLog.value=null;traceRun++;return}
   try{await fetchTrace(q.uid)}catch(e){fail(e)}
 }
-const navigation=computed(()=>status.value.ledger_available?[...pages,{id:'ledger',name:'进化账本',icon:Database}]:pages)
+const navigation=computed(()=>[
+  ...pages,...(status.value.optimization?[{id:'revision',name:'整改验证',icon:ChartSpline}]:[]),
+  ...(status.value.ledger_available?[{id:'ledger',name:'进化账本',icon:Database}]:[])
+])
 const page=ref('scan'),localFile=ref(null),url=ref(''),upload=ref(null),selected=ref(''),masks=ref([]),masking=ref(false)
 const result=ref(null),fieldKey=ref('energy'),boxId=ref(''),scope=ref(''),queue=ref([]),recent=ref([]),rightChoice=ref(''),leftChoice=ref(''),diff=ref(null)
 const form=ref(null),feedback=ref(null),sending=ref(false),exporting=ref(false)
@@ -198,7 +203,7 @@ async function setup(){
     const previous=recent.value.find(r=>r.source==='demo'&&r.deployment_id===status.value.deployment_id)
     const replay=new URLSearchParams(location.search).get("request")
     if(replay&&/^[a-f0-9]{32}$/.test(replay))await openRecord(replay)
-    else if(["queue","timing","models","iterations",...(status.value.ledger_available?["ledger"]:[])].includes(new URLSearchParams(location.search).get("tab"))){
+    else if(["iterations",...navigation.value.map(p=>p.id)].includes(new URLSearchParams(location.search).get("tab"))){
       if(previous)apply(await api("requests/"+previous.request_id))
       else if(status.value.demos.length)pick(status.value.demos[0])
       go(new URLSearchParams(location.search).get("tab"))
@@ -369,6 +374,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
     </div>
   </section>
   <Timing v-if="page==='timing'"/>
+  <Verification v-if="page==='revision'&&status.optimization"/>
   <Ledger v-if="page==='ledger'&&status.ledger_available"/>
   <Iteration v-if="page==='iterations'" @back="go('queue')" @changed="refreshStatus()" @models="go('models')"/>
   <Release v-if="page==='models'&&status.metrics.title" @updated="refreshStatus"/>
