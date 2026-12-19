@@ -11,6 +11,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from decimal import Decimal
 
+from nutri.fields.layout import geometry, match_ordered
 from nutri.fields.parse import (
     ALLOWED,
     NAMES,
@@ -42,7 +43,15 @@ class Match:
 
 
 def number_ok(r):
-    return parse_amount(r.text) if r.readability == "readable" else None
+    if r.readability != "readable" or separated_digits(r.text):
+        return None
+    token = compact(r.text)
+    if token.endswith(("以下", "以上")):
+        value = parse_amount(token[:-2])
+        if value and value[0] == "=" and token[:1].isdecimal():
+            return ("≤" if token.endswith("以下") else "≥", value[1], value[2])
+        return None
+    return parse_amount(r.text)
 
 
 def percent(r):
@@ -99,6 +108,26 @@ def duplicates(a, b):
 
 def canonical(r):
     normalized = compact(r.text)
+    if r.kind == "name":
+        # Match the entire token. Prefix matching would turn 饱和脂肪 into 脂肪.
+        for word, key in [*NAMES.items(), ("碳水化物", "carbohydrate")]:
+            if not normalized.startswith(word):
+                continue
+            suffix = normalized[len(word) :].casefold()
+            if not suffix:
+                return key
+            english = {
+                "protein": {"protein"},
+                "fat": {"fat"},
+                "energy": {"energy"},
+                "sodium": {"sodium"},
+                "carbohydrate": {"carbohydrate", "carbohydrates"},
+            }[key]
+            units = {u.lower() for u in ALLOWED[key]}
+            if suffix.lstrip("/") in english or suffix in {
+                "(" + u + ")" for u in units
+            }:
+                return key
     return NAMES.get(normalized, normalized.casefold())
 
 
@@ -220,9 +249,9 @@ def emit(uid, key, n, am, pc, h, basis, table, regions, out):
             issues.append("wrong_unit")
         elif not reliable(qty):
             issues.append("low_confidence")
-        elif not h or conflict(n, qty, h):
+        elif h and conflict(n, qty, h):
             issues.append("row_conflict")
-        elif qty.x <= n.x or abs(qty.x - h.x) > 0.60 * max(qty.width, h.width):
+        elif h and (qty.x <= n.x or abs(qty.x - h.x) > 0.60 * max(qty.width, h.width)):
             issues.append("amount_column")
         elif not issues:
             op, value, unit = parsed
@@ -273,9 +302,91 @@ def emit(uid, key, n, am, pc, h, basis, table, regions, out):
     )
 
 
-def resolve(regions, *, mode="quality", raw=()):
+def layout_problem(table, heads, cells, raw):
+    if len(heads) > 1:
+        return "ambiguous_layout"
+    # V1 keeps one table and one header for display. Also inspect high-confidence
+    # alternatives that survived the detector, without treating nested passes as new tables.
+    for det in raw:
+        if det["kind"] not in (0, 1) or det["confidence"] < 0.5:
+            continue
+        other = Region(
+            table.image_id,
+            "alt",
+            "table" if det["kind"] == 0 else "basis",
+            tuple(det["box"]),
+        )
+        if det["kind"] == 0 and containment(table, other) < 0.35:
+            return "ambiguous_table"
+        if (
+            det["kind"] == 1
+            and heads
+            and in_table(other, table)
+            and abs(other.x - heads[0].x) > 0.16 * table.width
+            and containment(heads[0], other) < 0.2
+        ):
+            return "ambiguous_layout"
+    split_rows = set()
+    for c in cells:
+        if not reliable(c):
+            continue
+        for b in cells:
+            if (
+                b.x - c.x > 0.17 * table.width
+                and abs(c.y - b.y) < 0.45 * min(c.height, b.height)
+                and reliable(b)
+            ):
+                split_rows.add(c.region_id)
+    if len(split_rows) >= 2:
+        return "ambiguous_layout"
+
+
+def extras(names, am, pc, h, basis):
+    """Additional rows are separate evidence. Missing printed NRV is not zero."""
+    for n in names:
+        if canonical(n) in NUTRIENTS or not reliable(n):
+            continue
+        label = compact(n.text).lstrip("—–-・·")
+        if not label or not re.search(r"[\u4e00-\u9fff]", label):
+            continue
+        qa, pr = am[n.region_id], pc[n.region_id]
+        a, p = qa.region, pr.region
+        qty = number_ok(a) if a and reliable(a) and not conflict(n, a, h) else None
+        nr = (
+            percent(p)
+            if p
+            and reliable(p)
+            and not conflict(n, p, h)
+            and p.x > max(h.x, a.x if a else n.x)
+            else None
+        )
+        yield dict(
+            label=label,
+            raw_text={
+                k: r.text
+                for k, r in (("name", n), ("amount", a), ("reference", p))
+                if r
+            },
+            evidence={
+                k: r.region_id
+                for k, r in (("name", n), ("amount", a), ("reference", p))
+                if r
+            },
+            status="ok" if qty else ("review" if a else qa.status),
+            reference_status="ok" if nr is not None else ("review" if p else pr.status),
+            operator=qty[0] if qty else None,
+            value=str(qty[1]) if qty else None,
+            unit=qty[2] if qty else None,
+            nrv_percent=str(nr) if nr is not None else None,
+        )
+
+
+MODES = ("baseline", "quality", "deskew", "ordered", "full")
+
+
+def resolve(regions, *, mode="full", raw=()):
     """Return the original five core fields plus traceable alternatives."""
-    if mode not in ("baseline", "quality"):
+    if mode not in MODES:
         raise ValueError("未知解析模式")
     if len({r.image_id for r in regions}) > 1 or len(
         {r.region_id for r in regions}
@@ -291,12 +402,56 @@ def resolve(regions, *, mode="quality", raw=()):
     kept = screen(inside, out.notes)
     heads = [r for r in kept if r.kind == "basis"]
     h = heads[0] if len(heads) == 1 else None
-    basis = parse_basis(h.text) if h and h.readability == "readable" else None
+    basis = (
+        parse_basis(re.sub(r"^每(?:包|支|袋|瓶|盒|片)", "每份", h.text))
+        if h and h.readability == "readable"
+        else None
+    )
     names = [r for r in kept if r.kind == "name"]
     amounts = [r for r in kept if r.kind == "amount"]
     percentages = [r for r in kept if r.kind == "reference_pct"]
-    am = local_match(names, amounts)
-    pc = local_match(names, percentages)
+    problem = layout_problem(table, heads, amounts, raw)
+    out.meta.update(no_reference_detected=not percentages, layout=problem or "single")
+    if problem:
+        out.fields = [
+            Field(
+                table.image_id,
+                k,
+                status="review",
+                reference_status="review",
+                issues=(problem,),
+            )
+            for k in NUTRIENTS
+        ]
+        return out
+    pos, meta = geometry(
+        inside,
+        names,
+        amounts,
+        deskew=mode in ("deskew", "full"),
+        allowed=compatible,
+        is_anchor=lambda a, b: reliable(a) and reliable(b),
+    )
+    out.meta.update(meta)
+
+    def project(rows):
+        return [pos[r.region_id] for r in rows]
+
+    names, amounts, percentages = map(project, (names, amounts, percentages))
+    if h:
+        h = pos[h.region_id]
+
+    def link(cells):
+        if mode not in ("full", "ordered"):
+            return local_match(names, cells)
+        return {
+            key: Match(r, "ok" if r else ("review" if opts else "missing"), opts)
+            for key, (r, opts) in match_ordered(names, cells, compatible).items()
+        }
+
+    am, pc = link(amounts), link(percentages)
+    if h and basis and reliable(h):
+        out.extra = list(extras(names, am, pc, h, basis))
     for key in NUTRIENTS:
         hits = [n for n in names if canonical(n) == key]
         if len(hits) != 1:
@@ -321,8 +476,42 @@ def resolve(regions, *, mode="quality", raw=()):
                     h,
                     basis,
                     table,
-                    inside,
+                    project(inside),
                     out,
                 )
             )
     return out
+
+
+VERSION = "geometry-v2.0"
+
+
+def render(snap):
+    """Transform a NEW observation. Store v1 decisions alongside it for audit.
+    We never reparse a previously saved observation inside the request history.
+    """
+    import time
+
+    start = time.perf_counter()
+    regs = [Region(**r) for r in snap["regions"]]
+    out = resolve(regs, raw=snap.get("raw", ()))
+    fields = []
+    for f in out.fields:
+        row = f.as_record()
+        row["candidate_ids"] = out.candidates.get(f.nutrient, [])
+        # Explanations are separate from the region object and its original text.
+        row["candidate_notes"] = out.notes.copy()
+        fields.append(row)
+    extra_ms = (time.perf_counter() - start) * 1000
+    return dict(
+        snap,
+        parser_version=VERSION,
+        layout=out.meta,
+        ignored_boxes=out.notes,
+        baseline_fields=snap["fields"],
+        fields=fields,
+        additional_rows=out.extra,
+        baseline_ms=snap["elapsed_ms"],
+        parse_ms=extra_ms,
+        elapsed_ms=snap["elapsed_ms"] + extra_ms,
+    )
