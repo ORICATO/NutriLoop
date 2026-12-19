@@ -124,3 +124,46 @@ def test_nested_code_archive_cannot_hide_an_unauthorized_file(tmp_path):
     )
     with pytest.raises(ValueError):
         validate(entries)
+
+
+@pytest.mark.parametrize(
+    "bad", ["binary_source", "binary_name", "private_case", "dotenv", "unverified_weight"]
+)
+def test_file_name_or_suffix_does_not_grant_a_scan_exception(tmp_path, bad):
+    from scripts.bundle_contract import validate
+
+    rows = example(tmp_path)
+    path = {
+        "binary_source": "project/notes.txt",
+        "binary_name": "project/asset.png",
+        "private_case": "runtime/m3/Private/queue/summary.json",
+        "dotenv": "project/.env",
+        "unverified_weight": "runtime/models/demo/det.pt",
+    }[bad]
+    value = b"demo"
+    if bad in ("binary_source", "binary_name", "unverified_weight"):
+        value = b'{"api_key":"' + (b"secret" * 3) + b'"}'
+    f = tmp_path / ("renamed.png" if bad == "binary_source" else Path(path).name)
+    f.write_bytes(value)
+    i = 1 if bad == "unverified_weight" else 0
+    rows[i] = replace(rows[i], path=path, src=f, sha256=hashlib.sha256(value).hexdigest())
+    with pytest.raises(ValueError):
+        validate(rows)
+
+
+def test_png_chunks_do_not_hide_a_trailing_note(tmp_path):
+    from PIL import Image, PngImagePlugin
+
+    from scripts.bundle_contract import scan_png
+
+    f = tmp_path / "a.png"
+    img = Image.new("RGB", (15, 15))
+    img.save(f)
+    data = f.read_bytes()
+    scan_png(f.name, data)
+    notes = PngImagePlugin.PngInfo()
+    notes.add_text("Comment", "extra metadata", zip=True)
+    img.save(f, pnginfo=notes)
+    for changed in (data[:-1], data + b"extra bytes", f.read_bytes()):
+        with pytest.raises(ValueError):
+            scan_png(f.name, changed)

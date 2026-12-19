@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -20,6 +21,40 @@ from scripts.bundle_contract import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def desk_ready(root):
+    """Check the assets that are actually referenced, ignoring older Vite files nearby."""
+    from scripts.m6_ui_check import ready
+
+    if not ready(root):
+        return False
+    try:
+        index = (root / "index.html").read_text(encoding="utf8")
+        urls = re.findall(r'(?:src|href)=["\'](/assets/[\w.-]+\.(?:js|css))["\']', index)
+        js, css = (
+            "".join((root / u[1:]).read_text(encoding="utf8") for u in urls if u.endswith(suffix))
+            for suffix in (".js", ".css")
+        )
+        return (
+            ".delivered" in css
+            and ".lineage" in css
+            and all(
+                marker in js
+                for marker in (
+                    "课程交付版",
+                    "查看来源",
+                    "/trace",
+                    "/api/course/notice",
+                    "已核准 · 当前版本",
+                    "未接入完整授权评估档案",
+                    "replayable",
+                    "training_notice",
+                )
+            )
+        )
+    except (OSError, UnicodeError):
+        return False
 
 
 def load(root=ROOT):
@@ -66,6 +101,7 @@ def verify(root=ROOT):
     verify_identity(record, seal, details)
     proof = audit(root / "evidence/m6")
     require(proof["seal"] == body["seal"], "离线证据与交付版本不符")
+    require(desk_ready(root / "outputs/desk"), "交付页面与核准版本不匹配")
     return dict(
         package=record["version"],
         commit=body["commit"],

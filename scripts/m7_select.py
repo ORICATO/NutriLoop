@@ -170,10 +170,10 @@ def add_project(items, cache):
                 else "ISC-MIT"
             )
         items.append(Item("project/" + rel, path, sha(path), kind, permit, "git/" + rev))
-    from scripts.m6_ui_check import ready
+    from scripts.m7_check import desk_ready
 
     dist = ROOT / "outputs/desk"
-    require(ready(dist), "请先运行 npm ci 和 npm run build 生成当前工作台")
+    require(desk_ready(dist), "请先运行 npm ci 和 npm run build 生成当前工作台")
     # Ship just the hashed assets referenced by Vite. Do not traverse outputs.
     page = dist / "index.html"
     urls = re.findall(r'(?:src|href)=["\'](/assets/[\w.-]+\.(?:js|css))["\']', page.read_text())
@@ -259,6 +259,7 @@ def collect(home, cache):
     from nutri.release.catalog import confirm_anchor
     from nutri.release.replay import authorize
     from scripts.audit_m6 import audit
+    from scripts.audit_m7 import audit as check_rehearsal
 
     items = []
     rev = add_project(items, cache)
@@ -267,6 +268,7 @@ def collect(home, cache):
     body = authorize(home, "M0-s17", PIN)
     confirm_anchor(home, body, PIN)
     audit(ROOT / "evidence/m6")
+    check_rehearsal(read(ROOT / "evidence/m7/rehearsal.json"))
     frozen = home / "m2/private/frozen"
     meta = check_frozen(frozen, verify_files=False)
     require(meta["version"] == body["holdout"]["split"], "分区摘要不同")

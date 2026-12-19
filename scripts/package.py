@@ -114,6 +114,7 @@ def main():
     args = p.parse_args()
     os.umask(0o077)
     OUT.mkdir(exist_ok=True, parents=True)
+    (HOME / "audit/m7").mkdir(exist_ok=True, parents=True, mode=0o700)
     with tempfile.TemporaryDirectory(dir=HOME / "audit/m7") as t:
         items, commit = collect(HOME, Path(t))
         if args.verify:

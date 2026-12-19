@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NutriLoop · 营养表识别的五步闭环</title>
+<style>
+:root{--ink:#142e2b;--muted:#526863;--on:#056454;--rule:#d5e0dc;--paper:#fff;--sand:#f4f5ee;--blue:#285784;--orange:#8c441d}
+*{box-sizing:border-box}
+body{color:var(--ink);background:#f4f6f3;margin:0;font:15px/1.7 system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+button,a{font:inherit}a{color:var(--on);text-decoration-thickness:1px;text-underline-offset:4px}
+button{cursor:pointer;border:0;background:none;color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #bb7900;outline-offset:3px}
+main,header>div{max-width:1272px;padding-inline:34px;margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--rule)}
+header>div,.rail,.top,.views,nav,.actions,.idlist,.chain,.boundary{display:flex;gap:16px;align-items:center}
+header>div{min-height:62px;justify-content:space-between}
+nav,.actions{gap:22px;font-size:14px;font-weight:600}
+nav a{text-decoration:none}
+.brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:820;letter-spacing:-.6px}
+.brand svg{width:33px;height:33px}
+.muted,footer,small{color:var(--muted)}small{font-size:13px}
+.top{margin:29px 0 22px;justify-content:space-between;align-items:end}
+h1,h2,h3,p{margin:0} h1{font-size:clamp(27px,3vw,39px);line-height:1.28;letter-spacing:-.04em;margin:6px 0}
+h2{font-size:23px;letter-spacing:-.03em;line-height:1.43}h3{font-size:16px}
+.meta{color:var(--on);font-size:13px;letter-spacing:.12em;font-weight:700}
+.views{border:1px solid var(--rule);background:#e9efeb;gap:3px;padding:4px;border-radius:11px;flex-shrink:0}
+.views button{font-size:14px;padding:8px 17px;border-radius:7px;font-weight:650}
+.views [aria-pressed=true]{background:white;color:var(--on);box-shadow:0 1px 4px #182c2218}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:16px;margin-bottom:18px;padding:24px 28px}
+.rail{justify-content:space-between;margin-bottom:20px}
+.rail .muted{font-size:13px}
+.stageflow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:35px;position:relative}
+.node{background:#fafcfb;border:1px solid #c4d6ce;border-radius:11px;text-align:left;padding:13px 15px;position:relative;min-width:0;display:grid;align-content:start;gap:2px}
+.node:first-line{font-weight:650}
+.node span{font:600 12px/1.35 ui-monospace,Consolas,monospace;letter-spacing:.025em;color:var(--on)}
+.node b{font-size:18px;line-height:1.35;margin:8px 0 3px}
+.node small{line-height:1.6;font-size:13px}
+.node:hover{box-shadow:0 0 0 2px #87b9a9}
+.node[aria-pressed=true]{background:var(--on);color:white;border-color:var(--on)}
+.node[aria-pressed=true] span,.node[aria-pressed=true] small{color:#ddf6ee}
+.node:not(:last-child):after{content:"";position:absolute;left:calc(100% + 6px);width:26px;height:12px;background:#64837a;clip-path:polygon(0 41%,70% 41%,70% 0,100% 50%,70% 100%,70% 59%,0 59%);top:50%;transform:translateY(-50%)}
+.loop{position:relative;margin:auto;height:61px;color:var(--on)}
+.loop svg{width:100%;height:61px}
+.loop strong{position:absolute;white-space:nowrap;top:24px;left:60%;transform:translateX(-50%);background:white;padding:4px 17px;font-size:14px}
+.boundary{background:#edf4f9;color:#244b6a;border-radius:9px;font-size:14px;padding:11px 15px;gap:12px}
+.boundary strong{flex-shrink:0}.boundary a{margin-left:auto;white-space:nowrap;color:var(--blue)}
+.steps{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px 44px}
+.steps h2{margin:4px 0 10px}.steps p,.story p{color:#384e49}
+.steps .aside{border-left:1px solid var(--rule);padding-left:25px}
+.aside h3{color:var(--on);margin-bottom:4px}
+.aside p,.aside li{font-size:14px}.aside p+p,.story p+p{margin-top:8px}
+code{font:13px/1.65 Consolas,monospace;color:#294d61;overflow-wrap:anywhere}
+.actions{margin-top:14px;flex-wrap:wrap;row-gap:8px}
+.actions button{padding:6px 14px;background:#e8f1ec;border-radius:8px;color:var(--on);margin-left:auto}
+.data{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0 8px}
+.data div{padding:14px;background:#f0f5f1;border-radius:9px;line-height:1.4}
+.data strong{display:block;font-size:21px;color:var(--on)}
+footer{font-size:13px;padding-bottom:20px}
+[hidden]{display:none!important}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:23px;margin-bottom:13px;align-items:stretch}
+.chain article{position:relative;padding:14px;border-left:3px solid var(--on);background:#f3f7f3}
+.chain b,.chain span{display:block}
+.chain b{font-size:16px}.chain span{margin:8px 0;color:#384e49;font-size:14px}
+.chain article+article:before{position:absolute;content:"→";left:-23px;top:39%;color:#4f756b}
+table{border-collapse:collapse;width:100%;margin-top:14px}th,td{padding:12px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}th{white-space:nowrap}
+thead th{background:#f0f5f1;font-size:14px}.matrix td{min-width:124px}
+.matrix th, .matrix td{font-size:14px}
+.wrap{overflow:auto}.story h2,.story h3{margin-bottom:8px}
+.story strong{color:var(--on)}
+.note{background:#fff5e8;color:#704920;border-left:3px solid #b77430;padding:13px 18px;margin-top:17px;font-size:14px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.duo section{min-width:0}.duo h3{padding-bottom:7px;border-bottom:1px solid var(--rule)}
+.idlist{display:grid;grid-template-columns:82px minmax(0,1fr);gap:7px;margin-block:13px;font-size:14px}
+.idlist code{font-size:12px}
+@media(max-width:990px){
+.top{align-items:start;flex-direction:column}.stageflow{gap:22px}.node{padding:11px}.node b{font-size:16px}.node:not(:last-child):after{left:calc(100% + 3px);width:18px}
+.loop strong{font-size:13px}.steps{gap:23px}.chain{grid-template-columns:repeat(2,minmax(0,1fr))}.chain article:nth-child(3):before{display:none}
+}
+@media(max-width:760px){
+body{font-size:14px}main,header>div{padding-inline:14px}nav{gap:12px;font-size:12px}.brand{font-size:17px}.brand svg{width:26px}
+.top{margin:20px 0 15px;gap:12px}.views{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}.views button{padding:7px 2px;font-size:13px}
+.panel{padding:17px;margin-bottom:13px}.rail{align-items:start;gap:5px;margin-bottom:13px;flex-direction:column}.stageflow,.chain,.duo,.steps{grid-template-columns:1fr;gap:15px}
+.node{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:2px 11px;padding:10px 13px}.node span{grid-row:1/3}.node b{margin:0}.node small{font-size:12px}
+.node:not(:last-child):after{width:11px;height:9px;top:auto;left:50%;bottom:-13px;transform:rotate(90deg)}
+.loop svg{display:none}.loop{height:auto}.loop strong{position:static;display:block;transform:none;white-space:normal;font-size:13px;padding:13px 2px}.loop strong:before{content:"⑤ ↩ ②　"}
+.boundary{display:block;padding:11px;font-size:13px}.boundary strong,.boundary a{display:block}.steps .aside{padding:11px 0 0;border-left:0;border-top:1px solid var(--rule)}
+h2{font-size:19px}.chain article+article:before{display:block!important;content:"↓";top:-20px;left:49%}.data div{padding:9px}.data strong{font-size:17px}.data small{font-size:11px}.actions{gap:14px}
+.idlist{grid-template-columns:80px minmax(0,1fr)}.matrix td{min-width:137px}footer{font-size:12px}
+}
+@media print{header,.views,.actions button,footer{display:none!important}main{max-width:none;padding:0}body{font-size:12px;background:white}
+.panel{break-inside:avoid;border:1px solid #bbb}section[hidden],article[hidden]{display:block!important}.steps[hidden]{display:grid!important}.top{margin-top:0}
+h1{font-size:24px}.node b{font-size:14px}.stageflow{gap:16px}.node:not(:last-child):after{width:12px}.node{padding:7px}.node small{font-size:11px}
+.node,.node span,.node small{color:inherit!important}#feedback,#versions{break-before:page}.panel{margin:8px 0;padding:12px}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#056454"/><path d="M8 14V9h5m8 0h5v5m0 6v5h-5m-8 0H8v-5m4-3h10" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> NutriLoop</div>
+<nav><a href="../evidence/m6/index.html">离线账本 ↗</a><a href="http://127.0.0.1:8841/">本机工作台 ↗</a></nav>
+</div></header>
+<main>
+<div class="top"><div><div class="meta">食品包装营养成分表识别与结构化分析</div>
+<h1>一张错图如何推动模型更新</h1>
+<p class="muted">从包装照片到模型发布，沿着五个环节检查一次迭代。</p></div>
+<div class="views" aria-label="演示视图">
+<button data-view="map" aria-pressed="true">闭环架构</button>
+<button data-view="feedback" aria-pressed="false">异常回流</button>
+<button data-view="versions" aria-pressed="false">版本契约</button>
+</div></div>
+<section id="map">
+<div class="panel">
+<div class="rail"><h3>五个环节与服务边界</h3><span class="muted">点击任一环节查看输入、输出与核对依据</span></div>
+<div class="stageflow">
+<button class="node" data-stage="1" aria-pressed="true"><span>01 · 输入</span><b>冷启动</b><small>公开照片 / 30 张基线</small></button>
+<button class="node" data-stage="2" aria-pressed="false"><span>02 · 外部</span><b>预标注与复核</b><small>Label Studio 公开 API</small></button>
+<button class="node" data-stage="3" aria-pressed="false"><span>03 · 数据</span><b>数据资产化</b><small>训练视图 / 版本清单</small></button>
+<button class="node" data-stage="4" aria-pressed="false"><span>04 · 模型</span><b>双模型微调</b><small>验证 30 款 / 准入</small></button>
+<button class="node" data-stage="5" aria-pressed="false"><span>05 · 应用</span><b>上线与反馈</b><small>FastAPI / Vue 工作台</small></button>
+</div>
+<div class="loop"><svg viewBox="0 0 1000 61" preserveAspectRatio="none" aria-hidden="true"><path d="M914 0 V24 Q914 40 890 40 H305 Q293 40 293 25 V8" stroke="currentColor" stroke-width="1.8" stroke-dasharray="6 4" fill="none"/><path d="M287 12L293 0L299 12Z" fill="currentColor"/></svg>
+<strong>异常图片与预测快照回到复核队列，核准后才可登记</strong></div>
+<div class="boundary"><strong>评估专用 · 40 款</strong><span>模型、策略与上线决定全部固定后，独立评估器才读取锁定测试集。</span><a href="../evidence/m6/seal.json">封存清单 ↗</a></div>
+</div>
+<div aria-live="polite">
+<article class="panel steps" id="step-1">
+<div><div class="meta">01 / 05　冷启动</div><h2>同一商品只属于一个分区</h2>
+<p>从 Open Food Facts 包装照片中筛出 240 款商品。先按商品及图像指纹去重，再把原图、不同视角和派生裁剪放在同一分区。可读的反光和暗光样本保留。</p>
+<div class="data"><div><strong>30</strong><small>冷启动</small></div><div><strong>120</strong><small>候选池</small></div><div><strong>30 + 40</strong><small>验证与锁定测试</small></div></div></div>
+<div class="aside"><h3>输入与输出</h3>
+<p>输入为公开照片及来源、版本与权限记录。转正、去 EXIF、遮挡敏感区域后输出 PNG、图像摘要与固定分区清单。</p>
+<p>另留 12 款计时、8 款演示，不进入训练。交付包仅带其中 7 款演示图。按商品分组可避免相同包装的近似视角跨集合泄漏。</p>
+<div class="actions"><a href="../evidence/m2/frozen-summary.json">分区依据 ↗</a><button data-next="2">下一步 →</button></div></div>
+</article>
+<article class="panel steps" id="step-2" hidden>
+<div><div class="meta">02 / 05　预标注与复核</div><h2>先标 10 张，再让模型给出建议</h2>
+<p>前 10 张经 01 核准，微调 YOLO11n 和 PP-OCRv5 移动识别模型。用起步模型预标后 20 张。人工逐项核对名称、含量、百分比和对应行，核准后共 572 个框。</p>
+<div class="data"><div><strong>220.86 s</strong><small>手工均时</small></div><div><strong>122.54 s</strong><small>校正均时</small></div><div><strong>5 → 1</strong><small>漏标 / 各 237 框</small></div></div></div>
+<div class="aside"><h3>标注平台仅经公开接口交互</h3>
+<p>业务系统调用 <code>POST /api/projects/{id}/import</code> 批量导入图片任务，以预测协议提供建议框。修订经 <code>/api/tasks/{id}/annotations/</code> 提交，导出后核验任务、人员、标注修订与摘要。平台数据库保持独立。</p>
+<p>02、03 在同组 12 张图上交叉计时，01 另行核准参考。12 对中 10 对校正更快。并排窗口失焦时可能继续计时，未事后删减。</p>
+<div class="actions"><a href="../evidence/m3/timing-comparison.json">配对记录 ↗</a><button data-next="3">下一步 →</button></div></div>
+</article>
+<article class="panel steps" id="step-3" hidden>
+<div><div class="meta">03 / 05　数据资产化</div><h2>一份核准稿生成两套训练输入</h2>
+<p>表、基准、名称、含量和参考值共五类框。YOLO 使用归一化类别与坐标，PaddleOCR 用可读文字框的裁剪图和转写。每次修改生成新的数据版本，旧快照仍能按摘要核验。</p>
+<div class="data"><div><strong>30</strong><small>R0 商品</small></div><div><strong>572</strong><small>检测框</small></div><div><strong>542</strong><small>可读文字裁剪</small></div></div></div>
+<div class="aside"><h3>区分训练清单与交付权限</h3>
+<p>读取 Label Studio 公开导出接口 <code>/api/projects/{id}/export</code>，复核签名和商品隔离检查通过后才写入 <code>manifest.json</code>。清单绑定父版本、图片 ID、统计、用途及逐文件摘要。</p>
+<p>正式实验共 19 个数据版本。交付版包含 4 份完整训练快照，其余 15 份列出缺件。不能用相似图片补齐相同版本。</p>
+<div class="actions"><a href="../evidence/m3/milestone.json">基线清单 ↗</a><button data-next="4">下一步 →</button></div></div>
+</article>
+<article class="panel steps" id="step-4" hidden>
+<div><div class="meta">04 / 05　模型进化</div><h2>只改变选样策略，固定新增预算</h2>
+<p>同轮候选 40 款。A 在相同配额下分层随机抽取，B 在每层优先选择错误更严重、影响字段更多的样本。每个种子、每组、每轮新增 20 款，三轮规模 50、70、90。B 的反馈由 AI 粗审，01 复核入选稿。</p>
+<div class="data"><div><strong>+2.77</strong><small>R1 · 百分点</small></div><div><strong>+2.90</strong><small>R2 · 百分点</small></div><div><strong>−0.11</strong><small>R3 · 百分点</small></div></div></div>
+<div class="aside"><h3>锁定测试集上的字段 F1 差值（B − A）</h3>
+<p>种子 17、43、89，固定初始化、训练步数、阈值与解析器。每个版本从同一起点训练，避免把额外训练步数误算为反馈收益。</p>
+<p>R3 的 95% 商品配对区间为 [−1.94，+2.03] 个百分点。反馈选样前两轮有收益，第三轮无法证明仍有优势。测试分数不决定部署。</p>
+<div class="actions"><a href="../evidence/m6/paired.csv">9 组配对 ↗</a><a href="../evidence/m6/index.html">归因图 ↗</a><button data-next="5">下一步 →</button></div></div>
+</article>
+<article class="panel steps" id="step-5" hidden>
+<div><div class="meta">05 / 05　在线服务</div><h2>上线前校验，切换后保留原预测</h2>
+<p>30 款验证商品上，R1-B17 的字段 F1 从 R0-43 的 79.68% 升至 82.03%。选择它作为本机原生 GPU 版。下方 CPU 轻量化收益以同一父模型的原生 CPU 版为参照。</p>
+<div class="data"><div><strong>20.68</strong><small>W16 体积 / MiB</small></div><div><strong>−47.97%</strong><small>体积变化</small></div><div><strong>−69.43%</strong><small>P95 时延变化</small></div></div></div>
+<div class="aside"><h3>准入、切流、回滚</h3>
+<p>检查相同验证版本、字典和设备。常规更新须提高 F1，严重错误不得增加，P95 增幅不超过 10%。压缩允许最多下降 0.5 个百分点，同时要求体积或时延有改善。INT8 未通过。</p>
+<p>调用 <code>POST /api/deploy</code> 预热候选，再核对当前部署编号并原子切换。已发出的请求使用原版本。<code>POST /api/rollback</code> 重新指向已准入模型，回滚也留下新记录。</p>
+<div class="actions"><a href="../evidence/m5/cpu.csv">轻量化对照 ↗</a><button data-view="feedback">追踪错图 →</button></div></div>
+</article></div></section>
+<section id="feedback" class="story" hidden>
+<div class="panel">
+<div class="rail"><div><div class="meta">M7 · A1866</div><h2>一处重复框，两份可追溯的记录</h2></div><a href="../evidence/m7/human-review.json">核准回执 ↗</a></div>
+<div class="chain">
+<article><b>① 上传与识别</b><span>GPU 原生 R1-B17 返回 21 个框。两个名称框都读成「钠」，对应含量未匹配。</span><code>POST /api/recognize</code></article>
+<article><b>② 上报与去重</b><span>AI 根据真实误读上报框的位置错误。重试相同事件编号，仍为 1 条反馈。</span><code>POST /api/feedback</code></article>
+<article><b>③ 平台建立任务</b><span>独立 Label Studio 项目 #1 的任务 #1 保存原预测和建议。待处理数随任务状态更新。</span><code>POST /api/projects/1/import</code></article>
+<article><b>④ 01 核准与回读</b><span>成员 01 独立核对，最终 20 个框、6 行，包括膳食纤维和唯一的钠。当前业务版本为 2。</span><code>GET /api/queue/{uid}/trace</code></article>
+</div>
+<div class="boundary"><strong>演示分支到此结束</strong><span>原始预测仍能查看。该图仅演示回流，不进入训练，已复核 1、待复核 0。</span><a href="http://127.0.0.1:8841/?tab=queue">查看本机来源 ↗</a></div>
+</div>
+<article class="panel duo">
+<section><h3>追溯一张图</h3>
+<p>保存脱敏后的完整 PNG、遮挡前原始字节摘要、请求原文与全部框。部署切换后可按请求号取回当时的结果，不需要再次推理。</p>
+<div class="idlist"><span>首次请求</span><code>8da1cc5a51b54f8098ec6e84d3d9b48d</code>
+<span>当时部署</span><code>D-c705501b3fe76550</code>
+<span>预测摘要</span><code>a2d48321215d00e13a64f8e80314c61921118c7587b1a193cb855c701bc76fd8</code>
+<span>核准摘要</span><code>6cc9cfb8abb95ab8fb8a52cacaac902bac501c8e8513bb7a443e8e2614e417ba</code></div></section>
+<section><h3>处理重复、积压与断线</h3>
+<p>事件编号保证重试不重复计数。另一事件命中相同图片摘要时，增加上报数并合并到同图任务。已核准图被独立再次报错时会重新排队。</p>
+<p>优先分为严重度 × 10，加上额外上报次数 × 2（最多 15 次），再加等待小时数（最多 48 小时）。计量基准、单位和小数点的严重度最高。平台暂不可用时，业务端以 SQLite 事务保留待发记录，恢复后重新同步。</p></section>
+</article>
+<article class="panel"><h2>真实新商品如何进入下一版</h2>
+<p>复核人核对原文和框 → 核实商品编号、使用权限与近重复 → <code>POST /api/iteration-reviews</code> 登记 → <code>POST /api/iterations</code> 建任务 → 核验平台最新修订 → 从父数据生成子版本 → 双模型微调与验证 → 通过准入才可发布。</p>
+<div class="note">M5 曾用一款合成商品在隔离环境实跑 50 → 51 张训练和拒绝发布。该自检的人工复核数为 0。该工程自检与 A1866 的真人复核分开保存，均未混入三轮对照。</div>
+<div class="actions"><a href="../evidence/m5/smoke.json">独立自检 ↗</a><a href="http://127.0.0.1:8841/?tab=iterations">增量工作台 ↗</a><button data-view="versions">版本如何关联 →</button></div>
+</article>
+</section>
+<section id="versions" class="story" hidden>
+<article class="panel">
+<div class="rail"><h2>用数据、配置、代码找到同一个历史模型</h2><a href="../evidence/m6/reproduction.json">原复训依据 ↗</a></div>
+<div class="wrap"><table class="matrix">
+<thead><tr><th>对象</th><th>不可缺少的字段</th><th>怎样关联与校验</th></tr></thead>
+<tbody>
+<tr><th>商品与任务</th><td>商品分组、来源、用途、转交权限、图片摘要、脱敏记录、平台项目和任务号</td><td>先排除同款与近重复，按商品固定分区。标注交由外部 Label Studio，经公开 API 回读。</td></tr>
+<tr><th>核准标注</th><td>标注 ID、操作者、复核人、版本、结果摘要、框类别、原文及行关联</td><td>复核后核对平台最新态。旧修订失效时阻止继续使用，修改留痕。</td></tr>
+<tr><th>数据版本</th><td><code>parent · ids · stats · files · scope · training_eligible</code></td><td>规范化清单的 SHA-256 即版本号。训练前核对文件摘要、核准记录与用途。</td></tr>
+<tr><th>模型版本</th><td><code>dataset · recipe · source · initial · seed · dictionary · weights</code></td><td>数据、配置与代码绑定训练任务。模型卡另存两份权重、训练步数及摘要，训练任务与产出都可追溯。</td></tr>
+<tr><th>部署版本</th><td><code>model · previous · back · gate · mode · device · created</code></td><td>先预热和校验，写入新部署指针。历史推理快照仍引用当时的部署与模型。</td></tr>
+<tr><th>评估版本</th><td>封存号、模型、测试分区、评分程序、逐图输出与计数摘要</td><td>锁定参考仅由授权评估器读入。重放另存结果，要求图像 ID、字段、计数、错误及非计时指标一致。</td></tr>
+</tbody></table></div>
+</article>
+<article class="panel duo"><section><div class="meta">历史基线 · M0-s17</div><h2>R0 基线的真实三元组</h2>
+<div class="idlist">
+<span>数据版本</span><code>601fb9cf8291097dea871915b47f9be174a8a5e95e75caee0c3e1ce11bd2e0ff</code>
+<span>配置摘要</span><code>52a4d6e29c2472eb54eb35a3f08478c9171d8fdb1e8e7bb7c8b7fbb3605e7024</code>
+<span>历史提交</span><code>3a7c4c32f7316eae2cdeec3dec56812cbcff6d63</code></div>
+<p>同一数据版本可训练多个种子。R0-17 用于复现，R0-43 是原始部署基线。实际发布的 R1-B17 由验证集选择。</p></section>
+<section><h3>三个入口各自能验证什么</h3>
+<p><strong>verify.cmd</strong>　核对文件与公开账本。无需接入测试集，也不会运行模型。</p>
+<p><strong>retrain.cmd</strong>　从官方预训练权重出发，用独立训练快照复训两套网络，核对参数。需要兼容 NVIDIA GPU。</p>
+<p><strong>replay.cmd</strong>　加载已归档的权重重新识别 40 款测试商品。需要独立授权档案。未接入时仅可查看旧账本。</p>
+<div class="actions"><a href="../evidence/m4/model-cards.json">模型卡 ↗</a><a href="../evidence/m5/switch.json">部署链 ↗</a><button data-view="map">回到架构 ↑</button></div></section>
+</article></section>
+<footer>NutriLoop · 答辩演示图　/　历史凭据可离线查阅。本机工作台链接需要先启动交付服务。</footer>
+</main>
+<script>
+"use strict";
+const pages=["map","feedback","versions"];
+const stageButtons=[...document.querySelectorAll("[data-stage]")];
+function render(view,step) {
+  if (!pages.includes(view)) view="map";
+  const idx=Math.max(1,Math.min(5,Number(step)||1));
+  pages.forEach(k=>document.getElementById(k).hidden=k!==view);
+  document.querySelectorAll(".views button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view)));
+  stageButtons.forEach((b,i)=>{
+    document.getElementById("step-"+(i+1)).hidden=i+1!==idx;
+    b.setAttribute("aria-pressed",String(i+1===idx));
+  });
+}
+function sync(){
+  const [a,b]=location.hash.slice(1).split("/");
+  render(a,/^[1-5]$/.test(b)?b:1);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  const target=b.dataset.view||"map", step=b.dataset.stage||b.dataset.next||"1";
+  location.hash=target+"/"+step;
+  render(target,step);
+  if(b.dataset.view){window.scrollTo(0,0);}
+  else if(b.dataset.next||innerWidth<=760){
+    document.querySelector("#step-"+step).scrollIntoView({block:"nearest"});
+  }
+});
+window.addEventListener("hashchange",sync);
+sync();
+</script>
+</body></html>

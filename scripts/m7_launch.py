@@ -19,8 +19,7 @@ import zipfile
 from pathlib import Path
 
 from scripts.bundle_contract import check_path, digest, require, sha
-from scripts.m6_ui_check import ready
-from scripts.m7_check import ROOT, actual, load, materialize
+from scripts.m7_check import ROOT, actual, desk_ready, load, materialize
 
 NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -352,7 +351,7 @@ def start(path, port, key, base, mode, record):
         return
     require(all(free(n) for n in range(port, port + 3)), "工作台或标注端口被占用，未停止其他服务")
     home = layout(ROOT, base, record, mode)
-    require(ready(ROOT / "outputs/desk"), "交付版前端不完整")
+    require(desk_ready(ROOT / "outputs/desk"), "交付版前端不完整")
     env = isolated_environment(home, ROOT, os.environ)
     state = state_folder(base, port)
     env.update(
@@ -402,8 +401,17 @@ def start(path, port, key, base, mode, record):
     raise RuntimeError("启动未完成，检查 " + str(log))
 
 
+def normalize_inherited(env):
+    # WSLENV on Windows passes unset names as empty strings. Remove only these
+    # inherited empty values so a double-click behaves like an ordinary WSL command.
+    for k in ("NUTRI_M7_PORT", "NUTRI_M7_BASE", "NUTRI_M7_VAULT", "UV_OFFLINE"):
+        if env.get(k) == "":
+            del env[k]
+
+
 def main():
     os.umask(0o077)
+    normalize_inherited(os.environ)
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "action",

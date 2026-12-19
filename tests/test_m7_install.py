@@ -133,3 +133,42 @@ def test_explicit_cpu_replay_without_a_server_does_not_require_a_gpu(monkeypatch
     for model, mode in (("", "auto"), ("M-CPU-w16", "cpu"), ("M0-s17", "gpu")):
         assert launch.replay_device(model) == mode
     assert called == ["auto", "cpu", "gpu"]
+
+
+def test_windows_unset_variables_do_not_suppress_default_port_local_profile_or_vault(monkeypatch):
+    from scripts.m7_launch import normalize_inherited
+
+    env = dict(
+        NUTRI_M7_PORT="", NUTRI_M7_BASE="", NUTRI_M7_VAULT="", UV_OFFLINE="", LANG="zh_CN.UTF-8"
+    )
+    normalize_inherited(env)
+    assert env == {"LANG": "zh_CN.UTF-8"}
+    chosen = dict(
+        NUTRI_M7_PORT="8851", NUTRI_M7_BASE="/local", NUTRI_M7_VAULT="none", UV_OFFLINE="1"
+    )
+    env = dict(chosen)
+    normalize_inherited(env)
+    assert env == chosen
+
+
+def test_older_frontend_must_not_pass_as_delivery_build(tmp_path):
+    from scripts.m7_check import desk_ready
+
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text(
+        '<script src="/assets/core.js"></script><link href="/assets/main.css">'
+    )
+    css = tmp_path / "assets/main.css"
+    css.write_text(".m6-lead{}")
+    js = tmp_path / "assets/core.js"
+    previous = " /api/ledger /api/replay m6-pick m6-launch data-run-point m6-ui-v2"
+    js.write_text(previous)
+    assert not desk_ready(tmp_path)
+    css.write_text(".m6-lead{} .lineage{} .delivered{}")
+    js.write_text(
+        previous
+        + " 课程交付版 查看来源 /trace /api/course/notice 已核准 · 当前版本 未接入完整授权评估档案 replayable training_notice"
+    )
+    assert desk_ready(tmp_path)
+    js.unlink()
+    assert not desk_ready(tmp_path)

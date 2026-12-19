@@ -12,7 +12,7 @@
 | 4 | 双击 [stop.cmd](stop.cmd) | 核实进程身份后停止本版服务。训练或重放中须等待任务结束 |
 | 可选 | 停机后运行 [retrain.cmd](retrain.cmd) | 在 NVIDIA GPU 上从官方起点复训 R0-17，核对双模型参数。只取 30 张冷启动训练图，不接入评估档案 |
 
-只查看结果时直接打开 [离线进化账本](evidence/m6/index.html)，无需 WSL。查看[交付及答辩说明](docs/M7-交付与答辩彩排.md)与[第三方来源和许可](THIRD_PARTY.md)。本项目的程序按 [AGPL-3.0](LICENSE) 交付，随附完整项目源码。
+现场讲解可以先开 [交互式闭环演示图](docs/M7-闭环演示地图.html)，依次切换架构、异常回流与版本契约。查看结果时直接打开 [离线进化账本](evidence/m6/index.html)，两页都无需 WSL。另见[交付及答辩说明](docs/M7-交付与答辩彩排.md)与[第三方来源和许可](THIRD_PARTY.md)。本项目的程序按 [AGPL-3.0](LICENSE) 交付，随附完整项目源码。
 
 **环境要求。** 完整运行面向 Windows + WSL2 Ubuntu-24.04 x86-64，系统 Python 3.12、uv、至少 4 个可用逻辑处理器。首次安装需要已缓存的匹配依赖或能联网访问配置的包源。已包含编译后的网页，无需为启动另装 Node.js。完成安装后，识别、Label Studio、核查及有授权的重放均在本机进行。Ubuntu 内也可从项目根目录运行 `python3.12 -B -m scripts.m7_launch start cpu`。
 

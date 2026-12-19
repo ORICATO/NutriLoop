@@ -41,6 +41,7 @@ EXCLUDED = {
     "originals",
     "credentials",
     "uploads",
+    ".env",
     "sessions",
     "secrets",
     "evaluation",
@@ -181,7 +182,7 @@ def check_path(value, *, nested=False):
         ),
         "禁止转交私有文件 " + value,
     )
-    if "private" in p.parts:
+    if "private" in {part.casefold() for part in p.parts}:
         # Only these frozen metadata documents may retain their original sealed paths.
         require(
             bool(
@@ -198,9 +199,6 @@ def check_path(value, *, nested=False):
 def scan_bytes(name, content, depth=0):
     require(depth <= 2, "归档嵌套过深")
     if content.startswith(b"PK\x03\x04"):
-        if name.endswith(".pt"):
-            # A PyTorch state dict is itself a zip; it is bound by the sealed weight digest.
-            return
         with zipfile.ZipFile(io.BytesIO(content)) as z:
             seen = set()
             require(sum(f.file_size for f in z.infolist()) < 130 * 1024**2, "嵌入代码包过大")
@@ -251,7 +249,29 @@ def metadata(entries):
     require(MANDATORY <= {r["kind"] for r in entries}, "缺少源码、双模型或字典")
 
 
+def scan_png(name, data):
+    """Check PNG structure and ancillary metadata without searching compressed pixel bytes."""
+    require(data.startswith(b"\x89PNG\r\n\x1a\n"), "不是有效 PNG " + name)
+    pos = 8
+    while pos + 12 <= len(data):
+        length = int.from_bytes(data[pos : pos + 4], "big")
+        kind = data[pos + 4 : pos + 8]
+        end = pos + length + 12
+        require(end <= len(data), "PNG 数据截断 " + name)
+        if kind != b"IDAT":
+            require(
+                kind not in (b"tEXt", b"zTXt", b"iTXt", b"eXIf"), "PNG 附加信息未经许可 " + name
+            )
+            require(not SECRET.search(data[pos + 8 : end - 4]), "图片附加数据含疑似凭据")
+        if kind == b"IEND":
+            require(length == 0 and end == len(data), "PNG 尾部存在未核准数据")
+            return
+        pos = end
+    raise ValueError("未找到 PNG 结尾 " + name)
+
+
 def validate(allowlist):
+    allowlist = list(allowlist)
     rows = []
     for entry in allowlist:
         src = Path(entry.src)
@@ -261,15 +281,29 @@ def validate(allowlist):
         )
         rows.append(entry.record())
     metadata(rows)
-    validated = set()
+    # Only cryptographically pinned model files may skip the text scan. Neither a
+    # source filename nor a caller-provided kind is sufficient proof of identity.
+    pinned = {}
+    for entry in allowlist:
+        if entry.path == "project/evidence/m6/seal.json":
+            content = entry.src.read_bytes()
+            require(hashlib.sha256(content).hexdigest() == INDEX_SHA, "正式封存清单身份错误")
+            pinned = json.loads(content)["body"]["hashes"]["home"]
+    scanned = set()
     for e in allowlist:
-        if (e.src, e.sha256) in validated:
-            continue
         require(sha(e.src) == e.sha256, "原始内容与预定摘要不符 " + e.path)
-        # Binary weights and image media are checked through immutable registry hashes and media receipts.
-        if e.src.suffix.lower() not in {".pt", ".pdparams", ".onnx", ".png", ".jpg", ".jpeg"}:
+        dest = PurePosixPath(e.path)
+        if e.kind in {"detector", "reader"} and e.path.startswith("runtime/") and pinned:
+            require(pinned.get(e.path[8:]) == e.sha256, "权重不在正式清单内")
+            continue
+        mode = dest.suffix.casefold()
+        if (e.sha256, mode) in scanned:
+            continue
+        if mode == ".png":
+            scan_png(e.path, e.src.read_bytes())
+        else:
             scan_bytes(e.path, e.src.read_bytes())
-        validated.add((e.src, e.sha256))
+        scanned.add((e.sha256, mode))
     return dict(
         required_files_present=True,
         hashes_verified=True,
@@ -293,12 +327,20 @@ REQUIRED = {
         "README.md",
         "LICENSE",
         "THIRD_PARTY.md",
+        "docs/M7-闭环演示地图.html",
+        "docs/M7-交付与答辩彩排.md",
         "scripts/lab.sh",
         "scripts/m7_check.py",
         "scripts/m7_launch.py",
         "scripts/m7_desk.py",
         "scripts/m7_replay.py",
         "scripts/m7_retrain.py",
+        "scripts/audit_m7.py",
+        "scripts/m7_restore.py",
+        "scripts/m7_rehearsal.py",
+        "scripts/m7_select.py",
+        "scripts/audit_m6.py",
+        "scripts/m6_ui_check.py",
         "scripts/package.py",
         "scripts/bundle_contract.py",
         "web/Main.vue",
@@ -319,6 +361,7 @@ REQUIRED = {
         "evidence/m6/ledger.json",
         "evidence/m6/index.html",
         "evidence/m7/human-review.json",
+        "evidence/m7/rehearsal.json",
         "delivery/media.csv",
         "delivery/materials.json",
         "locks/web.txt",
