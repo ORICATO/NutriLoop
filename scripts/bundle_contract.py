@@ -304,6 +304,15 @@ REQUIRED = {
         "licenses/PaddleOCR-Apache-2.0.txt",
         "licenses/Vue-MIT.txt",
         "licenses/Lucide-ISC-MIT.txt",
+        "evidence/m3/milestone.json",
+        "evidence/m3/timing-comparison.json",
+        "evidence/m4/milestone.json",
+        "evidence/m4/model-cards.json",
+        "evidence/m4/files.json",
+        "evidence/m5/selection.json",
+        "evidence/m5/benchmark.json",
+        "evidence/m5/switch.json",
+        "evidence/m5/milestone.json",
         "evidence/m6/seal.json",
         "evidence/m6/ledger.json",
         "evidence/m6/index.html",
@@ -324,6 +333,8 @@ REQUIRED.update(
         "runtime/m7/protection.json",
         "runtime/audit/m6/seal.json",
         "runtime/audit/m2/milestone.json",
+        "runtime/audit/m3/milestone.json",
+        "runtime/audit/m4/milestone.json",
     }
 )
 
@@ -339,6 +350,11 @@ def member(item):
 def check_catalog(entries):
     by = {r["path"]: r for r in entries}
     require(REQUIRED <= set(by), "缺少交付文件 " + str(sorted(REQUIRED - set(by))[:4]))
+    require(
+        by["project/evidence/m3/milestone.json"]["sha256"]
+        == by["runtime/audit/m3/milestone.json"]["sha256"],
+        "起始模型与 M3 验证依据不符",
+    )
     require(
         by["project/evidence/m6/seal.json"]["sha256"]
         == by["runtime/audit/m6/seal.json"]["sha256"]

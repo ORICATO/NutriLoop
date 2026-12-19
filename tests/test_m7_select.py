@@ -3,6 +3,34 @@
 import pytest
 
 
+def test_service_receipts_are_required_and_tied_to_the_public_copy():
+    """Check first-boot dependencies even if the developer's store happens to have them."""
+    from scripts.bundle_contract import INDEX_SHA, REQUIRED, check_catalog
+
+    required = {
+        "runtime/audit/m3/milestone.json",
+        "project/evidence/m3/milestone.json",
+        "project/evidence/m3/timing-comparison.json",
+        "runtime/audit/m4/milestone.json",
+        "project/evidence/m4/milestone.json",
+        "project/evidence/m5/switch.json",
+        "project/evidence/m5/benchmark.json",
+    }
+    assert required <= REQUIRED
+    rows = [dict(path=name, sha256=INDEX_SHA) for name in sorted(REQUIRED)]
+    assert check_catalog(rows)
+    for name in required:
+        with pytest.raises(ValueError):
+            check_catalog([r for r in rows if r["path"] != name])
+    with pytest.raises(ValueError):
+        check_catalog(
+            [
+                dict(r, sha256="f" * 64) if r["path"] == "runtime/audit/m3/milestone.json" else r
+                for r in rows
+            ]
+        )
+
+
 def test_reject_unknown_or_protected_material_and_contact_sheet():
     from scripts.m7_select import media_permission, training_member
 

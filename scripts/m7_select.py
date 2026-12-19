@@ -288,6 +288,15 @@ def collect(home, cache):
         kind, license = provenance(rel)
         put(rel, kind, license, "M6/seal", h)
     put("audit/m6/seal.json", "metadata", "project", "M6/seal", INDEX_SHA)
+    # Native selection needs the M3 incumbent even on CPU. The public receipt
+    # names that exact model without exporting an operator's workspace.
+    put(
+        "audit/m3/milestone.json",
+        "metadata",
+        "project",
+        "M3/public",
+        src=ROOT / "evidence/m3/milestone.json",
+    )
     for rel in (
         "audit/m2/milestone.json",
         "audit/m3/baseline-models.json",
