@@ -54,11 +54,11 @@ with sync_playwright() as pw:
             Image.new("RGB", (350, 250), (200, 240 - i, 232)).save(img, "PNG")
             data = snapshot(variant(synthetic(), key))
             shots[key] = db.record_prediction(img.getvalue(), data, source="demo")
-        endpoint = "http://127.0.0.1:8864"
+        endpoint = "http://127.0.0.1:8878"
         app = make_app(
-            db, Probe(), {}, port=8864, blocked=set(), assets=ROOT / "outputs/m8/desk"
+            db, Probe(), {}, port=8878, blocked=set(), assets=ROOT / "outputs/m8/desk"
         )
-        with serve(app, 8864):
+        with serve(app, 8878):
             for key, f in shots.items():
                 pg.goto(endpoint + "/?request=" + f["request_id"])
                 row = pg.locator("[data-nutrient=sodium]")

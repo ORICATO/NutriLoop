@@ -1,0 +1,11 @@
+{
+  "plan": "a4935b8366aa264f59d47b52a6bc3f593b3ccca52e75707b0077644e8a00657e",
+  "batch": "supplement-01",
+  "version": "d5beafc73076b6985b9e26bb27e68df0b1c29610e732bb0c18389e5433088821",
+  "records": {
+    "external_check": 4,
+    "feedback_candidate": 3,
+    "boundary": 1
+  },
+  "training_eligible": false
+}

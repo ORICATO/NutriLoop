@@ -24,6 +24,7 @@ from nutri.fields.types import NUTRIENTS
 from nutri.screen.app import local_only
 from nutri.service.fixture_guard import reject_fixture
 from nutri.service.presentation import present
+from nutri.service.phone import primary_bytes
 from nutri.service.queue import TEMPORARY
 from nutri.studio.cold_ui import review_script
 from scripts.assets import HOME, ROOT
@@ -147,7 +148,12 @@ def as_csv(item):
     return raw.getvalue().encode("utf-8-sig")
 
 
-def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=None, history=None):
+def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=None, history=None, supplements=None):
+    supplements=supplements or {}
+    for uid, r in supplements.items():
+        scope={"feedback_candidate":"live_unverified","boundary":"demo"}.get(r["role"])
+        if not scope or r["id"]!=uid or scope!=r["source"] or uid in demos:
+            raise ValueError("补拍资料仅接受反馈候选和边界样例")
     app = FastAPI(docs_url=None, openapi_url=None, redoc_url=None)
     local_only(app, port, max_bytes=MAX_UPLOAD + 256 * 1024)
     if history is not None:
@@ -197,6 +203,9 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
             **snapshot,
             stats=stats(),
             demos=[dict(id=uid, image="/api/demo/" + uid) for uid in demos],
+            optimization=getattr(model,"optimization",None),
+            supplements=[dict(id=u,role=x["role"],conditions=x["conditions"],image="/api/supplement/"+u)
+                         for u,x in supplements.items()],
             ledger_available=history is not None,
             delivery=getattr(model, "delivery", None),
         )
@@ -251,16 +260,37 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
             raise HTTPException(404, "演示图不存在")
         return FileResponse(demos[uid][1], media_type="image/png")
 
+    def supplement_bytes(uid):
+        item=supplements[uid]
+        path=item["path"]
+        if path.is_symlink() or path.resolve()!=path.absolute() or not path.is_file():
+            raise ValueError("补拍资料来源异常")
+        data=path.read_bytes()
+        if hashlib.sha256(data).hexdigest()!=item["sanitized_sha256"]:
+            raise ValueError("补拍内容变化，请核对版本")
+        return data
+
+    @app.get("/api/supplement/{uid}")
+    def supplement(uid:str):
+        if uid not in supplements:raise HTTPException(404,"未开放的图片")
+        return Response(supplement_bytes(uid),media_type="image/png",headers={"Cache-Control":"no-store"})
+
     @app.post("/api/recognize")
     def predict(
         file: UploadFile | None = File(None),
         demo_id: str | None = Form(None),
+        supplement_id: str | None = Form(None),
         masks: str = Form("[]"),
     ):
-        if bool(file) == bool(demo_id):
+        if sum(map(bool,(file,demo_id,supplement_id)))!=1:
             raise ValueError("请提供一张图片")
         with uploads:
-            if demo_id:
+            if supplement_id:
+                if supplement_id not in supplements or masks.strip()!="[]":
+                    raise ValueError("仅接受已登记的补拍副本，不能在此入口改变像素")
+                content=supplement_bytes(supplement_id)
+                source=supplements[supplement_id]["source"]
+            elif demo_id:
                 if demo_id not in demos:
                     raise ValueError("演示图片不存在")
                 content = demos[demo_id][1].read_bytes()
@@ -270,13 +300,14 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
                 source = getattr(db, "upload_source", "live_unverified")
                 if len(content) > MAX_UPLOAD:
                     raise HTTPException(413, "上传图片超过 24 MiB")
-            original = hashlib.sha256(content).hexdigest()
+            original = supplements[supplement_id]["sha256"] if supplement_id else hashlib.sha256(content).hexdigest()
             if original in blocked:
                 raise ValueError("该图片属于已冻结的实验分区，请使用演示图或新包装")
             try:
                 regions = json.loads(masks)
                 if not isinstance(regions, list) or len(regions) > 50:
                     raise ValueError("遮挡区域格式不正确")
+                content = primary_bytes(content)
                 picture = clean_picture(content)
                 sig = hashlib.sha256(f"{picture.width}x{picture.height}:RGB:".encode())
                 sig.update(picture.tobytes())
@@ -320,6 +351,15 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
                 path.write_bytes(data)
                 try:
                     observed = model(path, key)
+                    config=getattr(model,"optimization",None)
+                    if config and observed["model"] in config.get("models",[observed["model"]]):
+                        from nutri.fields.refine import render
+                        from nutri.studio.supplement import prefill
+                        observed=render(observed)
+                        observed["baseline_editor"]=observed["editor"]
+                        observed["editor"]=prefill(observed)
+                    if supplement_id:
+                        observed["supplement_id"]=supplement_id
                     observed["demo_id"] = demo_id
                     observed["masked_regions"] = len(regions)
                 except (TimeoutError, RuntimeError, OSError):
@@ -327,8 +367,8 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
             return db.record_prediction(data, present(observed), source=source, original_digest=original)
 
     @app.get("/api/requests")
-    def recent():
-        return db.recent()
+    def recent(q:str="",limit:int=12):
+        return db.recent(query=q,limit=limit)
 
     @app.get("/api/requests/{rid}")
     def request(rid: str):
@@ -372,6 +412,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
                 snap = db.prediction(r["first_request"])
                 rec = registered.get(r["uid"])
                 r["source"] = snap["source"]
+                r["supplement_id"] = snap.get("supplement_id")
                 r["registration"] = rec
                 r["training_eligible"] = bool(
                     rec
@@ -391,6 +432,14 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
         from nutri.service.lineage import trace
 
         return trace(db, iterations, uid)
+
+    @app.get("/api/queue/{uid}/comparison")
+    def compare_revisions(uid:str):
+        from nutri.service.lineage import comparison
+        try:
+            return comparison(db,iterations,uid)
+        except TEMPORARY:
+            raise HTTPException(503,"暂时无法从标注平台确认最新核准稿") from None
 
     @app.post("/api/annotations/sync")
     def sync():

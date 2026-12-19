@@ -11,6 +11,7 @@ import Iteration from './Iteration.vue'
 import Ledger from './Ledger.vue'
 
 import RowEvidence from './RowEvidence.vue'
+import ResolutionPanel from './ResolutionPanel.vue'
 import ReportDialog from './ReportDialog.vue'
 import {labels,kinds,explainRow,fieldForBox,reasons,preview} from './decisions.mjs'
 const states={pending:'等待同步',submitted:'待复核',reviewed:'已复核',excluded:'已排除'}
@@ -21,9 +22,32 @@ const chain=ref(null)
 // Reveal the controls after the initial snapshot or its error has been handled.
 const restoring=ref(true)
 const nextStep={demo_excluded:'演示图只用于演练，不能加入下一轮训练',isolated:'隔离自检，不能发布',excluded:'已由复核员排除',needs_review:'等待标注平台复核',needs_registration:'等待核实新的商品编号与使用权限',available:'已登记，可在增量训练中选用',reserved:'已由训练任务预留',consumed:'已生成训练子版本',revised:'后续子版本将重新核验最新修订'}
+const correctionLog=ref(null),search=ref(''),findResults=ref([]),searching=ref(false)
+let searchRun=0,traceRun=0
+async function historySearch(){
+  const run=++searchRun
+  const q=search.value.trim()
+  searching.value=!!q
+  if(!q){findResults.value=[];return}
+  try{
+    const items=await api('requests?limit=60&q='+encodeURIComponent(q))
+    if(run===searchRun)findResults.value=items
+  }catch(e){if(run===searchRun)fail(e)}
+  finally{if(run===searchRun)searching.value=false}
+}
+const historyList=computed(()=>search.value.trim()?findResults.value:recent.value)
+async function fetchTrace(uid){
+  const seq=++traceRun
+  correctionLog.value=null
+  const snapshot=await api('queue/'+uid+'/trace')
+  if(seq!==traceRun)return
+  chain.value=snapshot
+  const info=await api('queue/'+uid+'/comparison')
+  if(seq===traceRun&&chain.value?.input===uid)correctionLog.value=info
+}
 async function openTrace(q){
-  if(chain.value?.input===q.uid){chain.value=null;return}
-  try{chain.value=await api('queue/'+q.uid+'/trace')}catch(e){fail(e)}
+  if(chain.value?.input===q.uid){chain.value=null;correctionLog.value=null;traceRun++;return}
+  try{await fetchTrace(q.uid)}catch(e){fail(e)}
 }
 const navigation=computed(()=>status.value.ledger_available?[...pages,{id:'ledger',name:'进化账本',icon:Database}]:pages)
 const page=ref('scan'),localFile=ref(null),url=ref(''),upload=ref(null),selected=ref(''),masks=ref([]),masking=ref(false)
@@ -49,8 +73,9 @@ const selectedRegion=computed(()=>{
   const k=boxId.value||preview(selectedField.value)
   return currentBoxes.value.find(x=>x.region_id===k)
 })
-const shortName=computed(()=>result.value?(result.value.source==='demo'?'示例照片':'上传图片')+' · '+id(result.value.request_id):
-     localFile.value?.name||('示例照片 · '+selected.value))
+const supplemental=computed(()=>status.value.supplements?.find(s=>s.id===selected.value))
+const shortName=computed(()=>result.value?(result.value.supplement_id||result.value.demo_id||'上传图片')+' · '+id(result.value.request_id):
+     localFile.value?.name||((supplemental.value?'补拍照片':'示例照片')+' · '+selected.value))
 const activeMetric=computed(()=>status.value.metrics.runs?.find(r=>r.model===status.value.model))
 async function api(path,options={}){
   const res=await fetch('/api/'+path,options)
@@ -77,7 +102,7 @@ function selectBox(k){
 }
 function apply(r){
   reset()
-  result.value=r;url.value=r.image;selected.value=r.demo_id||'';localFile.value=null
+  result.value=r;url.value=r.image;selected.value=r.supplement_id||r.demo_id||'';localFile.value=null
   fieldKey.value=r.fields.find(x=>explainRow(x).review)?.nutrient||r.fields[0]?.nutrient||''
 }
 async function openRecord(rid){
@@ -89,7 +114,7 @@ async function recognize(){
   busy.value=true;error.value='';masking.value=false;busyText.value='检测营养表和文字区域'
   waiter=setTimeout(()=>busyText.value='正在本机加载模型并识别，首次会稍慢',2400)
   const form=new FormData()
-  if(localFile.value)form.append('file',localFile.value);else form.append('demo_id',selected.value)
+  if(localFile.value)form.append('file',localFile.value);else form.append(supplemental.value?'supplement_id':'demo_id',selected.value)
   form.append('masks',JSON.stringify(masks.value))
   try{
     const r=await api('recognize',{method:'POST',body:form})
@@ -100,8 +125,7 @@ async function loadRecent(){recent.value=await api('requests')}
 async function loadQueue(){
   const r=await api('queue');queue.value=r.items;status.value.stats=r.stats
   if(chain.value){
-    const id=chain.value.input,latest=await api('queue/'+id+'/trace')
-    if(chain.value?.input===id)chain.value=latest
+    await fetchTrace(chain.value.input)
   }
 }
 async function refresh(){
@@ -203,6 +227,10 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
   </div>
 </header>
 <main class="container">
+  <div v-if="status.optimization" class="delivered v2banner">
+    <span><ShieldCheck/>M8 独立工作台 · {{status.optimization.models.includes(status.model)?'新版解析':'当前权重使用原版解析'}} · {{status.device==='gpu'?'GPU':'CPU'}}</span>
+    <span>部署页为原版验证指标　<a href="http://127.0.0.1:8841/" rel="noopener" target="_blank">M7 对照 <ExternalLink/></a></span>
+  </div>
   <div v-if="status.delivery" class="delivered">
     <span><ShieldCheck/>课程交付版 · {{status.delivery.mode==='gpu'?'GPU 优先':'CPU 兼容'}} · {{status.delivery.release.slice(0,8)}}</span>
     <span>{{status.delivery.reference_ready?'已连接只读评估档案':'未接入评估档案，可查看账本'}}　<a href="/api/course/notice" target="_blank" rel="noopener">源码与许可 <ExternalLink/></a></span>
@@ -216,15 +244,17 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
       <button class="primary" :disabled="busy" @click="upload.click()"><ArrowUpFromLine/>上传图片</button>
       <input type="file" ref="upload" accept="image/png,image/jpeg,image/webp" hidden @change="e=>{selectFile(e.target.files[0]);e.target.value=''}">
       <div class="dropdown recent" v-if="historyOpen">
-        <p v-if="!recent.length">尚未识别图片</p>
-        <button v-for="r in recent" :key="r.request_id" @click="openRecord(r.request_id)"><img :src="r.image" alt=""><span>{{r.source==='demo'?'演示图':'上传图片'}} · {{id(r.request_id)}}<small>{{r.created.slice(0,19).replace('T',' ')}}</small></span></button>
+        <input type="search" v-model="search" @input="historySearch" aria-label="搜索历史记录" placeholder="查请求号、照片编号或模型版本" maxlength="100">
+        <p v-if="searching">正在查询…</p><p v-else-if="!historyList.length">暂无匹配的识别记录</p>
+        <button v-for="r in historyList" :key="r.request_id" @click="openRecord(r.request_id)"><img :src="r.image" alt=""><span>{{r.supplement_id||r.demo_id||'上传图片'}} · {{id(r.request_id)}}<small>{{r.created.slice(0,19).replace('T',' ')}}</small></span></button>
       </div>
     </div>
   </div>
   <div class="workspace">
     <div class="card viewer" @dragover.prevent @drop.prevent="selectFile($event.dataTransfer.files[0])">
       <div class="cardtop"><h2><Picture/>包装原图</h2><span class="filename">{{shortName}}</span>
-        <button v-if="!result" class="flat" :class="{on:masking}" @click="changeMask" :disabled="busy"><SquareDashed/>{{masking?'完成遮挡':'隐私遮挡'}}</button>
+        <span v-if="!result&&supplemental" class="chip">{{supplemental.role==='boundary'?'边界样例 · 不入训':'补拍候选 · 先复核'}}</span>
+        <button v-else-if="!result" class="flat" :class="{on:masking}" @click="changeMask" :disabled="busy"><SquareDashed/>{{masking?'完成遮挡':'隐私遮挡'}}</button>
         <button v-else class="flat" @click="upload.click()"><RefreshCw/>更换图片</button>
       </div>
       <Photo :url="url" :boxes="currentBoxes" :focus="highlight" :masking="masking" :masks="masks" @mask="masks.push($event)" @undo="masks.pop()" @select="selectBox"/>
@@ -233,6 +263,10 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
       </div>
       <div v-else class="before"><ShieldCheck/>本机处理，遮挡后的图片用于识别</div>
       <div class="examples">
+        <div class="supplements" v-if="status.supplements?.length">
+          <div class="rowtitle"><b>小组补拍</b><small>已隔离独立核验图</small></div>
+          <div class="pick8"><button v-for="s in status.supplements" :key="s.id" :class="{chosen:selected===s.id}" :disabled="busy" @click="pick(s)" :data-sample="s.id"><img :src="s.image" alt=""><span>{{s.id}}<small>{{s.role==='boundary'?'边界':'反馈'}}</small></span></button></div>
+        </div>
         <div class="rowtitle"><b>示例图片</b><small>选择图片后点击开始识别</small></div>
         <div class="strip"><button v-for="(d,i) in status.demos" :key="d.id" :title="'示例 '+(i+1)+' · '+d.id" :aria-label="'示例 '+(i+1)" :class="{chosen:selected===d.id}" @click="pick(d)" :disabled="busy"><img loading="lazy" :src="d.image" alt=""><i v-if="selected===d.id"><Check/></i></button></div>
       </div>
@@ -253,7 +287,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
         <div class="resultinner">
           <p class="snapshotLabel" :class="{historical:result.deployment_id!==status.deployment_id}">
             <History v-if="result.deployment_id!==status.deployment_id"/>
-            {{result.deployment_id!==status.deployment_id?'历史快照':'识别版本'}}　{{result.profile_label||id(result.model)}} · {{result.deployment_id}}
+            {{result.deployment_id!==status.deployment_id?'历史快照':'识别版本'}}　{{result.profile_label||id(result.model)}} · {{result.parser_version||'v1'}} · {{result.deployment_id}}
           </p>
           <div class="basisline"><div><small>计量基准</small><strong>{{observedBasis}}</strong></div>
             <div :class="['flag',mismatch?'warn':'']"><CircleAlert v-if="mismatch"/><CircleCheck v-else/>{{mismatch?mismatch+' 项待核对':'五项已提取'}}</div>
@@ -267,6 +301,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
             </button>
           </div>
           <RowEvidence :result="result" :field="selectedField" :region="selectedRegion" :url="url" @choose="boxId=$event"/>
+          <ResolutionPanel v-if="result.baseline_fields" :snap="result" @focus="selectBox"/>
           <button class="compareaction" @click="addCompare"><ArrowLeftRight/>加入商品对比<ArrowUpRight/></button>
         </div>
         <div class="feedback">
@@ -309,13 +344,14 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
       <div v-if="!queue.length" class="center muted">暂无异常图片。识别后点击“有误，反馈”可创建复核任务。</div>
       <article v-for="q in queue" :key="q.uid">
         <img :src="q.image" alt=""><div class="qdetail"><b>{{(q.error_types||[q.error_type]).map(t=>reasons[t]).join('、')}} <span class="chip">{{states[q.state]}}</span></b><p>{{q.correction||'没有附加更正'}}</p>
-        <small>任务 {{q.task_id?'#'+q.task_id:'待同步'}}　{{q.reports}} 次上报　优先分 {{q.priority}}　{{q.source==='demo'?'演示图，不入库':q.registration?.consumed?'已入库':q.training_eligible?'已登记':q.source==='live_unverified'?'新上传':''}}</small></div>
+        <small>{{q.supplement_id||''}} 任务 {{q.task_id?'#'+q.task_id:'待同步'}}　{{q.reports}} 次上报　优先分 {{q.priority}}　{{q.source==='demo'?'演示图，不入库':q.registration?.consumed?'已入库':q.training_eligible?'已登记':q.source==='live_unverified'?'新上传':''}}</small></div>
         <button class="secondary" @click="openTrace(q)" :aria-expanded="chain?.input===q.uid"><Layers/>{{chain?.input===q.uid?'收起来源':'查看来源'}}</button>
         <button class="secondary" @click="openRecord(q.request_id)">查看原预测</button>
         <a class="primary" v-if="q.state==='submitted'" :href="'/review/'+q.uid" target="_blank" rel="noopener">去复核<ExternalLink/></a>
         <section class="lineage" v-if="chain?.input===q.uid">
           <div class="lineageTop"><b>反馈来源 · 任务 #{{chain.task}}</b><span>{{chain.reviewer?'成员 '+chain.reviewer+' 已核准 · 当前版本 '+chain.revision:states[chain.decision]}}</span></div>
           <p>{{nextStep[chain.disposition]}}</p>
+          <ResolutionPanel v-if="correctionLog" :history="correctionLog" @record="openRecord"/>
           <div class="records">
             <template v-for="[label,value] in [['图片摘要',chain.input],['首次请求',chain.original],['部署编号',chain.deployment],['模型编号',chain.model],['原预测摘要',chain.prediction],['核准结果',chain.result_sha],['入库登记',chain.review_id],['迭代任务',chain.job],['子版本',chain.dataset],['新模型',chain.trained_model]]" :key="label">
               <template v-if="value"><small>{{label}}</small><code>{{value}}</code></template>

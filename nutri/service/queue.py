@@ -150,16 +150,23 @@ class FeedbackQueue:
             raise ValueError("预测快照摘要不一致")
         return obj
 
-    def recent(self, limit=12):
+    def recent(self, limit=12, *, query=""):
+        if type(limit)!=int or not 1<=limit<=100 or not isinstance(query,str) or len(query)>100:
+            raise ValueError("查询结果限 1 至 100 条")
+        # Search identifiers, never free-text feedback or private filesystem paths.
         with self.db() as db:
             records = db.execute(
-                "SELECT rid FROM requests ORDER BY rowid DESC LIMIT ?", (limit,)
+                """SELECT rid FROM requests WHERE instr(lower(
+                  rid||' '||uid||' '||json_extract(snapshot,'$.model')||' '||
+                  json_extract(snapshot,'$.deployment_id')||' '||
+                  coalesce(json_extract(snapshot,'$.demo_id'),'')||' '||
+                  coalesce(json_extract(snapshot,'$.supplement_id'),'')||' '||
+                  coalesce(json_extract(snapshot,'$.profile_label'),'')
+                ),?)>0 ORDER BY rowid DESC LIMIT ?""", (query.strip().lower(),limit)
             ).fetchall()
         return [
-            {
-                k: s[k]
-                for k in ("request_id", "image", "source", "created", "model", "deployment_id")
-            }
+            {k:s.get(k) for k in ("request_id","image","source","created","model","deployment_id",
+                    "demo_id","supplement_id","profile_label")}
             for row in records
             for s in [self.prediction(row["rid"])]
         ]

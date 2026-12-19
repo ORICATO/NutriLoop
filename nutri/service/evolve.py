@@ -372,6 +372,11 @@ def evolve(it, job):
         raise ValueError("验证结果不完整")
     profile = native_row(c, record)
     gate = admit(profile, parent_row, registry.limits)
+    # New parsing paths must satisfy their own validation rule as well as the
+    # established model-only gate. They cannot relax an earlier rejection.
+    extra = {}
+    if getattr(it,"assess_candidate",None):
+        gate, extra = it.assess_candidate(gate,parent_row,record,location)
     if active["device"] != "gpu":
         if device["field_f1"] >= profile["field_f1"] or device["serious"] < profile["serious"]:
             gate["reasons"].append("相对服务中的 CPU 版本未获得有效提升")
@@ -389,6 +394,7 @@ def evolve(it, job):
             gate=gate,
             validation=record["version"],
             timestamp=now(),
+            **extra,
         ),
     )
     if gate["passed"] and not it.isolated:

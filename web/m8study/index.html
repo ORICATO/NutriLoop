@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NutriLoop · 补拍核验工作台</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f3;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:#14332d}header{background:white;border-bottom:1px solid #d6e3dc}header>div,main{max-width:1080px;margin:auto;padding:18px 22px}
+header>div,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}strong,h3{font-weight:700}header b{font-size:21px}small,p{color:#516860}small{font-size:13px}h1,h2,h3,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:19px}.start{margin:21px 0}.k{color:#076958;font-weight:700;letter-spacing:1px}
+#team{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}article,section{border:1px solid #d3e1d8;background:white;border-radius:14px;padding:21px}section{margin-top:18px}
+article{display:flex;flex-direction:column;gap:10px}article p{font-size:14px;flex:1}
+a,button{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;text-decoration:none;border:none;cursor:pointer;font:inherit;font-weight:600;padding:9px 16px;background:#086452;color:white}button{padding:5px 12px;font-size:13px;color:#085b4c;background:#e7f2ec}a[aria-disabled=true]{background:#e7f2ec;color:#45665e;pointer-events:none}
+progress{width:100%;accent-color:#0c826a;height:9px}ol{padding-left:21px;margin:8px 0 0}li{margin:5px 0}.tip{font-size:14px;padding:14px 16px;background:#fff5db;color:#75471c;border-radius:10px;margin:15px 0}.end{margin-top:14px}code{font:13px Consolas,monospace}#message{color:#9c4109}
+@media(max-width:740px){#team{grid-template-columns:1fr}h1{font-size:25px}header>div,main{padding:14px}}
+</style></head><body>
+<header><div><b>NutriLoop</b><small>M8　/　仅本机分时使用</small></div></header>
+<main>
+<div class="start"><div class="k">补拍核验与计时复测</div><h1>各自标注，再核准参考</h1>
+<p>02 和 03 先后使用同一台电脑，各自独立操作。每张提交后自动保存，无需发送压缩包。</p></div>
+<div class="line"><h2 id="progress">正在核对本机进度</h2><button onclick="refresh()">刷新进度</button></div>
+<div class="tip">请用自己的编号。打开工作区并加载图片后开始计时，离开窗口会自动暂停。不要查看其他人的答卷，换人前先提交当前图片或保存草稿。</div>
+<p id="message"></p><div id="team"></div>
+<section><h2>每人要做什么</h2>
+<ol>
+<li><b>独立复标</b>　P01、P03、P05、P06 是 4 款补拍商品。02 和 03 都从空白框开始，互不可见。两份提交齐全后，01 对照包装核准。</li>
+<li><b>计时对照</b>　T01–T04 是另外 4 张公开开发图。02、03 各做 2 张纯手工和 2 张校正，同一张由两人分条件完成。01 不看两人的答案，独立填写参考。</li>
+<li><b>操作</b>　先画整表和计量基准，再逐项框名称、含量及单位、NRV%。灰色示例字须手动填入。另列的糖、饱和脂肪等用“附加行”。仅附加行未印百分比时可留空。</li>
+<li><b>核对</b>　看清数字、小数点、单位和百分号后勾选两次确认。遇到确实无法辨认的原文先暂停，记下图片编号，不要猜测或随意补零。</li>
+</ol></section>
+<div class="line end"><small>只记录真实操作。核验图与计时图均不用于训练。</small><code id="version"></code></div>
+</main>
+<script>
+const descriptions={"01":"独立填写 4 张计时参考，再核准 4 张双人标注。核准图会随双方进度开放。","02":"独立标注 4 张补拍图，完成 4 张计时。无需等待 03。","03":"独立标注 4 张补拍图，完成 4 张计时。请勿参考 02 的结果。"}
+async function refresh(){
+  try{
+    const res=await fetch('/progress',{cache:'no-store'})
+    if(!res.ok)throw Error()
+    const x=await res.json(),total=Object.values(x.counts).reduce((a,b)=>a+b,0)
+    document.getElementById('progress').textContent='全组已保存 '+total+' / '+(3*x.total)+' 份'
+    document.getElementById('version').textContent=x.batch.slice(0,12)
+    const team=document.getElementById('team');team.replaceChildren()
+    for(const a of ['02','03','01']){
+      const card=document.createElement('article'),count=x.counts[a],ready=x.available[a]
+      card.innerHTML='<div class="line"><h2>成员 '+a+'</h2><small>'+count+' / '+x.total+' 份</small></div><progress value="'+count+'" max="'+x.total+'"></progress><p>'+descriptions[a]+'</p><a aria-disabled="'+(!ready)+'" '+(ready?'href="/desk/'+a+'"':'')+'>'+(ready?'进入 · 可操作 '+ready+' 张 →':count===x.total?'已完成':'等待两份独立标注')+'</a>'
+      team.append(card)
+    }
+    document.getElementById("message").textContent=""
+  }catch{document.getElementById("message").textContent="未连接到本机标注服务，请检查启动窗口。"}
+}
+refresh();window.addEventListener('focus',refresh);setInterval(refresh,12000)
+</script></body></html>

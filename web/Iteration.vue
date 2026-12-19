@@ -26,6 +26,7 @@ async function refresh(){
     const [d,q]=await Promise.all([api('iterations'),api('queue')])
     if(rev!==n)return
     data.value=d;queue.value=q.items
+    for(const r of q.items)if(r.supplement_id&&!product.value[r.uid])product.value[r.uid]=r.supplement_id
     selected.value=selected.value.filter(k=>d.available.some(x=>x.review_id===k))
     if(!dirty.value)policy.value={...d.settings}
   }catch(e){error.value=e.message}
@@ -80,7 +81,7 @@ onUnmounted(()=>clearInterval(timer))
         <p v-if="data.platform_ready===false" class="warning" role="status">标注平台暂时无法核准。已保留本机记录，恢复后请刷新进度。</p>
         <article v-for="r in live" :key="r.uid" class="entry">
           <img :src="r.image" alt="已复核的商品"><div><b>回流任务 #{{r.task_id}} · 修订 {{r.revision-1}}</b>
-            <input :aria-label="'商品编号 '+r.task_id" type="text" placeholder="条码，或组内唯一商品编号" maxlength="64" v-model.trim="product[r.uid]">
+            <input :aria-label="'商品编号 '+r.task_id" :readonly="!!r.supplement_id" type="text" placeholder="条码，或组内唯一商品编号" maxlength="64" v-model.trim="product[r.uid]">
             <label><input type="checkbox" v-model="confirmed[r.uid]">已核实为新商品，并确认可用于本机训练</label></div>
           <button class="secondary" :disabled="!!pending||data.platform_ready===false||!confirmed[r.uid]||!product[r.uid]" @click="register(r)">登记</button>
         </article>

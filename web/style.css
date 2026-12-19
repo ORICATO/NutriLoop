@@ -83,3 +83,13 @@ footer{padding:15px 2px 18px;font-size:11px}.spin{animation:spin 1s linear infin
 .lineage .records{margin-top:14px;grid-template-columns:80px minmax(0,1fr)}
 .lineage .records code{white-space:normal;overflow-wrap:anywhere;color:#244a46;font:12px/1.6 Consolas,monospace}
 @media(max-width:600px){.lineage{padding:13px}.lineage .records{grid-template-columns:64px minmax(0,1fr);gap:10px}.delivered{gap:4px}.queue article .qdetail{flex-basis:65%;min-width:0}}
+
+
+.v2banner{margin-block:8px}.supplements{border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:10px}
+.pick8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px}
+.pick8 button{min-width:0;padding:5px;border:1px solid var(--border);border-radius:9px;justify-content:flex-start;background:#fcfdfc;font-weight:600;font-size:13px}
+.pick8 img{width:53%;height:46px;object-fit:cover;border-radius:5px}.pick8 span{margin:auto}
+.pick8 button.chosen{box-shadow:inset 0 0 0 1px var(--green);border-color:var(--green);color:var(--green);background:#edf8f4}
+.pick8 small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.recent input[type=search]{width:100%;margin-bottom:6px;padding:8px 10px;outline-color:var(--green);font-size:13px;border:1px solid var(--border);border-radius:7px}
+@media(max-width:590px){.pick8{gap:5px}.pick8 button{flex-direction:column;gap:2px;font-size:12px;padding:4px}.pick8 img{width:100%;height:38px}.pick8 small{display:inline;padding-left:3px;font-size:10px}.cardtop .filename{min-width:0;overflow-wrap:anywhere}}

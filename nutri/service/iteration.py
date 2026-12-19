@@ -254,6 +254,17 @@ class Iterations:
         if code.replace("-", "").isdecimal():
             code = code.replace("-", "")
         group = product_hash(code)
+        # Named supplemental images bind to the product group reserved before
+        # inference. An operator cannot bypass this by choosing a new SKU.
+        groups = getattr(self,"known_groups",{})
+        if groups:
+            original = self.queue.details(safe_id(uid))["original"]["original_digest"]
+            preset=groups.get(uid) or groups.get(original)
+            if preset:
+                alias,expected=preset
+                if code!=alias and group!=expected:
+                    raise ValueError("该补拍图已分组，请使用登记编号 "+alias)
+                group=expected
         with self.queue.mu:
             info, _ = self._verified(safe_id(uid), revision, group)
             with self.db() as db:

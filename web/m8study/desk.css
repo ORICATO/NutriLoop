@@ -1,0 +1,7 @@
+#pause8{font-variant-numeric:tabular-nums;color:#075948;font-weight:600}
+#rows{max-height:36vh}#decision .check{font-size:13px;line-height:1.55;margin:3px 0}
+#ret{max-height:60px;overflow:auto;font-size:13px}
+dialog:has(#resume8)::backdrop{background:#e6eeeb}
+dialog:has(#resume8){width:min(460px,92vw)}
+#skip[hidden]{display:none}
+#message{white-space:normal;overflow-wrap:anywhere}
