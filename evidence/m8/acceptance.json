@@ -1,0 +1,77 @@
+{
+  "when": "2026-12-19T20:20:45.351172+08:00",
+  "scope": "current_workstation",
+  "defence_device_confirmed": false,
+  "legacy": {
+    "sealed_m6_files": 54,
+    "unchanged": true,
+    "m7_hashes": {
+      "NutriLoop-M7-离线核对.zip": "ff482ac82eb203eb8214c6f9bc099b9724a9445ba17cb39ae6a738924b73fc05",
+      "NutriLoop-M7-课程提交.zip": "0cb1c39d08fb1e3123bcbdfb7977b67e3afb2cd7ebb56586f951c03c9a9de352",
+      "先读我.md": "698f1d6815d63534587bbf6ecda1ab9e15314d62b953cb60d63442fe20d1a918",
+      "验收记录.json": "102b0870169734d9ea98882e6b24007dc0c806ba6a18458b4ee34d3a604f749b"
+    },
+    "locked_media_opened": false
+  },
+  "software": {
+    "previous": 582,
+    "passed": 700,
+    "skipped": 0,
+    "failed": 0,
+    "code": "a150e2053f861b855752394bf6ba70fdbc3b6a4d2be7c1d248c89811c5b18a39"
+  },
+  "services": {
+    "live": {
+      "released": false,
+      "automatic": false,
+      "reviewed": true,
+      "registered": true,
+      "trained": true,
+      "rejected": true,
+      "deployment": "D-e4c67d986691890d",
+      "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+      "job": "f71497ffab304beb9783f09cb603d2c9",
+      "box_delta": {
+        "before": 23,
+        "after": 22,
+        "removed": 1
+      }
+    },
+    "counts": {
+      "01": 8,
+      "02": 8,
+      "03": 8
+    },
+    "queue": {
+      "events": 2,
+      "correct": 1,
+      "errors": 1,
+      "unique_tasks": 1,
+      "pending": 0,
+      "submitted": 0,
+      "reviewed": 1,
+      "excluded": 0,
+      "ingested": 1
+    },
+    "current_cpu_compatibility": true,
+    "parser": "geometry-v2.0"
+  },
+  "browser": {
+    "no_posts": true,
+    "widths": [
+      1440,
+      960,
+      390
+    ],
+    "study": 24,
+    "demos": 2,
+    "boundary": 1,
+    "trace": 1,
+    "offline": true,
+    "downloads_checked": 8,
+    "offline_sha256": "f9f94ebc191b719cd56d123401bd9ddcdc7e222ddd1365f75631f1cd0cab6b37",
+    "frontend": "f9d77a32a90cd16bc15925a47a0c80022a294543e60e64c9dafa51d6b13e331b",
+    "script": "aef0b1b44a8a65b2b65093d1e7171521f0ad0aebe2261a42b54a1f4e0b466f57"
+  },
+  "code": "b83cf35d086c12e550c8b59cb1cfcf69f0794b7052215a8a2b6d0d4f1714f47c"
+}

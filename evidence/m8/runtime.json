@@ -1,0 +1,164 @@
+{
+  "actual_defence_device_confirmed": false,
+  "benchmark_sha256": "c897994364a5e50a4d8caeaee7ea07b150a13209f41ab91a2e0a4b7f0d80e792",
+  "browser": "headless_chromium",
+  "feedback_written": 0,
+  "frontend": "f9d77a32a90cd16bc15925a47a0c80022a294543e60e64c9dafa51d6b13e331b",
+  "history_reopened": true,
+  "isolated": true,
+  "observations": [
+    {
+      "deployment": "D-dc52edecbd499607",
+      "device": "gpu",
+      "display_ms": 12206.28869,
+      "engine_ms": 4727.128812999581,
+      "fields": "1cb4da0f9ff9713163d097901b6b682636900e21f1749cf19240a5a0c28b25b0",
+      "image": "35cd1d9d415a1e581ffbb70ac841be67303de55ff947a8c921cc78ca106ea78c",
+      "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+      "parser": "geometry-v2.0",
+      "phase": "cold",
+      "post_ms": 12138.741125
+    },
+    {
+      "deployment": "D-dc52edecbd499607",
+      "device": "gpu",
+      "display_ms": 593.3706,
+      "engine_ms": 281.7897359964263,
+      "fields": "1cb4da0f9ff9713163d097901b6b682636900e21f1749cf19240a5a0c28b25b0",
+      "image": "35cd1d9d415a1e581ffbb70ac841be67303de55ff947a8c921cc78ca106ea78c",
+      "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+      "parser": "geometry-v2.0",
+      "phase": "warm",
+      "post_ms": 537.195053
+    },
+    {
+      "deployment": "D-dc52edecbd499607",
+      "device": "gpu",
+      "display_ms": 557.016197,
+      "engine_ms": 253.9450529984606,
+      "fields": "1cb4da0f9ff9713163d097901b6b682636900e21f1749cf19240a5a0c28b25b0",
+      "image": "35cd1d9d415a1e581ffbb70ac841be67303de55ff947a8c921cc78ca106ea78c",
+      "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+      "parser": "geometry-v2.0",
+      "phase": "warm",
+      "post_ms": 506.876132
+    },
+    {
+      "deployment": "D-dc52edecbd499607",
+      "device": "gpu",
+      "display_ms": 554.619005,
+      "engine_ms": 271.5115339997283,
+      "fields": "1cb4da0f9ff9713163d097901b6b682636900e21f1749cf19240a5a0c28b25b0",
+      "image": "35cd1d9d415a1e581ffbb70ac841be67303de55ff947a8c921cc78ca106ea78c",
+      "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+      "parser": "geometry-v2.0",
+      "phase": "warm",
+      "post_ms": 500.203258
+    },
+    {
+      "deployment": "D-dc52edecbd499607",
+      "device": "gpu",
+      "display_ms": 574.128492,
+      "engine_ms": 232.8721449994191,
+      "fields": "1cb4da0f9ff9713163d097901b6b682636900e21f1749cf19240a5a0c28b25b0",
+      "image": "35cd1d9d415a1e581ffbb70ac841be67303de55ff947a8c921cc78ca106ea78c",
+      "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+      "parser": "geometry-v2.0",
+      "phase": "warm",
+      "post_ms": 504.284803
+    },
+    {
+      "deployment": "D-dc52edecbd499607",
+      "device": "gpu",
+      "display_ms": 575.129669,
+      "engine_ms": 241.00694600201678,
+      "fields": "1cb4da0f9ff9713163d097901b6b682636900e21f1749cf19240a5a0c28b25b0",
+      "image": "35cd1d9d415a1e581ffbb70ac841be67303de55ff947a8c921cc78ca106ea78c",
+      "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+      "parser": "geometry-v2.0",
+      "phase": "warm",
+      "post_ms": 523.495265
+    },
+    {
+      "deployment": "D-dc52edecbd499607",
+      "device": "gpu",
+      "display_ms": 10030.558012,
+      "engine_ms": 3331.0047990016756,
+      "fields": "1cb4da0f9ff9713163d097901b6b682636900e21f1749cf19240a5a0c28b25b0",
+      "image": "35cd1d9d415a1e581ffbb70ac841be67303de55ff947a8c921cc78ca106ea78c",
+      "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+      "parser": "geometry-v2.0",
+      "phase": "after_idle",
+      "post_ms": 9982.859084
+    },
+    {
+      "deployment": "D-76b842ad3baf4300",
+      "device": "cpu",
+      "display_ms": 1060.35264,
+      "engine_ms": 758.9938860000984,
+      "fields": "1cb4da0f9ff9713163d097901b6b682636900e21f1749cf19240a5a0c28b25b0",
+      "image": "35cd1d9d415a1e581ffbb70ac841be67303de55ff947a8c921cc78ca106ea78c",
+      "model": "cae8f899ece89a3ce2fdc7091c556e3506621f1a52ebff5eb6593f4311e51835",
+      "parser": "geometry-v2.0",
+      "phase": "compatibility",
+      "post_ms": 1009.747822
+    },
+    {
+      "deployment": "D-81a382d90946b317",
+      "device": "gpu",
+      "display_ms": 432.806771,
+      "engine_ms": 173.79114200230106,
+      "fields": "1cb4da0f9ff9713163d097901b6b682636900e21f1749cf19240a5a0c28b25b0",
+      "image": "35cd1d9d415a1e581ffbb70ac841be67303de55ff947a8c921cc78ca106ea78c",
+      "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+      "parser": "geometry-v2.0",
+      "phase": "restored",
+      "post_ms": 389.877435
+    }
+  ],
+  "sample": "demo",
+  "summary": {
+    "after_idle_ms": 10030.558012,
+    "cold_ms": 12206.28869,
+    "compatibility_ms": 1060.35264,
+    "cpu_same_fields": true,
+    "idle_s": 180.05962822799847,
+    "n": 9,
+    "original": "D-dc52edecbd499607",
+    "restored": "D-81a382d90946b317",
+    "restored_ms": 432.806771,
+    "same_gpu_fields": true,
+    "warm_median_ms": 574.128492
+  },
+  "transitions": [
+    {
+      "action": "deploy",
+      "ms": 11834.444824002276,
+      "revision": "D-dc52edecbd499607",
+      "status": 200,
+      "target": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe"
+    },
+    {
+      "action": "deploy",
+      "ms": 6.360425002640113,
+      "revision": "D-dc52edecbd499607",
+      "status": 422,
+      "target": "2e0213ff929af312cb8a438ceec312aee1b0c545de50bab00760973f46eed523"
+    },
+    {
+      "action": "deploy",
+      "ms": 2780.341107001732,
+      "revision": "D-76b842ad3baf4300",
+      "status": 200,
+      "target": "cae8f899ece89a3ce2fdc7091c556e3506621f1a52ebff5eb6593f4311e51835"
+    },
+    {
+      "action": "rollback",
+      "ms": 9319.698472001619,
+      "revision": "D-81a382d90946b317",
+      "status": 200,
+      "target": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe"
+    }
+  ],
+  "when": "2026-12-19T20:20:08.143556+08:00"
+}
