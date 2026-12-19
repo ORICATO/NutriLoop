@@ -30,6 +30,7 @@ PROOFS = {
     "groups",
     "independent",
     "intake",
+    "realtime",
     "runtime",
     "trace",
     "validation",

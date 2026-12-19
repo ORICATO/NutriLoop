@@ -373,6 +373,32 @@ def check_fit(data, trace):
         )
 
 
+def check_realtime(measured, cached):
+    directions = measured["orders"]
+    check(
+        measured["model"] == cached["model"]
+        and measured["parser"] == cached["parser"]
+        and measured["suggestions"] == cached["predictions"]
+        and measured["scope"] == "timing_only"
+        and measured["device"] == "gpu"
+        and measured["cached_digest"] == cached["output_digest"]
+        and measured["uses_answers"] is False
+        and measured["human_submissions"] == 0
+        and measured["model_calls"] == 8
+        and [r["direction"] for r in directions] == ["forward", "reverse"]
+        and len({r["outputs_sha256"] for r in directions}) == 1
+        and all(
+            r["items"] == 4
+            and r["with_hints"] == 3
+            and r["no_hints"] == 1
+            and r["batch_ms"] > 0
+            and r["exact_api_match"] is True
+            for r in directions
+        ),
+        "在线预测与原预标注不符",
+    )
+
+
 def base_checks():
     v = read("validation")
     check(
@@ -445,6 +471,7 @@ def main():
     check_exploration(read("exploration"), v["version"])
     check_trace(read("trace"), v)
     check_fit(read("fit"), read("trace"))
+    check_realtime(read("realtime"), read("backend"))
     check_devices(read("fallback"), read("runtime"), v)
     print("工时、曝光、商品覆盖、真实增量训练和本机切换记录通过。")
     print("本次只核对归档数据，没有启动模型或接入锁定测试资料。")

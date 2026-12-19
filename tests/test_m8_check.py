@@ -112,3 +112,44 @@ def test_fit_cannot_be_used_for_admission_or_changed_to_a_fresh_observation():
     ):
         with pytest.raises(ValueError):
             check_fit(dict(data, **change), trace)
+
+
+def test_prediction_rehearsal_requires_unmodified_proposals_and_real_model_calls():
+    from scripts.m8_check import check_realtime
+
+    cached = dict(output_digest="cached", predictions="p", model="m", parser="v2")
+    row = dict(
+        items=4,
+        no_hints=1,
+        with_hints=3,
+        outputs_sha256="answer",
+        batch_ms=400,
+        exact_api_match=True,
+    )
+    measured = dict(
+        scope="timing_only",
+        model="m",
+        suggestions="p",
+        parser="v2",
+        device="gpu",
+        load_ms=6000,
+        cached_digest="cached",
+        model_calls=8,
+        human_submissions=0,
+        uses_answers=False,
+        orders=[dict(row, direction="forward"), dict(row, direction="reverse")],
+    )
+    check_realtime(measured, cached)
+    for change in [
+        dict(model_calls=0),
+        dict(uses_answers=True),
+        dict(orders=measured["orders"][:1]),
+        dict(
+            orders=[
+                measured["orders"][0],
+                dict(measured["orders"][1], outputs_sha256="drift"),
+            ]
+        ),
+    ]:
+        with pytest.raises(ValueError):
+            check_realtime(dict(measured, **change), cached)
