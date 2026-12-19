@@ -74,3 +74,41 @@ def test_diagnostic_requires_approved_revision_specific_job_and_current_child(tm
     changed["after"]["raw_repeat"] = 2
     name.write_text(json.dumps(changed))
     assert diagnostic(it, s) is None
+
+
+def test_child_worker_inherits_the_isolated_job_root_and_restores_environment(
+    tmp_path, monkeypatch
+):
+    import os
+
+    import pytest
+
+    from scripts import m8_fit
+
+    monkeypatch.setenv("NUTRI_HOME", str(tmp_path / "base"))
+    monkeypatch.delenv("YOLO_CONFIG_DIR", raising=False)
+    folder = tmp_path / "rejected"
+
+    class Probe:
+        def __init__(self, key, home):
+            assert home == folder and key == "child"
+
+        def __enter__(self):
+            assert os.environ["NUTRI_HOME"] == str(folder)
+            assert os.environ["YOLO_CONFIG_DIR"] == str(folder / "cache/yolo")
+            return self
+
+        def __exit__(self, *exc):
+            pass
+
+        def recognize(self, path, uid):
+            if uid == "failure":
+                raise RuntimeError("fixture")
+            return uid
+
+    monkeypatch.setattr(m8_fit, "Engine", Probe)
+    assert m8_fit.recognize_child("child", folder, "file", "ok") == "ok"
+    with pytest.raises(RuntimeError):
+        m8_fit.recognize_child("child", folder, "file", "failure")
+    assert os.environ["NUTRI_HOME"] == str(tmp_path / "base")
+    assert "YOLO_CONFIG_DIR" not in os.environ

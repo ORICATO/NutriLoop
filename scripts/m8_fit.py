@@ -113,6 +113,27 @@ def active_data():
     return state, before, path, work, record, labels, regions
 
 
+def recognize_child(key, work, path, uid):
+    """Isolated CLI only. The two frameworks resolve their files after exec.
+
+    Engine(home=...) locates the parent card, but the archived workers obtain
+    their own root from the inherited environment. Never copy the rejected
+    weights into the workbench registry to satisfy that lookup.
+    """
+    context = {"NUTRI_HOME": str(work), "YOLO_CONFIG_DIR": str(work / "cache/yolo")}
+    previous = {k: os.environ.get(k) for k in context}
+    try:
+        os.environ.update(context)
+        with Engine(key, home=work) as model:
+            return model.recognize(path, uid)
+    finally:
+        for k, old in previous.items():
+            if old is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = old
+
+
 def main(prepare):
     state, before, path, work, record, labels, regions = active_data()
     uid = state["input"]
@@ -126,8 +147,7 @@ def main(prepare):
     base = work / "diagnostics"
     prediction = base / (uid + "-snapshot.json")
     if not prediction.is_file():
-        with Engine(state["trained_model"], home=work) as model:
-            observed = model.recognize(path, uid)
+        observed = recognize_child(state["trained_model"], work, path, uid)
         current = render(observed)
         current["editor"] = prefill(current)
         freeze_json(

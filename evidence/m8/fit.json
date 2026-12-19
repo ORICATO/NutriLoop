@@ -1,0 +1,35 @@
+{
+  "after": {
+    "correct_amounts": 5,
+    "correct_nrv": 5,
+    "extra": 0,
+    "matched": 22,
+    "missed": 0,
+    "predictions": 22,
+    "raw_repeat": 0,
+    "reference": 22,
+    "suggested_repeat": 0
+  },
+  "before": {
+    "correct_amounts": 5,
+    "correct_nrv": 5,
+    "extra": 1,
+    "matched": 22,
+    "missed": 0,
+    "predictions": 23,
+    "raw_repeat": 1,
+    "reference": 22,
+    "suggested_repeat": 1
+  },
+  "code": "d1d432d6c1e6073169957d64f5e3e2dd3a8fea7fbac92e6a72e3579493c8937e",
+  "job": "f71497ffab304beb9783f09cb603d2c9",
+  "model": "90cab1fb6333005dd89e3a8e14d64a6dddf254ae500c201c1c4e0638f5b1f5bc",
+  "new_test_observations": 0,
+  "observation": "ce35e4164e9417246629b521834bd6b204fcbf800e23fd3d744c3b03c41f7949",
+  "parent": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+  "published": false,
+  "removed": 1,
+  "sample": "P07",
+  "scope": "training_image_only",
+  "used_for_admission": false
+}

@@ -1,0 +1,33 @@
+{
+  "cached_digest": "6618cab68acee051732dc1667549446f982123830e27a7ea861aa2afa08601cb",
+  "code": "0d78f61c9f8107c753f2c8155ae083d19abed7053af219967bbddba2f266c340",
+  "device": "gpu",
+  "human_submissions": 0,
+  "load_ms": 7927.45051500242,
+  "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+  "model_calls": 8,
+  "orders": [
+    {
+      "batch_ms": 5204.522796000674,
+      "direction": "forward",
+      "exact_api_match": true,
+      "items": 4,
+      "no_hints": 1,
+      "outputs_sha256": "fb21bffbfac2640b454c68a0ab1c74c6240acf5a8d2ce6dc3151e2a6c9497f23",
+      "with_hints": 3
+    },
+    {
+      "batch_ms": 1550.7215649995487,
+      "direction": "reverse",
+      "exact_api_match": true,
+      "items": 4,
+      "no_hints": 1,
+      "outputs_sha256": "fb21bffbfac2640b454c68a0ab1c74c6240acf5a8d2ce6dc3151e2a6c9497f23",
+      "with_hints": 3
+    }
+  ],
+  "parser": "geometry-v2.0",
+  "scope": "timing_only",
+  "suggestions": "9b208cf1a2d49c4380ed009209b9f80b1cd73b4846250fa32ae44a3e709fcb62",
+  "uses_answers": false
+}
