@@ -104,3 +104,32 @@ def test_cpu_choice_respects_capabilities():
     assert set(available_modes(True, False)) == {"M-CPU-w16", "M-CPU-fp32", "M-CPU-int8"}
     assert "M0-s17" in available_modes(True, True)
     assert len(available_modes(True, True)) == 25
+
+
+def test_explicit_archive_change_never_reuses_a_running_service(tmp_path):
+    from scripts.bundle_contract import digest
+    from scripts.m7_launch import archive_choice, check_archive
+
+    sidecar = tmp_path / "archive"
+    runtime = tmp_path / "run"
+    p = archive_choice({"NUTRI_M7_VAULT": str(sidecar)}, runtime)
+    assert p == str(sidecar)
+    assert not archive_choice({"NUTRI_M7_VAULT": "off"}, runtime)
+    record = dict(archive=digest(p))
+    check_archive(record, p)
+    for other in ("", str(tmp_path / "other")):
+        with pytest.raises(ValueError):
+            check_archive(record, other)
+    for bad in (".", "../oops", runtime, runtime / "evaluation", tmp_path):
+        with pytest.raises(ValueError):
+            archive_choice({"NUTRI_M7_VAULT": str(bad)}, runtime)
+
+
+def test_explicit_cpu_replay_without_a_server_does_not_require_a_gpu(monkeypatch):
+    import scripts.m7_launch as launch
+
+    called = []
+    monkeypatch.setattr(launch, "device", lambda choice: called.append(choice) or choice)
+    for model, mode in (("", "auto"), ("M-CPU-w16", "cpu"), ("M0-s17", "gpu")):
+        assert launch.replay_device(model) == mode
+    assert called == ["auto", "cpu", "gpu"]

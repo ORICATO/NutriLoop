@@ -51,6 +51,7 @@ def test_release_ui_distinguishes_missing_material_from_measured_replay():
     assert "replayable" in js and "未接入" in js
     page = (ROOT / "web/Main.vue").read_text()
     assert "查看来源" in page and "/trace" in page and "已核准" in page
+    assert "当前版本 '+chain.revision" in page and "chain.revision-1" not in page
     assert "training_notice" in (ROOT / "web/Iteration.vue").read_text()
 
 

@@ -81,5 +81,5 @@ footer{padding:15px 2px 18px;font-size:11px}.spin{animation:spin 1s linear infin
 .lineageTop span{font-size:13px;color:var(--green);font-weight:600}
 .lineage p{margin-top:6px;color:var(--muted)}
 .lineage .records{margin-top:14px;grid-template-columns:80px minmax(0,1fr)}
-.lineage .records code{white-space:normal;overflow-wrap:anywhere}
+.lineage .records code{white-space:normal;overflow-wrap:anywhere;color:#244a46;font:12px/1.6 Consolas,monospace}
 @media(max-width:600px){.lineage{padding:13px}.lineage .records{grid-template-columns:64px minmax(0,1fr);gap:10px}.delivered{gap:4px}.queue article .qdetail{flex-basis:65%;min-width:0}}

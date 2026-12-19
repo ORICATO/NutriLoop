@@ -18,7 +18,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from scripts.bundle_contract import check_path, require, sha
+from scripts.bundle_contract import check_path, digest, require, sha
 from scripts.m6_ui_check import ready
 from scripts.m7_check import ROOT, actual, load, materialize
 
@@ -311,9 +311,38 @@ def stop(path, port, key):
     raise RuntimeError("服务尚未完成退出，未强制停止其他进程")
 
 
+def archive_choice(env, home):
+    """Only the supervisor may choose a disjoint, explicitly mounted reference."""
+    value = env.get("NUTRI_M7_VAULT", str(Path.home() / "nutri-loop"))
+    if value.lower() in ("", "none", "off"):
+        return ""
+    p = Path(value)
+    require(
+        p.is_absolute()
+        and p.resolve() == p
+        and not p.is_relative_to(home)
+        and not home.is_relative_to(p),
+        "请指定独立的 M6 评估资料根目录",
+    )
+    return str(p)
+
+
+def check_archive(info, selected):
+    require(
+        info.get("archive") == digest(selected),
+        "评估档案选择变更，请先用 stop.cmd 停止原服务再启动",
+    )
+
+
+def replay_device(name):
+    return device("cpu" if name.startswith("M-CPU-") else ("gpu" if name else "auto"))
+
+
 def start(path, port, key, base, mode, record):
+    archive = archive_choice(os.environ, base / "installs" / key)
     old = read_info(path, port, key)
     if old:
+        check_archive(old, archive)
         status = connected(port)
         require(
             status["delivery"]["release"] == key and status["delivery"]["mode"] == mode,
@@ -326,15 +355,6 @@ def start(path, port, key, base, mode, record):
     require(ready(ROOT / "outputs/desk"), "交付版前端不完整")
     env = isolated_environment(home, ROOT, os.environ)
     state = state_folder(base, port)
-    archive = os.environ.get("NUTRI_M7_VAULT", str(Path.home() / "nutri-loop"))
-    if archive.lower() in ("", "none", "off"):
-        archive = ""
-    else:
-        vault = Path(archive)
-        require(
-            vault.is_absolute() and vault.resolve() == vault and vault != home,
-            "请指定独立的 M6 评估资料根目录",
-        )
     env.update(
         NUTRI_M7_OPERATOR=str(state),
         NUTRI_M7_MODE=mode,
@@ -356,7 +376,14 @@ def start(path, port, key, base, mode, record):
     proc = process(child.pid)
     if not proc:
         raise RuntimeError("无法启动工作台，请查看 " + str(log))
-    info = dict(pid=child.pid, start=proc["start"], root=str(ROOT), release=key, port=port)
+    info = dict(
+        pid=child.pid,
+        start=proc["start"],
+        root=str(ROOT),
+        release=key,
+        port=port,
+        archive=digest(archive),
+    )
     atomic(path, info)
     end = time.monotonic() + 180
     while time.monotonic() < end and child.poll() is None:
@@ -379,7 +406,8 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "action", choices=["start", "stop", "status", "replay", "prepare", "restore-media"]
+        "action",
+        choices=["start", "stop", "status", "replay", "prepare", "restore-media", "retrain"],
     )
     parser.add_argument("choice", nargs="?", default="")
     args = parser.parse_args()
@@ -412,6 +440,21 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.action == "stop":
             return stop(path, port, key)
+        if args.action == "retrain":
+            # A foreground-only worker loads just the archived training snapshot. Do
+            # not pass the service's credential folder or the external test vault.
+            require(
+                not args.choice and not read_info(path, port, key),
+                "请先用 stop.cmd 停止本版工作台，然后运行 retrain.cmd",
+            )
+            h = layout(ROOT, base, record, device("gpu"))
+            env = isolated_environment(h, ROOT, os.environ)
+            return subprocess.run(
+                [h / "env/web/bin/python", "-B", "-m", "scripts.m7_retrain"],
+                cwd=ROOT,
+                env=env,
+                check=True,
+            )
         if args.action == "restore-media":
             require(
                 not read_info(path, port, key) and os.getenv("NUTRI_M7_MEDIA"),
@@ -433,8 +476,11 @@ def main():
                 return layout(ROOT, base, record, mode)
             return start(path, port, key, base, mode, record)
         if args.action == "replay" and not read_info(path, port, key):
-            start(path, port, key, base, device("auto"), record)
-        require(read_info(path, port, key), "尚未启动课程工作台")
+            start(path, port, key, base, replay_device(args.choice), record)
+        current = read_info(path, port, key)
+        require(current, "尚未启动课程工作台")
+        if args.action == "replay" and "NUTRI_M7_VAULT" in os.environ:
+            check_archive(current, archive_choice(os.environ, base / "installs" / key))
         status = connected(port)
         require(status["delivery"]["release"] == key, "工作台不属于这份交付包")
         if args.action == "status":

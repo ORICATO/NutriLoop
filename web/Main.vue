@@ -323,7 +323,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
         <button class="secondary" @click="openRecord(q.request_id)">查看原预测</button>
         <a class="primary" v-if="q.state==='submitted'" :href="'/review/'+q.uid" target="_blank" rel="noopener">去复核<ExternalLink/></a>
         <section class="lineage" v-if="chain?.input===q.uid">
-          <div class="lineageTop"><b>反馈来源 · 任务 #{{chain.task}}</b><span>{{chain.reviewer?'成员 '+chain.reviewer+' 已核准 · 修订 '+(chain.revision-1):states[chain.decision]}}</span></div>
+          <div class="lineageTop"><b>反馈来源 · 任务 #{{chain.task}}</b><span>{{chain.reviewer?'成员 '+chain.reviewer+' 已核准 · 当前版本 '+chain.revision:states[chain.decision]}}</span></div>
           <p>{{nextStep[chain.disposition]}}</p>
           <div class="records">
             <template v-for="[label,value] in [['图片摘要',chain.input],['首次请求',chain.original],['部署编号',chain.deployment],['模型编号',chain.model],['原预测摘要',chain.prediction],['核准结果',chain.result_sha],['入库登记',chain.review_id],['迭代任务',chain.job],['子版本',chain.dataset],['新模型',chain.trained_model]]" :key="label">
