@@ -26,6 +26,7 @@ PROOFS = {
     "controls",
     "exploration",
     "fallback",
+    "fit",
     "groups",
     "independent",
     "intake",
@@ -58,7 +59,7 @@ PUBLIC = {
     "pytest.ini",
 }
 ASSET = re.compile(
-    r"(?:index|validation|groups|independent|controls|exploration|fallback|trace)-[\w-]+\.(?:js|css)$"
+    r"(?:index|validation|groups|independent|controls|exploration|fallback|trace|fit)-[\w-]+\.(?:js|css)$"
 )
 
 

@@ -4,7 +4,7 @@ import {ArrowRight,Clock3,Database,Download,ZoomIn,ArrowUpRight,Scale,Gauge} fro
 import {conditionName} from './decisions.mjs'
 import {pct,pp,verifiedStudy,scopeRows} from './verification.mjs'
 
-const sources=import.meta.glob('../evidence/m8/{validation,groups,independent,controls,fallback,trace,exploration}.json',{import:'default'})
+const sources=import.meta.glob('../evidence/m8/{validation,groups,independent,controls,fallback,trace,exploration,fit}.json',{import:'default'})
 const record=ref(null),error=ref(''),scope=ref('validation')
 const rows=computed(()=>record.value?scopeRows(record.value,scope.value):null)
 const external=computed(()=>scope.value==='external')
@@ -145,6 +145,8 @@ onMounted(async()=>{
     <article v-if="record.trace" class="card">
       <h2><ArrowUpRight/>真实回流记录</h2>
       <p>{{record.trace.feedback.length}} 款组员上报并人工核准的商品已进入子版本，训练图片从 {{record.trace.parent_images}} 增至 {{record.trace.child_stats.images}} 张。原解析验证 F1 由 {{pct(record.trace.field_f1_before)}} 变为 {{pct(record.trace.field_f1_after)}}。{{record.trace.gate.passed?'通过准入，记录时未发布。':'未通过准入，保留原部署。'}}</p>
+      <p>按新版解析计算，F1 由 {{pct(record.trace.before.field_f1)}} 变为 {{pct(record.trace.after.field_f1)}}。NRV% 错误放行从 {{record.trace.before.nrv_wrong}} 项变为 {{record.trace.after.nrv_wrong}} 项。</p>
+      <p v-if="record.fit" class="risk">仅复查 P07 训练图。原先被删除的 {{record.fit.removed}} 个框中，候选模型在相同位置再次检出 {{record.fit.after.raw_repeat}} 个，进入可编辑建议 {{record.fit.after.suggested_repeat}} 个。该图不计入验证、准入或独立核验。</p>
     </article>
     <p class="foot">核验对象为固定父模型 {{record.validation.model.slice(0,12)}}，解析版本 {{record.validation.parser}}。本页展示构建时的验证回执，实时状态以模型部署页为准。</p>
   </template>

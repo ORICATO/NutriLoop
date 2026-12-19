@@ -46,11 +46,22 @@ test('do not credit unknown promotion or attach an exploration run to a differen
 })
 test('all packaged summaries share the same validation contract',()=>{
   const data={validation,groups,independent:nameWhenPresent('independent'),trace:nameWhenPresent('trace'),
-      controls:nameWhenPresent('controls'),fallback:nameWhenPresent('fallback'),exploration:nameWhenPresent('exploration')}
+      controls:nameWhenPresent('controls'),fallback:nameWhenPresent('fallback'),exploration:nameWhenPresent('exploration'),fit:nameWhenPresent('fit')}
   function nameWhenPresent(name){
     try{return readFileSync(new URL('../evidence/m8/'+name+'.json',import.meta.url),'utf8')}
     catch(e){if(e.code==='ENOENT')return undefined;throw e}
   }
   for(const k of Object.keys(data))if(typeof data[k]==='string')data[k]=JSON.parse(data[k])
   verifiedStudy(data)
+})
+
+
+test('one replay of the training image never enters evaluation or promotion totals',()=>{
+  const trace={validation:validation.version,parent_model:validation.model,trained_model:'x',job:'j',source:'local_human_feedback'}
+  const fit={scope:'training_image_only',job:'j',model:'x',parent:validation.model,sample:'P07',published:false,
+    used_for_admission:false,new_test_observations:0}
+  assert.equal(verifiedStudy({validation,groups,fit,trace}).validation.ablation.full.images,30)
+  for(const update of [{scope:'test'},{model:'z'},{job:'other'},{published:true},{used_for_admission:true},{new_test_observations:1}]){
+    assert.throws(()=>verifiedStudy({validation,groups,trace,fit:{...fit,...update}}))
+  }
 })

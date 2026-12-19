@@ -9,7 +9,7 @@ import {verifiedStudy} from '../web/verification.mjs'
 
 const repo=fileURLToPath(new URL('../',import.meta.url))
 const release=process.argv.includes('--release')
-const keys=['validation','groups','independent','controls','exploration','trace','fallback']
+const keys=['validation','groups','independent','controls','exploration','trace','fallback','fit']
 const evidence={}
 for(const key of keys){
   try{

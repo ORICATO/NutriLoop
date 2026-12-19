@@ -13,7 +13,8 @@ const uncertainColumn=computed(()=>suspiciousColumn(p.snap))
 const latest=computed(()=>p.history?.latest)
 const edited=computed(()=>p.history?.edits)
 const stamp=value=>value?.slice(0,19).replace('T',' ')||''
-const columnCount=computed(()=>2+Number(!!original.value.length)+Number(!!p.history?.approved)+Number(!!latest.value))
+const probe=computed(()=>p.history?.diagnostic?.scope==='training_image_only'?p.history.diagnostic:null)
+const columnCount=computed(()=>2+Number(!!original.value.length)+Number(!!p.history?.approved)+Number(!!latest.value)+Number(!!probe.value))
 function rowText(f){
   if(!f)return '—'
   const v=explainRow(f)
@@ -40,12 +41,13 @@ const same=(f,g)=>f&&g&&rowText(f)===rowText(g)&&f.raw_text?.basis===g.raw_text?
     <p v-if="snap" class="note">检测和文字输入相同。{{snap.layout?.support?'估计行倾角 '+snap.layout.angle_deg.toFixed(1)+'° · '+snap.layout.support+' 行支持。':'未启用倾斜补偿。'}}只比较解析结果，不代表人工确认。</p>
     <p v-if="latest" class="note">最近识别 · {{latest.profile_label||latest.model.slice(0,10)}} · {{latest.parser_version||'v1'}}　<button class="link" @click="emit('record',latest.request_id)">打开快照 ↗</button></p>
     <div class="comparison" :style="{'--cols':columnCount-1}">
-      <div class="cmp head"><span>营养素</span><span v-if="original.length">原版解析</span><span>{{history?'首报预测':'识别时结果'}}</span><span v-if="history?.approved">人工核准</span><span v-if="latest">最近识别</span></div>
+      <div class="cmp head"><span>营养素</span><span v-if="original.length">原版解析</span><span>{{history?'首报预测':'识别时结果'}}</span><span v-if="history?.approved">人工核准</span><span v-if="probe">候选自检</span><span v-if="latest">最近识别</span></div>
       <div v-for="(f,i) in updated" :key="f.nutrient" class="cmp" :class="{changed:original.length&&!same(original[i],f)}">
         <strong>{{labels[f.nutrient]}}</strong>
         <span v-if="original.length" :title="original[i]?.issues?.map(k=>issueNames[k]||k).join(' · ')">{{rowText(original[i])}}</span>
         <span :class="{pending:explainRow(f).review}">{{rowText(f)}}</span>
         <span v-if="history?.approved">{{rowText(history.approved.find(a=>a.nutrient===f.nutrient))}}</span>
+        <span v-if="probe">{{rowText(probe.fields.find(a=>a.nutrient===f.nutrient))}}</span>
         <span v-if="latest">{{rowText(latest.fields.find(a=>a.nutrient===f.nutrient))}}</span>
       </div>
     </div>
@@ -55,6 +57,11 @@ const same=(f,g)=>f&&g&&rowText(f)===rowText(g)&&f.raw_text?.basis===g.raw_text?
       <p v-if="edited.removed_names.length">未保留的名称框　{{edited.removed_names.join('、')}}</p>
       <p v-if="edited.new_names.length">新增的名称框　{{edited.new_names.join('、')}}</p>
       <small>同类框按重叠度 ≥ 50% 配对，坐标变化超过 1 像素计作调整。核准于 {{stamp(history.approved_at)}}</small>
+    </div>
+    <div v-if="probe" class="callout check-fit">
+      <b>未发布的候选模型 · 训练图自检</b>
+      <p>核准时未保留的框中，候选模型在相同位置再次检出 {{probe.after.raw_repeat}} 个，进入建议 {{probe.after.suggested_repeat}} 个。核准稿共 {{probe.after.reference}} 框，候选建议少配 {{probe.after.missed}} 框，多出 {{probe.after.extra}} 框。</p>
+      <p>这张图参与过训练，只能复查原问题。该结果不计入验证或准入。</p>
     </div>
     <p v-if="history" class="note">核准结果单独保存。模型须训练、通过验证并切换版本后才会变化。</p>
   </details>
@@ -81,6 +88,7 @@ const same=(f,g)=>f&&g&&rowText(f)===rowText(g)&&f.raw_text?.basis===g.raw_text?
 </template>
 <style scoped>
 .v2panel{min-width:0;font-size:13px}
+.check-fit{margin:10px;line-height:1.6}
 .editbox{padding:10px 13px;border-radius:9px;background:#eff6f3;color:#174d3e;margin:8px 10px;line-height:1.65}
 .editbox p{margin:3px 0;overflow-wrap:anywhere}.editbox small{color:var(--muted);font-size:12px}
 details{border:1px solid var(--border);border-radius:10px;background:white}

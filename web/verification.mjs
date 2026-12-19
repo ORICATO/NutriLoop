@@ -25,6 +25,9 @@ export function verifiedStudy(data){
      &&Object.keys(c.records).length===18&&Object.values(c.records).every(x=>x.validation===v.version))
   if(b)ensure(b.parent===v.model&&b.parser===v.parser&&b.version===v.version&&b.locked_inference===false)
   if(t)ensure(t.validation===v.version&&t.parent_model===v.model&&t.source==='local_human_feedback')
+  const fit=data.fit
+  if(fit)ensure(t&&fit.scope==='training_image_only'&&fit.job===t.job&&fit.model===t.trained_model&&fit.parent===t.parent_model
+     &&fit.sample==='P07'&&fit.used_for_admission===false&&fit.published===false&&fit.new_test_observations===0)
   const e=data.exploration
   if(e)ensure(e.scope==='retrospective_validation_only'&&e.validation===v.version
     &&e.per_draw===20&&e.exploration===4&&e.no_test_inference&&e.no_release_decision&&e.strata_preserved

@@ -104,6 +104,39 @@ def edits(before, approved):
     )
 
 
+def diagnostic(iterations, state):
+    """Optional downstream check on the same training image. Never a serving revision."""
+    from nutri.experiment.rounds import read
+    from nutri.fields.types import NUTRIENTS
+
+    if (
+        not iterations
+        or not state.get("trained_model")
+        or not state.get("review_id")
+        or state["job_state"] not in ("candidate", "rejected")
+        or state["decision"] != "reviewed"
+    ):
+        return None
+    try:
+        folder = iterations.root / "runs" / safe_id(state["job"]) / "diagnostics"
+        file = folder / (safe_id(state["input"]) + ".json")
+        if not file.is_file() or file.is_symlink() or file.resolve() != file.absolute():
+            return None
+        x = read(file)
+        signature = x.pop("signature")
+        if (
+            digest(x) != signature
+            or x["state"] != state
+            or x["published"] is not False
+            or x["scope"] != "training_image_only"
+            or [r["nutrient"] for r in x["fields"]] != list(NUTRIENTS)
+        ):
+            return None
+        return {k: x[k] for k in ("fields", "before", "after", "scope")}
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
+
+
 def comparison(queue, iterations, uid):
     """Compare a saved request to the latest independently verified LS answer, never a hint."""
     from nutri.fields.types import Sample
@@ -179,6 +212,7 @@ def comparison(queue, iterations, uid):
     report["approved"] = [r.as_record() for r in truth(s, regs)]
     report["edits"] = edits(shot.get("editor", []), regs)
     report["approved_at"] = data["history"][-1]["stamp"]
+    report["diagnostic"] = diagnostic(iterations, state)
     if state["revision"] != queue.ticket(uid)["revision"]:
         raise ValueError("反馈版本已变动")
     return report

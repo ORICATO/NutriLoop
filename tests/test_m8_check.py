@@ -73,3 +73,42 @@ def test_checksum_manifest_rejects_path_escape_and_corruption(tmp_path):
     a.write_text("changed")
     with pytest.raises(ValueError):
         check_hashes(tmp_path, hashes)
+
+
+def test_fit_cannot_be_used_for_admission_or_changed_to_a_fresh_observation():
+    from scripts.m8_check import check_fit, read
+
+    trace = read("trace")
+    box = dict(
+        raw_repeat=1,
+        suggested_repeat=1,
+        matched=22,
+        extra=1,
+        missed=0,
+        predictions=23,
+        reference=22,
+    )
+    data = dict(
+        scope="training_image_only",
+        sample="P07",
+        job=trace["job"],
+        model=trace["trained_model"],
+        parent=trace["parent_model"],
+        new_test_observations=0,
+        used_for_admission=False,
+        published=False,
+        removed=1,
+        before=box,
+        after=box,
+    )
+    check_fit(data, trace)
+    for change in (
+        dict(used_for_admission=True),
+        dict(sample="P03"),
+        dict(job="different"),
+        dict(new_test_observations=1),
+        dict(after=dict(box, extra=5)),
+        dict(after=dict(box, raw_repeat=2)),
+    ):
+        with pytest.raises(ValueError):
+            check_fit(dict(data, **change), trace)

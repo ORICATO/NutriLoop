@@ -348,6 +348,31 @@ def check_trace(t, v):
     check_scores(t["after"], 30)
 
 
+def check_fit(data, trace):
+    check(
+        data["scope"] == "training_image_only"
+        and data["sample"] == "P07"
+        and data["job"] == trace["job"]
+        and data["model"] == trace["trained_model"]
+        and data["parent"] == trace["parent_model"]
+        and data["published"] is False
+        and data["used_for_admission"] is False
+        and data["new_test_observations"] == 0,
+        "训练图自检不得参与评估或发布",
+    )
+    for key in ("before", "after"):
+        r = data[key]
+        check(
+            r["reference"] == data["before"]["reference"]
+            and r["reference"] == r["matched"] + r["missed"]
+            and r["predictions"] == r["matched"] + r["extra"]
+            and all(
+                0 <= r[k] <= data["removed"] for k in ("raw_repeat", "suggested_repeat")
+            ),
+            "训练图框数对照有误",
+        )
+
+
 def base_checks():
     v = read("validation")
     check(
@@ -419,6 +444,7 @@ def main():
     check_controls(read("controls"), v["version"])
     check_exploration(read("exploration"), v["version"])
     check_trace(read("trace"), v)
+    check_fit(read("fit"), read("trace"))
     check_devices(read("fallback"), read("runtime"), v)
     print("工时、曝光、商品覆盖、真实增量训练和本机切换记录通过。")
     print("本次只核对归档数据，没有启动模型或接入锁定测试资料。")
