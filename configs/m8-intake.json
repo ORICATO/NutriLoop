@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "source": "team_photo",
+  "consent": "local_project_and_course_delivery",
+  "batch": "supplement-01",
+  "set_before_inference": true,
+  "old_frozen_partitions_unchanged": true,
+  "records": [
+    {
+      "id": "P01",
+      "sha256": "2512e7179acdbc7aa4db1567250e7224a60b56b2d22ffe3db40c569d4cff5280",
+      "role": "external_check",
+      "conditions": [
+        "curve"
+      ],
+      "group": "d5023eae566d897d439a265346b073176a4d48f7dd6d22d37c534f03f3ab968b",
+      "group_source": "owner_distinct"
+    },
+    {
+      "id": "P02",
+      "sha256": "dd3be060451dec32aa2020404a7a49be1582f3a80be683081c64f3d22631b42e",
+      "role": "feedback_candidate",
+      "conditions": [
+        "glare",
+        "dense"
+      ],
+      "group": "8e7a9f92a62d956bab72b1aa2bf6a94b189181d2e7c33bb5a2443ca908b6f314",
+      "group_source": "visible_code"
+    },
+    {
+      "id": "P03",
+      "sha256": "6f1d6e17d1214346a577e4cc3b2f02059ed935a1115750ed242ceb8bca04d74c",
+      "role": "external_check",
+      "conditions": [
+        "dense",
+        "small"
+      ],
+      "group": "86584194fbc2e1800bb1020c471fd6ac8ff7b8be44619bb4ce9b72097eb708ba",
+      "group_source": "visible_code"
+    },
+    {
+      "id": "P04",
+      "sha256": "24b1134f1bd8c3c43a98947d28f08273f364b0a71448581aaf26332557c7ba8f",
+      "role": "boundary",
+      "conditions": [
+        "glare",
+        "no_nrv"
+      ],
+      "group": "eb734902fda9953ac3513a6b1a78c97cb3c98d6764da64c2258f9722b3b1f8a8",
+      "group_source": "owner_distinct"
+    },
+    {
+      "id": "P05",
+      "sha256": "b63d06e4a15320cdd5f615707613157e1da1a3ff2bc34eac25ce5850a1015709",
+      "role": "external_check",
+      "conditions": [
+        "curve",
+        "glare"
+      ],
+      "group": "2bfe2c14120c49c1e05b499696e88f7db11f7ea80c42058bdb601cac3c9bcbef",
+      "group_source": "visible_code"
+    },
+    {
+      "id": "P06",
+      "sha256": "8b3ff2314331a46e5b6e1572a2006c8c2cd019c2c379085aafc7d0d0307d3723",
+      "role": "external_check",
+      "conditions": [
+        "tilt",
+        "dense"
+      ],
+      "group": "9c3a181d3e34c6fba66d4274047be68cd2b6136bd40b053dd6401a3c13e3c0eb",
+      "group_source": "owner_distinct"
+    },
+    {
+      "id": "P07",
+      "sha256": "778bb50d42ea30eeaa750dba7b9226874a02f5b609139f420a9c72404d7f026c",
+      "role": "feedback_candidate",
+      "conditions": [
+        "tilt",
+        "small"
+      ],
+      "group": "c18362d5d13729dd9cac37cd086372d4aa5a5793307739bbeb7b0aee09e63ca7",
+      "group_source": "visible_code"
+    },
+    {
+      "id": "P08",
+      "sha256": "e652e455b3920078d5ab8b47c49366276ecf25dc5ddf2a936cad12fc89e1754c",
+      "role": "feedback_candidate",
+      "conditions": [
+        "curve",
+        "small"
+      ],
+      "group": "1fe3996b0acb2b635d36cb632d4513859e7b12a156884f1f98cacd840430ca52",
+      "group_source": "owner_distinct"
+    }
+  ]
+}
