@@ -1,0 +1,34 @@
+{
+  "code": {
+    "nutri/studio/recovery.py": "0316399f8a15622d6a492ce0540f287500985308ce2ff7f0723a5eb4a314c547",
+    "scripts/m8_prelabel.py": "25f0478289ba834f5e893478205b94b1cb0d92cff14d4bd3093e3993d6b4535c"
+  },
+  "endpoint_batches": 2,
+  "endpoint_stopped_once": true,
+  "human_records": 0,
+  "images": 4,
+  "inputs": "timing_only",
+  "matching_after_restart": true,
+  "mode": "cached_predictions_via_public_api",
+  "model": "824e7fd5937e0ea3a9536263166b9a9d9289b450ee3b208faf151073461cb8fe",
+  "model_runs": 0,
+  "output_digest": "6618cab68acee051732dc1667549446f982123830e27a7ea861aa2afa08601cb",
+  "parser": "geometry-v2.0",
+  "predictions": "9b208cf1a2d49c4380ed009209b9f80b1cd73b4846250fa32ae44a3e709fcb62",
+  "recovery": {
+    "created": 3,
+    "no_hints": 1,
+    "repaired": 1,
+    "uncertain_responses": 2,
+    "verified": 4
+  },
+  "retry": {
+    "created": 0,
+    "no_hints": 1,
+    "repaired": 0,
+    "uncertain_responses": 0,
+    "verified": 4
+  },
+  "scope": "isolated_prelabel_import",
+  "simulated_reply_losses": true
+}
