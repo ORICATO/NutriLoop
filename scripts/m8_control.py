@@ -63,7 +63,10 @@ def control(key, mode):
         if key == "desk":
             require_idle(query(port, "/api/iterations"))
         require(owned(old, process(old["pid"]), key), "进程已改变")
-        os.kill(old["pid"], signal.SIGTERM)
+        # Uvicorn re-raises the received signal after its HTTP loop ends.
+        # SIGINT unwinds Python's enclosing local_studio context, while the
+        # default SIGTERM handler can strand the service on the adjacent port.
+        os.kill(old["pid"], signal.SIGINT)
         until = time.monotonic() + 60
         while time.monotonic() < until:
             if not process(old["pid"]) and all(free(p) for p in range(port, port + n)):
