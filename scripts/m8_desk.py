@@ -100,6 +100,26 @@ def additional_guard(gate, verdict):
     )
 
 
+def enable_fallback(policy, receipt):
+    """Only a fully verified CPU measurement may opt its own W16 model into v2."""
+    require(
+        receipt["parent"] == policy["models"][0]
+        and receipt["parser"] == policy["version"],
+        "兼容版需对应相同父模型和解析版本",
+    )
+    info = receipt["runs"]["w16"]["summary"]
+    require(info["device"] == "cpu" and info["mode"] == "w16", "兼容版设备不符")
+    if receipt["gate"]["passed"] is not True:
+        return policy
+    return dict(
+        policy,
+        models=[*policy["models"], info["model"]],
+        compatibility=dict(
+            model=info["model"], validation=info["full"], auto_publish=False
+        ),
+    )
+
+
 def check_candidate_groups(proof):
     """A stored flag alone cannot substitute for the paired group counts."""
     return bool(
@@ -177,6 +197,11 @@ class ResearchRegistry(DeliveryRegistry):
         self._catalog_lock = threading.RLock()
         self._jobs = STATION / "iterations/iterations.sqlite"
         self.validated = checked_version(read(BENCH))
+        receipt = ROOT / "evidence/m8/fallback.json"
+        if receipt.is_file():
+            from scripts.m8_benchmark import load_acceptance
+
+            self.validated = enable_fallback(self.validated, load_acceptance(receipt))
         if self._jobs.is_file():
             for job in self._approved_jobs():
                 self.add_candidate(
