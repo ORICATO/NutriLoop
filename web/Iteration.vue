@@ -1,5 +1,6 @@
 <script setup>
 import {ref,computed,onMounted,onUnmounted} from 'vue'
+import {admissionText,taskAdvice,conditionName} from './decisions.mjs'
 import {Layers, FlaskConical, RefreshCw, Play, ShieldCheck, CircleAlert, ArrowLeft, ChevronRight, Check, Hourglass, Save, LoaderCircle} from 'lucide-vue-next'
 
 const emit=defineEmits(['back','changed','models'])
@@ -8,6 +9,7 @@ const policy=ref({auto_queue:false,threshold:10,auto_publish:false})
 const product=ref({}),confirmed=ref({}),dirty=ref(false)
 const labels={queued:'等待启动',building:'核对并构建数据',training:'训练中',validating:'验证中',paused:'中断可恢复',candidate:'可供部署',invalid:'核准失效',cancelled:'已取消',rejected:'未通过准入',published:'已发布'}
 const f=x=>(x*100).toFixed(2)+'%'
+const blocking=j=>j.result?.gate?.reasons?.length?j.result.gate.reasons.map(admissionText).join('、'):j.reason
 const jobActive=j=>['building','training','validating'].includes(j.state)
 const live=computed(()=>queue.value.filter(r=>r.source==='live_unverified'&&r.state==='reviewed'&&
   (!r.registration||r.registration.revision!==r.revision&&!r.registration.job)))
@@ -70,6 +72,7 @@ onUnmounted(()=>clearInterval(timer))
   <p v-if="message" class="success" role="status"><Check/>{{message}}</p>
   <template v-if="data">
   <p v-if="data.training_notice" class="warning" role="status"><CircleAlert/>{{data.training_notice}}</p>
+  <p v-else class="advice" role="status">{{taskAdvice(data,queue)}}</p>
   <div class="card counts">
     <div v-for="[label,num] in [['待登记',live.length],['可选商品',data.available.length],['等待启动',waiting],['已入库',data.ingested]]" :key="label"><small>{{label}}</small><strong>{{num}}</strong></div>
   </div>
@@ -100,8 +103,21 @@ onUnmounted(()=>clearInterval(timer))
           <div class="cap"><b>{{j.count}} 款新商品 · {{labels[j.state]}}</b><span>{{j.auto_publish?'准入后可自动发布':'手动发布'}}</span></div>
           <small>任务 {{j.id.slice(0,12)}} · 父部署 {{j.deployment}} · {{j.trigger==='threshold'?'同步触发':'手动创建'}}</small>
           <div v-for="s in j.progress" :key="s.component" class="step"><span>{{s.component==='det'?'检测':'识别'}}</span><progress :max="s.total" :value="s.step"/><code>{{s.step}} / {{s.total}}</code></div>
-          <p v-if="j.reason" class="why">{{j.reason}}</p>
-          <p v-if="j.result">验证 F1 {{f(j.result.metrics.field_f1)}} · 严重错误 {{j.result.metrics.serious}} 项 · P95 {{j.result.metrics.p95_ms.toFixed(1)}} ms</p>
+          <p v-if="blocking(j)" class="why">{{blocking(j)}}</p>
+          <p v-if="j.result">原解析验证 F1 {{f(j.result.metrics.field_f1)}} · 基准或单位错误 {{j.result.metrics.serious}} 项 · P95 {{j.result.metrics.p95_ms.toFixed(1)}} ms</p>
+          <div v-if="j.result?.structured" class="guard-table">
+            <div class="guard-line"><strong>新版解析 · 验证</strong><b>父模型</b><b>子模型</b></div>
+            <div v-for="[key,label,format] in [['field_f1','字段 F1',f],['amount_emitted','自动输出含量'],['fp','错误含量'],['nrv_correct','正确 NRV%'],['tables_exact','五项整表全对']]" :key="key" class="guard-line">
+              <span>{{label}}</span><span v-for="k in ['previous','score']" :key="k">{{format?format(j.result.structured[k][key]):j.result.structured[k][key]}}</span>
+            </div>
+            <details v-if="j.result.structured.conditions">
+              <summary>分组 F1 · {{j.result.structured.conditions.checks.passed?'通过':'未通过'}}</summary>
+              <div v-for="(r,k) in j.result.structured.conditions.previous" :key="k" class="guard-line">
+                <span>{{conditionName[k]||k}} · {{r.images}} 张</span><span>{{f(r.field_f1)}}</span><span>{{f(j.result.structured.conditions.score[k].field_f1)}}</span>
+              </div>
+            </details>
+            <small>共 30 张开发验证图、150 个核心字段。入库、训练和发布分别记录。</small>
+          </div>
           <p v-if="j.installed">首次发布 {{j.installed}}。当前使用版本请查看模型部署页。</p>
           <p v-if="j.budget?.revised_ids?.length||j.budget?.removed_ids?.length">继承样本中更新 {{j.budget.revised_ids.length}} 张，移除 {{j.budget.removed_ids.length}} 张。历史版本保留原标注。</p>
           <details v-if="j.budget"><summary>查看版本链</summary><code>父集 {{j.budget.parent}}</code><code>子集 {{j.dataset}}</code>
@@ -143,6 +159,12 @@ onUnmounted(()=>clearInterval(timer))
 </template>
 <style scoped>
 .iteration{font-variant-numeric:tabular-nums}
+.advice{padding:12px 16px;margin:0 0 16px;border-radius:9px;font-size:14px;background:#e4f2ec;color:#185848}
+.guard-table{padding:12px;background:#f4f7f5;border-radius:10px}
+.guard-line{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;padding:6px 0;font-size:13px}
+.guard-line>*:not(:first-child){text-align:right}
+.guard-line+.guard-line{border-top:1px solid #dce6df}
+.guard-table summary{font-size:13px;margin-bottom:6px}
 .return{color:var(--green);margin-bottom:8px;font-size:13px}
 .counts,.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:21px 0}
 .counts div,.flow div{padding:0 24px;border-left:1px solid var(--border)}.counts div:first-child,.flow div:first-child{border:0}

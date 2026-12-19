@@ -73,3 +73,28 @@ test('the newest observation must belong to the original image and never stand i
   assert.equal(latestFor('uid','f',item),null)
   assert.equal(latestFor('uid','a',undefined),null)
 })
+
+
+import { admissionText, taskAdvice } from '../web/decisions.mjs'
+
+test('explain failures in the weakest stratum and preserve the original denial',()=>{
+  assert.equal(admissionText('新解析未通过 serious@glare'),'反光组的基准或单位错误增加')
+  assert.equal(admissionText('新解析未通过 worst_group_f1'),'最低分组的字段 F1 下降')
+  assert.equal(admissionText('新解析未通过 nrv_wrong'),'NRV% 误报增加')
+  assert.equal(admissionText('常规更新未提高字段 F1'),'常规更新未提高字段 F1')
+  assert.equal(admissionText('新解析未通过 future'),'新解析未通过 future')
+})
+test('the next action reflects unsynced events, review, registration, scheduling and training',()=>{
+  const data={settings:{threshold:10,auto_queue:false},available:[],jobs:[],platform_ready:true}
+  assert.match(taskAdvice(data,[]),/暂无/)
+  assert.match(taskAdvice({...data,platform_ready:false},[]),/平台/)
+  assert.match(taskAdvice(data,[{source:'live_unverified',state:'pending'}]),/同步/)
+  assert.match(taskAdvice(data,[{source:'live_unverified',state:'submitted'}]),/复核/)
+  assert.match(taskAdvice(data,[{source:'live_unverified',state:'reviewed'}]),/登记/)
+  assert.match(taskAdvice({...data,available:[{}]},[]),/手动/)
+  assert.match(taskAdvice({...data,available:[{}],settings:{threshold:10,auto_queue:true}},[]),/还差 9/)
+  assert.match(taskAdvice({...data,jobs:[{state:'paused'}]},[]),/中断/)
+  assert.match(taskAdvice({...data,jobs:[{state:'rejected'}]},[]),/仍在使用/)
+  assert.match(taskAdvice({...data,jobs:[{state:'candidate'}]},[]),/尚未发布/)
+  assert.match(taskAdvice(data,[{source:'demo',state:'reviewed'}]),/暂无/)
+})
