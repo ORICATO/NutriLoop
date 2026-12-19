@@ -250,7 +250,8 @@ def main():
                 it.training_notice = ""
         else:
             it.training_notice = (
-                "CPU 兼容模式支持真实识别、上报、复核和排队，训练须在资料齐全的 GPU 环境启动。"
+                "CPU 兼容模式支持识别、上报、复核和商品登记。训练须在资料齐全的 GPU 环境启动。"
+                "请先停止本版工作台，在同一运行目录启动 GPU 模式后再选择登记商品并创建任务。"
             )
         history = DeliveryHistory(model, home=HOME, vault=vault, native=native)
         app = make_app(

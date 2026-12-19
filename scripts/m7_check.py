@@ -116,7 +116,7 @@ def verify(root=ROOT):
     )
 
 
-def restore(root, dest, rows):
+def restore(root, dest, rows, *, verify_only=False):
     """Never replace an existing file. Only immutable duplicates in this clean copy share inodes."""
     require(dest.resolve() == dest and not dest.is_symlink() and dest != root, "安装目录异常")
     previous = {}
@@ -141,6 +141,7 @@ def restore(root, dest, rows):
                 "已有材料被改变，不覆盖 " + name,
             )
         else:
+            require(not verify_only, "已安装运行文件缺失，请从完整包重新准备 " + name)
             out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             if prior is not None:
                 os.link(prior, out)

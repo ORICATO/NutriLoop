@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import tempfile
 import zipfile
 from pathlib import Path
@@ -42,6 +43,20 @@ def build_bundle(allowlist, *, destination=None, commit=None):
     checks = validate(selected)
     entries = sorted(checks.pop("entries"), key=lambda r: r["path"])
     fixed = check_catalog(entries)
+    # The public one-argument API must bind to the revision already selected
+    # when collecting the source. HEAD may change after that selection.
+    sources = {
+        r["origin"][4:]
+        for r in entries
+        if r["path"].startswith("project/") and r["origin"].startswith("git/")
+    }
+    require(
+        len(sources) == 1 and re.fullmatch("[0-9a-f]{40}", next(iter(sources))),
+        "项目材料必须来自同一个已固定的 Git 提交",
+    )
+    source = sources.pop()
+    require(commit is None or commit == source, "指定的版本与交付源码不一致")
+    commit = source
     body = dict(
         schema=1,
         package="NutriLoop",

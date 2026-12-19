@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 from scripts.bundle_contract import check_path, digest, require, sha
-from scripts.m7_check import ROOT, actual, desk_ready, load, materialize
+from scripts.m7_check import ROOT, actual, desk_ready, load, materialize, restore
 
 NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -54,6 +54,31 @@ def matches_service(info, proc, port, key):
         and all(info[k] == proc[k] for k in ("pid", "start", "root"))
         and "scripts.m7_desk" in proc["args"]
     )
+
+
+def bind_operator(base, port):
+    """One operator per base, because its deployment and iteration history are shared."""
+    operator = state_folder(base, port)
+    policy = dict(port=port, operator=digest(str(operator.relative_to(base))))
+    binding = base / "operator-binding.json"
+    require(not binding.is_symlink(), "工作台范围配置不能为链接")
+    with (base / "operator-binding.lock").open("a") as via:
+        fcntl.flock(via, fcntl.LOCK_EX)
+        if binding.exists():
+            require(
+                json.loads(binding.read_text()) == policy,
+                "该运行根目录已绑定另一工作台，请为不同端口指定独立的 NUTRI_M7_BASE",
+            )
+        else:
+            other = 8851 if port == 8841 else 8841
+            require(
+                not (base / f"operator-{other}.txt").exists()
+                and not (base / "operator" / str(other)).exists()
+                and not (base / f"desk-{other}.json").exists(),
+                "此目录已有另一端口的操作记录，请换用独立的 NUTRI_M7_BASE",
+            )
+            atomic(binding, policy)
+        return operator
 
 
 def process(pid):
@@ -258,6 +283,10 @@ def layout(root, base, record, mode):
                     sha(actual(root, r["path"][8:])) == r["sha256"],
                     "已安装版源码或资源变化，请完整重新解压",
                 )
+        # The M6 seal predates the exclusion list, delivery media and OCR sources.
+        # Verify all installed objects, including duplicate links, without repairing them.
+        restore(root, home, record["body"]["entries"], verify_only=True)
+        expand_sources(home)
     bank = ensure_dependencies(base, mode)
     symlink = home / "env"
     if not symlink.exists():
@@ -353,7 +382,7 @@ def start(path, port, key, base, mode, record):
     home = layout(ROOT, base, record, mode)
     require(desk_ready(ROOT / "outputs/desk"), "交付版前端不完整")
     env = isolated_environment(home, ROOT, os.environ)
-    state = state_folder(base, port)
+    state = bind_operator(base, port)
     env.update(
         NUTRI_M7_OPERATOR=str(state),
         NUTRI_M7_MODE=mode,
@@ -448,6 +477,8 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.action == "stop":
             return stop(path, port, key)
+        if args.action in ("start", "prepare", "replay", "retrain", "restore-media"):
+            bind_operator(base, port)
         if args.action == "retrain":
             # A foreground-only worker loads just the archived training snapshot. Do
             # not pass the service's credential folder or the external test vault.

@@ -18,6 +18,7 @@ from nutri.release.replay import authorize, guard, session
 from nutri.studio.client import digest
 from nutri.studio.reference import now
 from scripts.assets import HOME, ROOT
+from scripts.m7_check import load as release_manifest
 
 CPU_ONLY = ("M-CPU-w16", "M-CPU-fp32", "M-CPU-int8")
 
@@ -63,6 +64,17 @@ def compact(r):
     )
 
 
+def replay_identity(home, delivery):
+    """A single evaluation seal can be shipped in several different course builds."""
+    record = read(home / "audit/m7/install.json")
+    guard(
+        home.name == record["package"] == delivery["version"]
+        and record["commit"] == delivery["body"]["commit"],
+        "重放运行目录、安装凭据与交付清单不一致",
+    )
+    return record["package"]
+
+
 def replay_from_bundle(model_id, seal_hash, *, home=HOME, vault=None, native=False):
     guard(
         seal_hash == SEAL and reference_ready(vault) and model_id in available_modes(True, native),
@@ -78,6 +90,7 @@ def replay_from_bundle(model_id, seal_hash, *, home=HOME, vault=None, native=Fal
         "模型目录与评估档案必须分开",
     )
     with session(home):
+        release = replay_identity(home, release_manifest(ROOT))
         # Authenticate the materialized bundle before the evaluator opens the independent reference.
         manifest = authorize(home, model_id, SEAL)
         confirm_anchor(home, manifest, SEAL)
@@ -115,9 +128,11 @@ def replay_from_bundle(model_id, seal_hash, *, home=HOME, vault=None, native=Fal
         )
         final, after, checkrefs = locked_reference(vault, model_id, SEAL)
         guard(body == final and images == after and refs == checkrefs, "重放期间测试材料发生变化")
+        guard(replay_identity(home, release_manifest(ROOT)) == release, "重放期间交付版本变化")
         a, b = compact(baseline), compact(current)
         record = dict(
             when=now(),
+            release=release,
             scope="locked",
             seal=SEAL,
             version=version,

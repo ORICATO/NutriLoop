@@ -34,6 +34,7 @@ def check_history(key, rows, ref):
     # Actual inference and timing are distinct. Timings can differ, but neither
     # the identities nor the counts/outputs may change during a claimed exact rerun.
     original = load(REFERENCE / "replay.json")
+    previous = {"gpu": original, "cpu": load(REFERENCE / "checks/cpu-replay.json")}
     expected = {"gpu": ("M0-s17", ["forward"]), "cpu": ("M-CPU-w16", ["forward", "reverse"])}
     require(set(rows) == set(expected), "必须分别提供 GPU 和 CPU 重放记录")
     for device, (name, order) in expected.items():
@@ -55,6 +56,10 @@ def check_history(key, rows, ref):
             and row["images"] == 40
             and row["fields"] == 200
             and row["pass_order"] == order
+            and row["old_outputs"] == previous[device]["old_outputs"]
+            and previous[device]["name"] == name
+            and previous[device]["seal"] == PIN
+            and (device != "gpu" or row["counts_sha256"] == original["counts_sha256"])
             and len(row["old_outputs"]) == len(row["new_outputs"]) == len(order)
             and row["reference_source"] == "external_M6_readonly"
             and not row["test_files_in_bundle"]

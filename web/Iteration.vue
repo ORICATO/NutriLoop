@@ -85,10 +85,10 @@ onUnmounted(()=>clearInterval(timer))
           <button class="secondary" :disabled="!!pending||data.platform_ready===false||!confirmed[r.uid]||!product[r.uid]" @click="register(r)">登记</button>
         </article>
         <label class="choice" v-for="r in data.available" :key="r.review_id">
-          <input type="checkbox" v-model="selected" :value="r.review_id"><span>任务 #{{r.task}} · 复核版本 {{r.approval}}</span><code>{{r.review_id.slice(0,12)}}</code>
+          <input type="checkbox" :disabled="data.can_queue===false" v-model="selected" :value="r.review_id"><span>任务 #{{r.task}} · 复核版本 {{r.approval}}</span><code>{{r.review_id.slice(0,12)}}</code>
         </label>
         <div v-if="data.platform_ready!==false&&!live.length&&!data.available.length" class="emptyInbox"><ShieldCheck/>暂无可添加的真实反馈</div>
-        <div class="actions"><small>已选 {{selected.length}} 款</small>
+        <div class="actions" v-if="data.can_queue!==false"><small>已选 {{selected.length}} 款</small>
           <button class="primary" :disabled="!selected.length||!!pending" @click="enqueue">创建迭代任务<ChevronRight/></button>
         </div>
       </section>
@@ -111,7 +111,7 @@ onUnmounted(()=>clearInterval(timer))
         </article>
       </section>
     </div>
-    <section class="card block policy">
+    <section class="card block policy" v-if="data.can_queue!==false">
       <h2>排队与发布</h2>
       <label><input type="checkbox" v-model="policy.auto_queue" @change="dirty=true">同步时按阈值排队</label>
       <div class="threshold"><span>最少新商品</span><input type="number" min="1" max="1000" aria-label="最少新商品" v-model.number="policy.threshold" @input="dirty=true" :disabled="!policy.auto_queue"> 款</div>
@@ -119,6 +119,10 @@ onUnmounted(()=>clearInterval(timer))
       <label><input type="checkbox" v-model="policy.auto_publish" @change="dirty=true">允许新任务通过准入后自动发布</label>
       <p>默认关闭。手动模式只登记通过准入的候选。训练期间父部署发生变化时停止自动切换。</p>
       <button class="secondary" :disabled="!!pending||!dirty" @click="savePolicy"><Save/>保存设置</button>
+    </section>
+    <section class="card block policy" v-else>
+      <h2>已登记商品会保留</h2>
+      <p>CPU 兼容模式不创建训练任务，也不触发自动排队。用 stop.cmd 停止后，在同一目录运行 start.cmd gpu 即可继续。</p>
     </section>
   </div>
   <section v-if="rehearsal" class="card block rehearsal">

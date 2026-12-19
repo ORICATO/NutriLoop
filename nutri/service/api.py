@@ -147,6 +147,14 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
 
     uploads = threading.BoundedSemaphore(2)
 
+    # A CPU-only session has a separate deployment history. Register reviews
+    # there, but never reserve them against a parent the GPU edition cannot see.
+    can_queue = (getattr(model, "delivery", None) or {}).get("mode") != "cpu"
+
+    def require_queue():
+        if not can_queue:
+            raise HTTPException(409, "已登记的商品会保留。请在本交付版的 GPU 模式下创建训练任务。")
+
     def stats():
         values = db.stats()
         if iterations is not None:
@@ -372,7 +380,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
     def sync():
         try:
             db.sync_reviewed()
-            if iterations is not None:
+            if iterations is not None and can_queue:
                 iterations.on_sync()
             return stats()
         except TEMPORARY:
@@ -390,11 +398,13 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
                 settings=iterations.options(),
                 ingested=iterations.ingested(),
                 rehearsal=iterations.rehearsal,
+                can_queue=can_queue,
                 training_notice=getattr(iterations, "training_notice", ""),
             )
 
         @app.post("/api/iterations/settings")
         def settings(body: dict):
+            require_queue()
             if set(body) != {"auto_queue", "threshold", "auto_publish"}:
                 raise ValueError("请确认阈值与发布选项")
             return iterations.configure(**body)
@@ -410,6 +420,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
 
         @app.post("/api/iterations")
         def enqueue(body: dict):
+            require_queue()
             if "review_ids" not in body or set(body) - {"review_ids", "auto_publish"}:
                 raise ValueError("只能引用核准记录")
             try:
@@ -427,6 +438,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
 
         @app.post("/api/iterations/{key}/run")
         def run(key: str):
+            require_queue()
             if getattr(iterations, "training_notice", ""):
                 raise HTTPException(409, iterations.training_notice)
             try:
