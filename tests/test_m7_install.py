@@ -169,6 +169,8 @@ def test_older_frontend_must_not_pass_as_delivery_build(tmp_path):
         previous
         + " 课程交付版 查看来源 /trace /api/course/notice 已核准 · 当前版本 未接入完整授权评估档案 replayable training_notice"
     )
+    assert not desk_ready(tmp_path)
+    js.write_text(js.read_text() + " 正在载入最近识别记录 can_queue")
     assert desk_ready(tmp_path)
     js.unlink()
     assert not desk_ready(tmp_path)

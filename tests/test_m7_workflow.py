@@ -80,3 +80,19 @@ def test_local_restore_must_match_ledger_original_and_not_take_reserved_photos(t
     for uid, expected in (("A2811", "a" * 64), ("A2163", s), ("../test", s), ("A1111", s)):
         with pytest.raises(ValueError):
             checked_media(tmp_path, uid, expected)
+
+
+def test_restore_completes_before_showing_photo_actions():
+    """A delayed GET of a prior request must not replace the operator's next selection."""
+    from scripts.assets import ROOT
+
+    text = (ROOT / "web/Main.vue").read_text()
+    setup = text.split("async function setup(){", 1)[1].split("async function refreshStatus", 1)[0]
+    assert "const restoring=ref(true)" in text
+    assert "finally{restoring.value=false}" in setup
+    assert (
+        text.index('v-if="restoring"')
+        < text.index("<template v-else>")
+        < text.index('class="strip"')
+    )
+    assert "正在载入最近识别记录" in text

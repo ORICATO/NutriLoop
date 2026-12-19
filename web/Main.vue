@@ -21,6 +21,9 @@ const states={pending:'等待同步',submitted:'待复核',reviewed:'已复核',
 const pages=[{id:'scan',name:'图像识别',icon:ScanLine},{id:'compare',name:'商品对比',icon:ArrowLeftRight},{id:'queue',name:'反馈队列',icon:Inbox},{id:'models',name:'模型部署',icon:ChartNoAxesColumn},{id:'timing',name:'标注对照',icon:Clock3}]
 const status=ref({metrics:{runs:[]},stats:{},demos:[]}),error=ref(''),notice=ref(''),busy=ref(false),syncing=ref(false)
 const chain=ref(null)
+// A late history response must never overwrite a new file or demo selection.
+// Reveal the controls after the initial snapshot or its error has been handled.
+const restoring=ref(true)
 const nextStep={demo_excluded:'演示图只用于演练，不能加入下一轮训练',isolated:'隔离自检，不能发布',excluded:'已由复核员排除',needs_review:'等待标注平台复核',needs_registration:'等待核实新的商品编号与使用权限',available:'已登记，可在增量训练中选用',reserved:'已由训练任务预留',consumed:'已生成训练子版本',revised:'后续子版本将重新核验最新修订'}
 async function openTrace(q){
   if(chain.value?.input===q.uid){chain.value=null;return}
@@ -179,7 +182,7 @@ async function setup(){
     }
     else if(previous)await openRecord(previous.request_id)
     else if(status.value.demos.length)pick(status.value.demos.find(d=>d.id==='A4962')||status.value.demos[0])
-  }catch(e){fail(e)}
+  }catch(e){fail(e)}finally{restoring.value=false}
 }
 async function refreshStatus(message=''){
   try{
@@ -196,6 +199,10 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
 </script>
 
 <template>
+<main v-if="restoring" class="container center" role="status" aria-busy="true">
+  <LoaderCircle class="spin" aria-hidden="true"/> 正在载入最近识别记录…
+</main>
+<template v-else>
 <header class="mast">
   <div class="navbar">
     <button class="wordmark" @click="go('scan')"><span class="logo"><ScanLine/></span> NutriLoop</button>
@@ -360,4 +367,5 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
   <button class="primary" :disabled="sending" @click="submitFeedback(false)"><ArrowRight/>提交并生成复核任务</button>
 </dialog>
 <div v-if="notice" class="toast" role="status"><CircleCheck/>{{notice}}</div>
+</template>
 </template>

@@ -50,6 +50,8 @@ def desk_ready(root):
                     "未接入完整授权评估档案",
                     "replayable",
                     "training_notice",
+                    "can_queue",
+                    "正在载入最近识别记录",
                 )
             )
         )
