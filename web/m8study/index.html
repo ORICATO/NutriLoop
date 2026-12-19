@@ -14,9 +14,13 @@ progress{width:100%;accent-color:#0c826a;height:9px}ol{padding-left:21px;margin:
 <main>
 <div class="start"><div class="k">补拍核验与计时复测</div><h1>各自标注，再核准参考</h1>
 <p>02 和 03 先后使用同一台电脑，各自独立操作。每张提交后自动保存，无需发送压缩包。</p></div>
-<div class="line"><h2 id="progress">正在核对本机进度</h2><button onclick="refresh()">刷新进度</button></div>
+<div class="line"><h2 id="progress">请按成员编号进入</h2><a id="refresh" href="/">刷新进度</a></div>
 <div class="tip">请用自己的编号。打开工作区并加载图片后开始计时，离开窗口会自动暂停。不要查看其他人的答卷，换人前先提交当前图片或保存草稿。</div>
-<p id="message"></p><div id="team"></div>
+<p id="message"></p><div id="team">
+<article><h2>成员 02</h2><p>独立标注 4 张补拍图，完成 4 张计时。</p><a href="/desk/02">进入 02 的任务 →</a></article>
+<article><h2>成员 03</h2><p>独立标注 4 张补拍图，完成 4 张计时。</p><a href="/desk/03">进入 03 的任务 →</a></article>
+<article><h2>成员 01</h2><p>独立填写 4 张计时参考，核准已完成双人标注的图片。</p><a href="/desk/01">进入 01 的任务 →</a></article>
+</div>
 <section><h2>每人要做什么</h2>
 <ol>
 <li><b>独立复标</b>　P01、P03、P05、P06 是 4 款补拍商品。02 和 03 都从空白框开始，互不可见。两份提交齐全后，01 对照包装核准。</li>
@@ -26,23 +30,4 @@ progress{width:100%;accent-color:#0c826a;height:9px}ol{padding-left:21px;margin:
 </ol></section>
 <div class="line end"><small>只记录真实操作。核验图与计时图均不用于训练。</small><code id="version"></code></div>
 </main>
-<script>
-const descriptions={"01":"独立填写 4 张计时参考，再核准 4 张双人标注。核准图会随双方进度开放。","02":"独立标注 4 张补拍图，完成 4 张计时。无需等待 03。","03":"独立标注 4 张补拍图，完成 4 张计时。请勿参考 02 的结果。"}
-async function refresh(){
-  try{
-    const res=await fetch('/progress',{cache:'no-store'})
-    if(!res.ok)throw Error()
-    const x=await res.json(),total=Object.values(x.counts).reduce((a,b)=>a+b,0)
-    document.getElementById('progress').textContent='全组已保存 '+total+' / '+(3*x.total)+' 份'
-    document.getElementById('version').textContent=x.batch.slice(0,12)
-    const team=document.getElementById('team');team.replaceChildren()
-    for(const a of ['02','03','01']){
-      const card=document.createElement('article'),count=x.counts[a],ready=x.available[a]
-      card.innerHTML='<div class="line"><h2>成员 '+a+'</h2><small>'+count+' / '+x.total+' 份</small></div><progress value="'+count+'" max="'+x.total+'"></progress><p>'+descriptions[a]+'</p><a aria-disabled="'+(!ready)+'" '+(ready?'href="/desk/'+a+'"':'')+'>'+(ready?'进入 · 可操作 '+ready+' 张 →':count===x.total?'已完成':'等待两份独立标注')+'</a>'
-      team.append(card)
-    }
-    document.getElementById("message").textContent=""
-  }catch{document.getElementById("message").textContent="未连接到本机标注服务，请检查启动窗口。"}
-}
-refresh();window.addEventListener('focus',refresh);setInterval(refresh,12000)
-</script></body></html>
+</body></html>

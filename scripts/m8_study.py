@@ -186,7 +186,17 @@ def editor_script():
 def study_api(app, book):
     @app.get("/")
     def landing():
-        return HTMLResponse((WEB / "m8study/index.html").read_text())
+        # Keep the fallback links usable even if the monitor fails to load.
+        html = (WEB / "m8study/index.html").read_text()
+        return HTMLResponse(
+            html.replace("</body>", '<script src="/progress.js"></script></body>')
+        )
+
+    @app.get("/progress.js")
+    def progress_script():
+        return Response(
+            (WEB / "m8study/progress.js").read_text(), media_type="text/javascript"
+        )
 
     @app.get("/progress")
     def progress():

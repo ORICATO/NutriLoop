@@ -21,6 +21,9 @@ with sync_playwright() as pw:
     pg.set_default_timeout(15000)
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)[:130]))
+    pg.on(
+        "console", lambda e: errors.append(e.text[:160]) if e.type == "error" else None
+    )
     out = ROOT / "outputs/m8/screens"
     out.mkdir(exist_ok=True, parents=True)
     import io
@@ -34,12 +37,14 @@ with sync_playwright() as pw:
     from test_m8_study import case
 
     from nutri.fields.fixtures import synthetic
+    from nutri.screen.app import local_only
     from nutri.studio.backend import serve
     from scripts.m8_study import study_api
 
     with tempfile.TemporaryDirectory() as tmp:
         book, clients, plan = case(Path(tmp), synthetic())
         app = FastAPI()
+        local_only(app, 8879, read_ports=(8880,), max_bytes=524288)
 
         @app.get("/i/{uid}")
         def picture(uid: str):
@@ -51,8 +56,17 @@ with sync_playwright() as pw:
         with serve(app, 8879):
             base = "http://127.0.0.1:8879"
             pg.goto(base)
+            pg.get_by_text("全组已保存 0 / 24 份").wait_for(timeout=3000)
+            pg.locator("#refresh").click()
             pg.locator("#team article").first.wait_for()
             assert pg.locator("#team a").count() == 3
+            fallback = browser.new_context(java_script_enabled=False)
+            landing = fallback.new_page()
+            landing.goto(base)
+            assert [
+                e.get_attribute("href") for e in landing.locator("#team a").all()
+            ] == ["/desk/02", "/desk/03", "/desk/01"]
+            fallback.close()
             pg.locator("#team a").first.click()
             pg.get_by_text("独立盲标", exact=False).first.wait_for()
             pg.wait_for_timeout(410)
@@ -84,6 +98,8 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(600)
             print(pg.locator("#message").inner_text(), book.counts())
             assert book.counts()["02"] == 1
+            pg.goto(base)
+            pg.get_by_text("全组已保存 1 / 24 份").wait_for(timeout=3000)
             pg.goto(base + "/desk/03")
             pg.get_by_text("独立盲标", exact=False).first.wait_for()
             assert all(not x.input_value() for x in pg.locator(".gridRow input").all())
