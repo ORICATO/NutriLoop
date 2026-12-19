@@ -148,7 +148,7 @@ def as_csv(item):
     return raw.getvalue().encode("utf-8-sig")
 
 
-def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=None, history=None, supplements=None):
+def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=None, history=None, supplements=None, campus=None):
     supplements=supplements or {}
     for uid, r in supplements.items():
         scope={"feedback_candidate":"live_unverified","boundary":"demo"}.get(r["role"])
@@ -156,6 +156,10 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
             raise ValueError("补拍资料仅接受反馈候选和边界样例")
     app = FastAPI(docs_url=None, openapi_url=None, redoc_url=None)
     local_only(app, port, max_bytes=MAX_UPLOAD + 256 * 1024)
+    if campus is not None:
+        if port!=8861 or campus.db is not db:
+            raise ValueError("校园反馈仅接入本机的 M8 复核队列")
+        campus.install(app)
     if history is not None:
         history.install(app)
 
@@ -202,6 +206,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
         return dict(
             **snapshot,
             stats=stats(),
+            campus_feedback=campus is not None,
             demos=[dict(id=uid, image="/api/demo/" + uid) for uid in demos],
             optimization=getattr(model,"optimization",None),
             supplements=[dict(id=u,role=x["role"],conditions=x["conditions"],image="/api/supplement/"+u)
@@ -406,6 +411,12 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
     @app.get("/api/queue")
     def tickets():
         items = db.queue()
+        if campus is not None:
+            for row in items:
+                latest = db.prediction(row["request_id"])
+                if latest.get("campus", {}).get("scope") == "review":
+                    row["campus_ref"] = latest["request_id"][:10]
+                    row["campus_review_only"] = True
         if iterations is not None:
             registered = {r["uid"]: r for r in iterations.registrations()}
             for r in items:
@@ -594,6 +605,8 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
             "other": "其他",
         }
         lines = []
+        if r.get("campus", {}).get("scope") == "review":
+            lines.append("校园反馈 " + r["request_id"][:10] + " · 仅授权复核，训练需另行核实授权")
         for x in data["events"]:
             labels = "、".join(descriptions[t] for t in x.get("error_types",[x["error_type"]]))
             nutrients = "、".join(NAMES[k] for k in x.get("nutrients",[]))

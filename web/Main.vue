@@ -355,6 +355,9 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
     <div class="card queue">
       <div v-if="!queue.length" class="center muted">暂无异常图片。识别后点击“有误，反馈”可创建复核任务。</div>
       <article v-for="q in queue" :key="q.uid">
+        <div v-if="q.campus_ref" class="campus-origin">
+          <strong>校园发布版 · 回执 {{q.campus_ref}}</strong>　只授权本次复核，入训前须另行核实授权
+        </div>
         <img :src="q.image" alt=""><div class="qdetail"><b>{{(q.error_types||[q.error_type]).map(t=>reasons[t]).join('、')}} <span class="chip">{{states[q.state]}}</span></b><p>{{q.correction||'没有附加更正'}}</p>
         <small>{{q.supplement_id||''}} 任务 {{q.task_id?'#'+q.task_id:'待同步'}}　{{q.reports}} 次上报　优先分 {{q.priority}}　{{q.source==='demo'?'演示图，不入库':q.registration?.consumed?'已入库':q.registration?.job?'已关联训练任务':q.training_eligible?'已登记':q.source==='live_unverified'?'新上传':''}}</small></div>
         <button class="secondary" @click="openTrace(q)" :aria-expanded="chain?.input===q.uid"><Layers/>{{chain?.input===q.uid?'收起来源':'查看来源'}}</button>

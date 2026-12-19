@@ -16,6 +16,7 @@ from nutri.release.deploy import Deployments
 from nutri.release.registry import native_catalog
 from nutri.release.runtime import GPU
 from nutri.service.api import blocked_digests, make_app, media_app
+from nutri.service.campus import CampusInbox, signing_key
 from nutri.service.evolve import evolve
 from nutri.service.inference import images_for
 from nutri.service.iteration import Iterations, Protection
@@ -228,7 +229,10 @@ class ResearchRegistry(DeliveryRegistry):
 
 def run():
     os.umask(0o077)
-    assets = ROOT / "outputs/m8/desk"
+    # Keep the original archived M8 web bundle intact when the campus UI is available.
+    assets = ROOT / "outputs/campus/desk"
+    if not (assets / "index.html").is_file():
+        assets = ROOT / "outputs/m8/desk"
     require((assets / "index.html").is_file(), "先构建 M8 网页")
     demos = {
         k: v
@@ -285,6 +289,12 @@ def run():
                 iterations=it,
                 assets=assets,
                 supplements=added,
+                campus=CampusInbox(
+                    db,
+                    signing_key(),
+                    {key: reg.get(key) for key in reg.validated["models"]},
+                    demos,
+                ),
             )
             server = uvicorn.Server(
                 uvicorn.Config(

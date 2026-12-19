@@ -77,6 +77,7 @@ footer{padding:15px 2px 18px;font-size:11px}.spin{animation:spin 1s linear infin
 .delivered span:first-child,.delivered a{color:var(--green);font-weight:600}
 .delivered svg.lucide{width:15px;height:15px}
 .queue article{flex-wrap:wrap}
+.queue .campus-origin{flex-basis:100%;color:#285f52;background:#eaf5ef;border-radius:8px;font-size:13px;line-height:1.7;padding:8px 12px;overflow-wrap:anywhere}
 .lineage{flex-basis:100%;min-width:0;border:1px solid var(--border);border-radius:12px;background:#f6f9f6;padding:17px 22px}
 .lineageTop span{font-size:13px;color:var(--green);font-weight:600}
 .lineage p{margin-top:6px;color:var(--muted)}
