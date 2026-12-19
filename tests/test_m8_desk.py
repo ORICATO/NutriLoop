@@ -141,3 +141,44 @@ def test_snapshot_comparison_validates_latest_platform_approval(tmp_path, five):
     ls.rows[0]["annotations"][0]["was_cancelled"] = True
     with pytest.raises(ValueError):
         comparison(q, it, uid)
+
+
+def test_review_diff_compares_geometry_and_original_text_not_editor_slot_ids(five):
+    from dataclasses import asdict, replace
+
+    from nutri.service.lineage import edits
+    from nutri.studio.codec import link_rows
+
+    before = [asdict(r) for r in link_rows(five)]
+    false_name = dict(
+        before[2],
+        region_id="unneeded",
+        row_id="extra7",
+        text="示例",
+        box=(10, 0, 89, 12),
+    )
+    after = [replace(r, region_id="z" + r.region_id) for r in link_rows(five)]
+    after[2] = replace(after[2], box=(11, 50, 131, 70))
+    after[3] = replace(after[3], text="1,690 千焦")
+    data = edits([*before, false_name], after)
+    assert data["matched"] == 17 and data["before"] == 18 and data["after"] == 17
+    assert data["removed_names"] == ["示例"] and data["new_names"] == []
+    assert data["removed"] == 1 and data["added"] == 0
+    assert data["text_changes"] == 1 and data["box_changes"] == 1
+    assert edits([], after)["added"] == 17
+
+
+def test_error_events_keep_record_time_and_version_after_approval(tmp_path, five):
+    from test_iteration import make
+
+    from nutri.service.lineage import comparison
+
+    q, it, _, body, original = make(tmp_path, five)
+    uid = body["uid"]
+    first = comparison(q, it, uid)
+    assert first["events"][0]["at"] and first["events"][0]["model"] == original["model"]
+    assert first["edits"] is None
+    q.review(uid, body)
+    final = comparison(q, it, uid)
+    assert final["approved_at"] and final["edits"]["after"] == len(five)
+    assert final["events"] == first["events"]

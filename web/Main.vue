@@ -356,7 +356,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
       <div v-if="!queue.length" class="center muted">暂无异常图片。识别后点击“有误，反馈”可创建复核任务。</div>
       <article v-for="q in queue" :key="q.uid">
         <img :src="q.image" alt=""><div class="qdetail"><b>{{(q.error_types||[q.error_type]).map(t=>reasons[t]).join('、')}} <span class="chip">{{states[q.state]}}</span></b><p>{{q.correction||'没有附加更正'}}</p>
-        <small>{{q.supplement_id||''}} 任务 {{q.task_id?'#'+q.task_id:'待同步'}}　{{q.reports}} 次上报　优先分 {{q.priority}}　{{q.source==='demo'?'演示图，不入库':q.registration?.consumed?'已入库':q.training_eligible?'已登记':q.source==='live_unverified'?'新上传':''}}</small></div>
+        <small>{{q.supplement_id||''}} 任务 {{q.task_id?'#'+q.task_id:'待同步'}}　{{q.reports}} 次上报　优先分 {{q.priority}}　{{q.source==='demo'?'演示图，不入库':q.registration?.consumed?'已入库':q.registration?.job?'已关联训练任务':q.training_eligible?'已登记':q.source==='live_unverified'?'新上传':''}}</small></div>
         <button class="secondary" @click="openTrace(q)" :aria-expanded="chain?.input===q.uid"><Layers/>{{chain?.input===q.uid?'收起来源':'查看来源'}}</button>
         <button class="secondary" @click="openRecord(q.request_id)">查看原预测</button>
         <a class="primary" v-if="q.state==='submitted'" :href="'/review/'+q.uid" target="_blank" rel="noopener">去复核<ExternalLink/></a>

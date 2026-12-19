@@ -11,6 +11,8 @@ const baselineCount=computed(()=>original.value.filter(f=>explainRow(f).review).
 const extras=computed(()=>extraGroups(p.snap?.additional_rows))
 const uncertainColumn=computed(()=>suspiciousColumn(p.snap))
 const latest=computed(()=>p.history?.latest)
+const edited=computed(()=>p.history?.edits)
+const stamp=value=>value?.slice(0,19).replace('T',' ')||''
 const columnCount=computed(()=>2+Number(!!original.value.length)+Number(!!p.history?.approved)+Number(!!latest.value))
 function rowText(f){
   if(!f)return '—'
@@ -47,6 +49,13 @@ const same=(f,g)=>f&&g&&rowText(f)===rowText(g)&&f.raw_text?.basis===g.raw_text?
         <span v-if="latest">{{rowText(latest.fields.find(a=>a.nutrient===f.nutrient))}}</span>
       </div>
     </div>
+    <div v-if="edited" class="editbox">
+      <b>核准前后 · 可编辑建议 {{edited.before}} 框 → 核准 {{edited.after}} 框</b>
+      <p>新增 {{edited.added}}，未保留 {{edited.removed}}。成功匹配的 {{edited.matched}} 个框中，{{edited.box_changes}} 个调整过位置，{{edited.text_changes}} 个修改过文字。</p>
+      <p v-if="edited.removed_names.length">未保留的名称框　{{edited.removed_names.join('、')}}</p>
+      <p v-if="edited.new_names.length">新增的名称框　{{edited.new_names.join('、')}}</p>
+      <small>同类框按重叠度 ≥ 50% 配对，坐标变化超过 1 像素计作调整。核准于 {{stamp(history.approved_at)}}</small>
+    </div>
     <p v-if="history" class="note">核准结果单独保存。模型须训练、通过验证并切换版本后才会变化。</p>
   </details>
   <details v-if="extras.valid.length||extras.unpaired.length" class="extra" :key="snap?.request_id+'-extra'">
@@ -65,13 +74,15 @@ const same=(f,g)=>f&&g&&rowText(f)===rowText(g)&&f.raw_text?.basis===g.raw_text?
   <div v-if="history" class="timeline">
     <b>上报记录</b>
     <button v-for="(e,i) in history.events" :key="i" @click="emit('record',e.request_id)">
-      #{{i+1}}　{{e.error_types.map(k=>reasons[k]).join('、')}} · {{e.request_id.slice(0,8)}} ↗
+      #{{i+1}}　{{e.error_types.map(k=>reasons[k]).join('、')}} · {{stamp(e.at)}} <span v-if="e.model">模型 {{e.model.slice(0,8)}}</span> · {{e.request_id.slice(0,8)}} ↗
     </button>
   </div>
 </div>
 </template>
 <style scoped>
 .v2panel{min-width:0;font-size:13px}
+.editbox{padding:10px 13px;border-radius:9px;background:#eff6f3;color:#174d3e;margin:8px 10px;line-height:1.65}
+.editbox p{margin:3px 0;overflow-wrap:anywhere}.editbox small{color:var(--muted);font-size:12px}
 details{border:1px solid var(--border);border-radius:10px;background:white}
 details+details,.callout+details{margin-top:7px}
 summary{display:flex;gap:7px;align-items:center;cursor:pointer;padding:10px 12px;font-weight:650}
