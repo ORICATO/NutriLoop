@@ -51,3 +51,56 @@ export const issueNames={
 }
 export const labels={energy:'能量',protein:'蛋白质',fat:'脂肪',carbohydrate:'碳水化合物',sodium:'钠'}
 export const kinds={table:'整表',basis:'基准',name:'名称',amount:'含量',reference_pct:'参考值'}
+
+
+// These thresholds describe the recorded parser only. A newer observation
+// needs its own versioned explanation and cannot inherit these figures.
+const limitsV2={
+  table:['整表',.12,0],basis:['基准',.25,.8],name:['名称',.28,.72],
+  amount:['含量',.40,.90],reference:['参考值',.30,.84]
+}
+export function confidencePct(value){
+  if(!Number.isFinite(value)||value<0||value>1)return '—'
+  if(value<1&&value>=.99995)return '>99.99%'
+  if(value>0&&value<.00005)return '<0.01%'
+  return (100*value).toFixed(2)+'%'
+}
+export function confidenceIssues(field,version){
+  if(version!=='geometry-v2.0'||!field)return []
+  const messages=[]
+  for(const [role,[label,det,ocr]] of Object.entries(limitsV2)){
+    const key=role==='reference'?'reference_confidence':'low_confidence'
+    if(!field.issues?.includes(key))continue
+    for(const [suffix,cut,title] of [['detection',det,'检测'],['ocr',ocr,'文字识别']]){
+      const x=field.confidence?.[role+'_'+suffix]
+      if(Number.isFinite(x)&&x>=0&&x<cut)
+        messages.push(label+'框'+title+' '+confidencePct(x)+'，低于 '+Math.round(100*cut)+'%')
+    }
+  }
+  return messages
+}
+
+// Read-only inspection aid. Never infer a reference percentage from a quantity,
+// attach a row, or silently rewrite the detector's actual category.
+export function suspiciousColumn(snap){
+  if(!snap?.layout?.no_reference_detected||snap.layout.layout!=='single')return []
+  const raw=(snap.regions||[]).filter(x=>x.kind==='reference_pct'&&typeof x.text==='string')
+  const value=x=>x.text.normalize('NFKC').trim()
+  if(raw.some(x=>value(x).includes('%')))return []
+  const numbers=raw.filter(x=>/^[≦≤≥<>]?\s*\d+(?:[.,]\d+)?\s*(?:千焦|毫克|微克|克|kcal|kJ|μg|ug|mg|g|毫升|ml)$/iu.test(value(x)))
+  if(numbers.length<2)return []
+  const headers=raw.filter(x=>/^每.{1,16}$/u.test(value(x)))
+  return [...headers,...numbers].sort((a,b)=>a.box[1]-b.box[1])
+}
+export function extraGroups(rows=[]){
+  const valid=[],unpaired=[]
+  for(const r of rows||[]){
+    if(r.status==='ok'&&r.evidence?.name&&r.evidence.amount&&r.raw_text?.amount)valid.push(r)
+    else unpaired.push(r)
+  }
+  return {valid,unpaired}
+}
+
+export function latestFor(uid,firstRequest,item){
+  return item?.request_id&&item.image_sha256===uid&&item.request_id!==firstRequest&&Array.isArray(item.fields)?item:null
+}

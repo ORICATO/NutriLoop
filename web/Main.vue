@@ -13,7 +13,7 @@ import Ledger from './Ledger.vue'
 import RowEvidence from './RowEvidence.vue'
 import ResolutionPanel from './ResolutionPanel.vue'
 import ReportDialog from './ReportDialog.vue'
-import {labels,kinds,explainRow,fieldForBox,reasons,preview} from './decisions.mjs'
+import {labels,kinds,explainRow,fieldForBox,reasons,preview,latestFor} from './decisions.mjs'
 const states={pending:'等待同步',submitted:'待复核',reviewed:'已复核',excluded:'已排除'}
 const pages=[{id:'scan',name:'图像识别',icon:ScanLine},{id:'compare',name:'商品对比',icon:ArrowLeftRight},{id:'queue',name:'反馈队列',icon:Inbox},{id:'models',name:'模型部署',icon:ChartNoAxesColumn},{id:'timing',name:'标注对照',icon:Clock3}]
 const status=ref({metrics:{runs:[]},stats:{},demos:[]}),error=ref(''),notice=ref(''),busy=ref(false),syncing=ref(false)
@@ -43,7 +43,14 @@ async function fetchTrace(uid){
   if(seq!==traceRun)return
   chain.value=snapshot
   const info=await api('queue/'+uid+'/comparison')
-  if(seq===traceRun&&chain.value?.input===uid)correctionLog.value=info
+  if(seq!==traceRun||chain.value?.input!==uid)return
+  correctionLog.value=info
+  // Fetch only existing observations. Opening a ticket must never run inference.
+  const [recent]=await api('requests?limit=1&q='+encodeURIComponent(uid))
+  if(!recent||recent.request_id===info.first_request||seq!==traceRun)return
+  const seen=await api('requests/'+recent.request_id)
+  if(seq===traceRun&&chain.value?.input===uid)
+    correctionLog.value={...info,latest:latestFor(uid,info.first_request,seen)}
 }
 async function openTrace(q){
   if(chain.value?.input===q.uid){chain.value=null;correctionLog.value=null;traceRun++;return}
