@@ -233,7 +233,8 @@ export function mountLedger(root, data, service=null) {
     dot.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();pickPoint(dot.dataset.runPoint)}}
   })
   pickPoint(inspect)
-  let active="M0-s17",busy=null,latest=null,warning="",timer=null,disposed=false
+  const allowed=data.delivery?.replayable
+  let active=allowed?.[0]||"M0-s17",busy=null,latest=null,warning="",timer=null,disposed=false
   let manualSelection=false,queryId=0
   const codes=items=>`<dl class="m6-codes">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd><code>${esc(value)}</code></dd></div>`).join("")}</dl>`
   const replayTab=panel("replay")
@@ -265,7 +266,8 @@ export function mountLedger(root, data, service=null) {
   }
   function resultBox(){
     const proof=busy?null:(latest&&latest.name===active)?latest:(active===data.replay.name?data.replay:null)
-    const controls=service?`<p>重新运行 ${esc(attr(P[active]))}。封存校验通过后读取 40 张图。重放期间本机识别可能短暂不可用。</p>
+    const unavailable=allowed&&!allowed.includes(active)
+    const controls=unavailable ? `<p class="m6-warning" role="status">${allowed.length?"当前使用 CPU 兼容模式。可以重放 W16、FP32 和 INT8 的封存评估，INT8 不可上线。":"未接入完整授权评估档案。下方只提供归档凭据，本机尚未执行重放。"}</p>`:service?`<p>重新运行 ${esc(attr(P[active]))}。封存校验通过后读取 40 张图。重放期间本机识别可能短暂不可用。</p>
         <button type="button" class="m6-cta m6-launch" id="m6-launch" ${busy?"disabled":""}>${busy?"正在重放 "+esc(busy.name)+"…":"开始重放 · "+esc(active)}</button>`:
       `<p>离线包可核对 M0-s17 的已保存结果。要重新推理，请在开发机打开工作台的“进化账本”。</p>`
     let report=proof?`<div class="m6-compare"><div class="m6-cap"><h3>${proof===data.replay?"封存后的独立重放":"本机最新重放"} · ${esc(proof.name)}</h3>${badge(proof.passed?"核对一致":"存在差异",proof.passed?"":"warn")}</div>
@@ -304,7 +306,7 @@ export function mountLedger(root, data, service=null) {
     if(busy&&!disposed&&!posting)timer=setTimeout(poll,3000)
   }
   async function launch(){
-    if(busy||!service||posting)return
+    if(busy||!service||posting||(allowed&&!allowed.includes(active)))return
     queryId++
     clearTimeout(timer)
     posting=true;busy={name:active};warning="";resultBox()

@@ -62,7 +62,11 @@ class Deployments:
                     "initial",
                     key,
                     None,
-                    dict(passed=True, reasons=[], source="R0-validation"),
+                    dict(
+                        passed=True,
+                        reasons=[],
+                        source=getattr(registry, "initial_source", "R0-validation"),
+                    ),
                     None,
                 )
                 self._save([entry])

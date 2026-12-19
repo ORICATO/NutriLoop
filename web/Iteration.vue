@@ -68,6 +68,7 @@ onUnmounted(()=>clearInterval(timer))
   <p v-if="error" class="warning" role="alert"><CircleAlert/>{{error}}</p>
   <p v-if="message" class="success" role="status"><Check/>{{message}}</p>
   <template v-if="data">
+  <p v-if="data.training_notice" class="warning" role="status"><CircleAlert/>{{data.training_notice}}</p>
   <div class="card counts">
     <div v-for="[label,num] in [['待登记',live.length],['可选商品',data.available.length],['等待启动',waiting],['已入库',data.ingested]]" :key="label"><small>{{label}}</small><strong>{{num}}</strong></div>
   </div>
@@ -105,7 +106,7 @@ onUnmounted(()=>clearInterval(timer))
           <details v-if="j.budget"><summary>查看版本链</summary><code>父集 {{j.budget.parent}}</code><code>子集 {{j.dataset}}</code>
             <code v-if="j.trained">模型 {{j.trained}}</code><code v-for="r in j.reviews" :key="r">审核 {{r}}</code></details>
           <div class="actions"><button v-if="['queued','paused','invalid'].includes(j.state)" class="secondary" :disabled="!!pending" @click="cancel(j)">取消任务</button>
-          <button v-if="jobActive(j)||['queued','paused'].includes(j.state)" class="primary" :disabled="!!pending" @click="launch(j)"><LoaderCircle class="spin" v-if="j.id===pending"/><Play v-else/>{{j.id===pending?'正在执行':j.state==='queued'?'启动训练':'检查并恢复'}}</button>
+          <button v-if="jobActive(j)||['queued','paused'].includes(j.state)" class="primary" :disabled="!!pending||!!data.training_notice" @click="launch(j)"><LoaderCircle class="spin" v-if="j.id===pending"/><Play v-else/>{{j.id===pending?'正在执行':j.state==='queued'?'启动训练':'检查并恢复'}}</button>
           <button v-if="j.state==='candidate'" class="secondary" @click="emit('models')">查看部署</button></div>
         </article>
       </section>

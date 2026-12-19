@@ -1,5 +1,24 @@
 # NutriLoop · 食品包装营养成分表识别与结构化分析
 
+## M7 · 课程交付和现场演示
+
+**接收人从这里开始。** 将完整压缩包解压到短路径，例如 `D:\NutriLoop`。不要在压缩软件内直接启动。以下四个入口属于本阶段交付版。目录中的 M3–M6 入口保留供原开发机追溯。
+
+| 顺序 | 操作 | 实际作用 |
+|---|---|---|
+| 1 | 双击 [verify.cmd](verify.cmd) | 核对全部文件、版本、配对成绩和时延。只需 Windows Python 3.12 或 WSL 的 Python 3.12 |
+| 2 | 双击 [start.cmd](start.cmd) | 默认 GPU 优先，启动 [本机交付工作台](http://127.0.0.1:8841/)。在命令提示符执行 `start.cmd cpu` 可使用已准入的 ONNX W16 |
+| 3 | 双击 [replay.cmd](replay.cmd) | 有授权的完整 M6 评估档案时，原生模式重放 M0-s17，CPU 兼容模式重放 M-CPU-w16，独立保存结果 |
+| 4 | 双击 [stop.cmd](stop.cmd) | 核实进程身份后停止本版服务。训练或重放中须等待任务结束 |
+
+只查看结果时直接打开 [离线进化账本](evidence/m6/index.html)，无需 WSL。查看[交付及答辩说明](docs/M7-交付与答辩彩排.md)与[第三方来源和许可](THIRD_PARTY.md)。本项目的程序按 [AGPL-3.0](LICENSE) 交付，随附完整项目源码。
+
+**环境要求。** 完整运行面向 Windows + WSL2 Ubuntu-24.04 x86-64，系统 Python 3.12、uv、至少 4 个可用逻辑处理器。首次安装需要已缓存的匹配依赖或能联网访问配置的包源。已包含编译后的网页，无需为启动另装 Node.js。完成安装后，识别、Label Studio、核查及有授权的重放均在本机进行。Ubuntu 内也可从项目根目录运行 `python3.12 -B -m scripts.m7_launch start cpu`。
+
+交付包提供历史权重、字典、训练清单、4 份完整训练快照及其余版本允许转交的材料。R0 的 30 张训练图和 YOLO、PaddleOCR 训练视图齐全。40 款锁定图和参考答案留在独立评估档案，未接入时禁用实机重放。复算账本不会启动推理。
+
+下面 M1–M6 的 `8811` 链接指向原开发环境。交付版的 [8841 进化账本](http://127.0.0.1:8841/?tab=ledger)、[反馈队列](http://127.0.0.1:8841/?tab=queue) 与 [模型部署](http://127.0.0.1:8841/?tab=models) 使用独立状态和端口。
+
 ## M6 · 封存、锁定评估与历史重放
 
 [本机进化账本](http://127.0.0.1:8811/?tab=ledger) · [历史重放](http://127.0.0.1:8811/?tab=ledger&view=replay) · [离线账本](evidence/m6/index.html) · [操作说明与归因](docs/M6-封存与历史重放.md) · [25 个配置的明细](evidence/m6/ledger.csv) · [九组配对](evidence/m6/paired.csv)

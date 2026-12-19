@@ -82,7 +82,10 @@ class History:
         try:
             # Release only an idle runner. Existing inference leases take precedence.
             self.model.idle(0)
-            receipt = replay(name, body["seal_hash"], home=self.home)
+            # The course bundle uses its own verified weights with the optional,
+            # read-only evaluation archive. The development workbench is unchanged.
+            runner = getattr(self, "replayer", replay)
+            receipt = runner(name, body["seal_hash"], home=self.home)
             if not (
                 receipt["name"] == name
                 and receipt["seal"] == body["seal_hash"]

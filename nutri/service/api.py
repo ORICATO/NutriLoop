@@ -136,6 +136,15 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
     local_only(app, port, max_bytes=MAX_UPLOAD + 256 * 1024)
     if history is not None:
         history.install(app)
+
+    @app.get("/api/course/notice")
+    def coursework_notice():
+        if not getattr(model, "delivery", None):
+            raise HTTPException(404)
+        return Response(
+            (ROOT / "THIRD_PARTY.md").read_text(), media_type="text/plain; charset=utf-8"
+        )
+
     uploads = threading.BoundedSemaphore(2)
 
     def stats():
@@ -165,6 +174,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
             stats=stats(),
             demos=[dict(id=uid, image="/api/demo/" + uid) for uid in demos],
             ledger_available=history is not None,
+            delivery=getattr(model, "delivery", None),
         )
 
     if hasattr(model, "catalog"):
@@ -200,6 +210,10 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
 
     @app.get("/api/timing")
     def timing():
+        if getattr(model, "delivery", None):
+            # Only the checked anonymous paired summary is distributed. No participant
+            # archives, passwords or private workspaces are needed to render it.
+            return json.loads((ROOT / "evidence/m3/timing-comparison.json").read_text())
         # Recheck against the real participant files and 01's independent evidence.
         from scripts.verify_m3 import timing_check
 
@@ -348,6 +362,12 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
     def details(uid: str):
         return db.details(uid)
 
+    @app.get("/api/queue/{uid}/trace")
+    def lineage(uid: str):
+        from nutri.service.lineage import trace
+
+        return trace(db, iterations, uid)
+
     @app.post("/api/annotations/sync")
     def sync():
         try:
@@ -370,6 +390,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
                 settings=iterations.options(),
                 ingested=iterations.ingested(),
                 rehearsal=iterations.rehearsal,
+                training_notice=getattr(iterations, "training_notice", ""),
             )
 
         @app.post("/api/iterations/settings")
@@ -406,6 +427,8 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
 
         @app.post("/api/iterations/{key}/run")
         def run(key: str):
+            if getattr(iterations, "training_notice", ""):
+                raise HTTPException(409, iterations.training_notice)
             try:
                 return iterations.run(key)
             except TEMPORARY:
