@@ -23,6 +23,7 @@ from nutri.data.inventory import perceptual_hash
 from nutri.fields.types import NUTRIENTS
 from nutri.screen.app import local_only
 from nutri.service.fixture_guard import reject_fixture
+from nutri.service.presentation import present
 from nutri.service.queue import TEMPORARY
 from nutri.studio.cold_ui import review_script
 from scripts.assets import HOME, ROOT
@@ -92,6 +93,7 @@ def spreadsheet(text):
 
 
 def as_csv(item):
+    item = present(item)
     raw = io.StringIO()
     out = csv.writer(raw)
     out.writerow(
@@ -107,6 +109,13 @@ def as_csv(item):
             "请求编号",
             "模型版本",
             "部署版本",
+            "含量状态",
+            "NRV状态",
+            "整行待核对",
+            "问题码",
+            "NRV原文",
+            "候选框",
+            "解析版本",
         ]
     )
     for f in item["fields"]:
@@ -115,16 +124,23 @@ def as_csv(item):
                 spreadsheet(x)
                 for x in [
                     NAMES[f["nutrient"]],
-                    f["raw_text"].get("basis"),
+                    f["basis_text"],
                     f["raw_text"].get("amount"),
-                    "" if f["operator"] == "=" else f["operator"],
-                    f["value"],
-                    f["unit"],
-                    f["nrv_percent"],
-                    f["status"],
+                    f["operator"] if f["status"]=="ok" and f["operator"]!="=" else "",
+                    f["value"] if f["status"]=="ok" else "",
+                    f["unit"] if f["status"]=="ok" else "",
+                    f["nrv_percent"] if f["reference_status"]=="ok" else "",
+                    f["row_status"],
                     item["request_id"],
                     item["model"],
                     item["deployment_id"],
+                    f["amount_status"],
+                    f["reference_status"],
+                    "是" if f["row_needs_review"] else "否",
+                    "|".join(f["issues"]),
+                    f["raw_text"].get("reference"),
+                    json.dumps(f["candidates"],ensure_ascii=False,separators=(",",":")),
+                    item.get("parser_version","v1"),
                 ]
             ]
         )
@@ -308,7 +324,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
                     observed["masked_regions"] = len(regions)
                 except (TimeoutError, RuntimeError, OSError):
                     raise HTTPException(503, "推理暂时不可用，请检查本机识别服务") from None
-            return db.record_prediction(data, observed, source=source, original_digest=original)
+            return db.record_prediction(data, present(observed), source=source, original_digest=original)
 
     @app.get("/api/requests")
     def recent():
@@ -316,7 +332,7 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
 
     @app.get("/api/requests/{rid}")
     def request(rid: str):
-        return db.prediction(rid)
+        return present(db.prediction(rid))
 
     @app.get("/api/requests/{rid}/image")
     def picture(rid: str):
@@ -515,6 +531,9 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
             raise ValueError("请先同步任务")
         r = data["latest"]
         descriptions = {
+            "duplicate_box": "重复框",
+            "cross_row": "跨行误检",
+            "reference": "NRV% 异常",
             "decimal": "小数点",
             "basis": "计量基准",
             "unit": "单位",
@@ -525,9 +544,12 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
             "box": "区域框",
             "other": "其他",
         }
-        lines = [
-            (descriptions[x["error_type"]] + "　" + x.get("correction", "")) for x in data["events"]
-        ]
+        lines = []
+        for x in data["events"]:
+            labels = "、".join(descriptions[t] for t in x.get("error_types",[x["error_type"]]))
+            nutrients = "、".join(NAMES[k] for k in x.get("nutrients",[]))
+            boxes = "、".join(x.get("region_ids",[]) or ([x["region_id"]] if x.get("region_id") else []))
+            lines.append("　".join(v for v in (labels,nutrients,boxes,x.get("correction","")) if v))
         task = dict(
             uid=uid,
             width=r["width"],

@@ -26,6 +26,9 @@ from nutri.studio.service import _tasks
 from scripts.assets import sha
 
 SEVERITY = {
+    "duplicate_box": 3,
+    "cross_row": 4,
+    "reference": 3,
     "basis": 5,
     "unit": 5,
     "decimal": 5,
@@ -195,6 +198,9 @@ class FeedbackQueue:
                         priority=round(score, 2),
                         training_eligible=False,
                         error_type=detail["error_type"],
+                        error_types=detail.get("error_types",[detail["error_type"]]),
+                        nutrients=detail.get("nutrients",[]),
+                        region_ids=detail.get("region_ids",[]),
                         correction=detail.get("correction", ""),
                         request_id=detail["request_id"],
                         image="/api/requests/" + r["first_request"] + "/image",
@@ -227,11 +233,29 @@ class FeedbackQueue:
         category = event.get("error_type")
         correction = event.get("correction", "")
         region = event.get("region_id")
+        # Keep the original one-region payload byte-compatible for old retries.
+        extra = {}
+        valid_regions = {r["region_id"] for r in snap["regions"]}
+        choices = {"error_types": set(SEVERITY), "nutrients": {f["nutrient"] for f in snap["fields"]},
+                   "region_ids": valid_regions}
+        for key,allowed in choices.items():
+            if key not in event:continue
+            values=event[key]
+            if (not isinstance(values,list) or len(values)>len(allowed)
+                or any(not isinstance(v,str) or v not in allowed for v in values)
+                or len(values)!=len(set(values)) or correct):
+                raise ValueError("反馈只能引用本次识别中的字段和框")
+            extra[key]=values
+        kinds=extra.get("error_types",[category])
+        if not correct and (not kinds or kinds[0]!=category):
+            raise ValueError("请确认主要错误类型")
+        if region is not None and "region_ids" in extra and region not in extra["region_ids"]:
+            raise ValueError("所选区域与反馈框不一致")
         if (
             type(correct) is not bool
             or not isinstance(correction, str)
             or len(correction) > 250
-            or (not correct and category not in SEVERITY)
+            or (not correct and (not isinstance(category,str) or category not in SEVERITY))
             or (correct and (category or correction))
             or (region is not None and region not in [r["region_id"] for r in snap["regions"]])
         ):
@@ -244,6 +268,7 @@ class FeedbackQueue:
                 error_type=category,
                 correction=correction.strip(),
                 region_id=region,
+                **extra,
             )
         )
         with self.db() as db:
@@ -263,7 +288,7 @@ class FeedbackQueue:
                        reports=tickets.reports+1,severity=MAX(tickets.severity,excluded.severity),
                        revision=tickets.revision+1,
                        state=CASE WHEN tickets.task_id IS NULL THEN 'pending' ELSE 'submitted' END""",
-                        (uid, rid, self.client.project_id, time.time(), SEVERITY[category]),
+                        (uid, rid, self.client.project_id, time.time(), max(SEVERITY[t] for t in kinds)),
                     )
         if correct:
             return dict(state="correct", event_id=eid, duplicate=bool(old), stats=self.stats())

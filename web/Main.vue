@@ -10,13 +10,9 @@ import Release from './Release.vue'
 import Iteration from './Iteration.vue'
 import Ledger from './Ledger.vue'
 
-const labels={energy:'能量',protein:'蛋白质',fat:'脂肪',carbohydrate:'碳水化合物',sodium:'钠'}
-const kinds={table:'整表',basis:'基准',name:'名称',amount:'含量',reference_pct:'参考值'}
-const issues={missing_name:'未找到名称',duplicate_name:'名称重复',invalid_basis:'基准不明',
-    amount_missing:'缺少含量',amount_review:'行关系不明',unknown_amount:'含量难辨',wrong_unit:'单位异常',
-    amount_column:'含量列偏移',table_count:'整表未检出',reference_review:'NRV 待核对',reference_missing:'未找到 NRV',
-    reference_unreadable:'NRV 难辨',amount_unreadable:'含量难辨',row_conflict:'行号冲突'}
-const reasons={missing_table:'整表未识别',missing:'漏行或漏项',row:'行列错位',decimal:'小数点错误',unit:'单位有误',basis:'计量基准有误',text:'文字或数值错误',box:'框的位置有误',other:'其他问题'}
+import RowEvidence from './RowEvidence.vue'
+import ReportDialog from './ReportDialog.vue'
+import {labels,kinds,explainRow,fieldForBox,reasons,preview} from './decisions.mjs'
 const states={pending:'等待同步',submitted:'待复核',reviewed:'已复核',excluded:'已排除'}
 const pages=[{id:'scan',name:'图像识别',icon:ScanLine},{id:'compare',name:'商品对比',icon:ArrowLeftRight},{id:'queue',name:'反馈队列',icon:Inbox},{id:'models',name:'模型部署',icon:ChartNoAxesColumn},{id:'timing',name:'标注对照',icon:Clock3}]
 const status=ref({metrics:{runs:[]},stats:{},demos:[]}),error=ref(''),notice=ref(''),busy=ref(false),syncing=ref(false)
@@ -32,26 +28,26 @@ async function openTrace(q){
 const navigation=computed(()=>status.value.ledger_available?[...pages,{id:'ledger',name:'进化账本',icon:Database}]:pages)
 const page=ref('scan'),localFile=ref(null),url=ref(''),upload=ref(null),selected=ref(''),masks=ref([]),masking=ref(false)
 const result=ref(null),fieldKey=ref('energy'),boxId=ref(''),scope=ref(''),queue=ref([]),recent=ref([]),rightChoice=ref(''),leftChoice=ref(''),diff=ref(null)
-const form=ref(null),errKind=ref('text'),correction=ref(''),reporting=ref(false),feedback=ref(null),sending=ref(false),exporting=ref(false)
+const form=ref(null),feedback=ref(null),sending=ref(false),exporting=ref(false)
 const compareBusy=ref(false),historyOpen=ref(false),busyText=ref('读取图像')
 let localURL='',notifyTimer,waiter,refreshId
 const fmt=x=>Number.isFinite(x)?(x*100).toFixed(2)+'%':'—'
 const id=x=>x?.slice(0,9)||'—'
 const totalPending=computed(()=>(status.value.stats.pending||0)+(status.value.stats.submitted||0))
 const selectedField=computed(()=>result.value?.fields?.find(x=>x.nutrient===fieldKey.value))
-const highlight=computed(()=>boxId.value?[boxId.value]:Object.values(selectedField.value?.evidence||{}))
+const rows=computed(()=>(result.value?.fields||[]).map(f=>({...f,view:explainRow(f)})))
+const highlight=computed(()=>{
+  if(boxId.value)return [boxId.value]
+  const f=selectedField.value
+  if(!f)return []
+  return [...new Set([...Object.values(f.evidence||{}),...(f.row_needs_review?f.candidates?.map(c=>c.id)||[]:[])])]
+})
 const currentBoxes=computed(()=>result.value?.regions||[])
-const mismatch=computed(()=>(result.value?.fields||[]).filter(x=>x.needs_review||x.reference_status!=='ok').length)
+const mismatch=computed(()=>result.value?.review_count??rows.value.filter(f=>f.view.review).length)
 const observedBasis=computed(()=>result.value?.regions?.find(x=>x.kind==='basis')?.text||'基准待核对')
 const selectedRegion=computed(()=>{
-  const k=boxId.value||selectedField.value?.evidence?.amount||selectedField.value?.evidence?.name
+  const k=boxId.value||preview(selectedField.value)
   return currentBoxes.value.find(x=>x.region_id===k)
-})
-const focusBox=computed(()=>{
-  const r=selectedRegion.value
-  if(!r)return ''
-  const [a,b,c,d]=r.box
-  return [a,b,c-a,d-b].join(' ')
 })
 const shortName=computed(()=>result.value?(result.value.source==='demo'?'示例照片':'上传图片')+' · '+id(result.value.request_id):
      localFile.value?.name||('示例照片 · '+selected.value))
@@ -76,14 +72,13 @@ function selectFile(f){
 }
 function selectField(key){fieldKey.value=key;boxId.value=''}
 function selectBox(k){
-  const item=result.value?.fields?.find(x=>Object.values(x.evidence||{}).includes(k))
-  if(item)fieldKey.value=item.nutrient
+  fieldKey.value=fieldForBox(result.value?.fields||[],k)
   boxId.value=k
 }
 function apply(r){
   reset()
   result.value=r;url.value=r.image;selected.value=r.demo_id||'';localFile.value=null
-  fieldKey.value=r.fields.find(x=>x.evidence?.amount)?.nutrient||'energy'
+  fieldKey.value=r.fields.find(x=>explainRow(x).review)?.nutrient||r.fields[0]?.nutrient||''
 }
 async function openRecord(rid){
   try{apply(await api('requests/'+rid));page.value='scan';window.scrollTo({top:0,behavior:'smooth'})}catch(e){fail(e)}
@@ -121,23 +116,20 @@ function go(target){
 function changeMask(){
   if(!result.value)masking.value=!masking.value
 }
-function report(){
-  errKind.value=currentBoxes.value.length?(selectedField.value?.needs_review?'missing':'text'):'missing_table'
-  correction.value='';form.value.showModal();reporting.value=true
-}
+function report(){form.value.show()}
 let lastEvent=null
-async function submitFeedback(correct){
+async function submitFeedback(correct,detail={}){
   if(sending.value||!result.value)return
   sending.value=true;error.value=''
   const body={request_id:result.value.request_id,correct}
-  if(!correct)Object.assign(body,{error_type:errKind.value,correction:correction.value,region_id:selectedRegion.value?.region_id||null})
+  if(!correct)Object.assign(body,detail)
   const fingerprint=JSON.stringify(body)
   if(lastEvent?.fingerprint!==fingerprint)lastEvent={fingerprint,event_id:crypto.randomUUID()}
   try{
     const r=await post('feedback',{...body,event_id:lastEvent.event_id})
     feedback.value=r
     status.value.stats=r.stats
-    if(!correct){form.value.close();reporting.value=false}
+    if(!correct)form.value.close()
     toast(correct?'已记录本次识别正确':r.state==='pending'?'已保存到本机，等待平台同步':(r.merged?'已合并同图反馈':'已创建复核任务')+' · #'+r.task_id)
     await loadQueue()
   }catch(e){fail(e)}finally{sending.value=false}
@@ -267,22 +259,14 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
             <div :class="['flag',mismatch?'warn':'']"><CircleAlert v-if="mismatch"/><CircleCheck v-else/>{{mismatch?mismatch+' 项待核对':'五项已提取'}}</div>
           </div>
           <div class="fieldgrid"><div class="frow fhead"><span>营养素</span><span>含量及单位</span><span>NRV%</span><span></span></div>
-            <button v-for="f in result.fields" :key="f.nutrient" :class="['frow',fieldKey===f.nutrient&&'selected']" @click="selectField(f.nutrient)">
+            <button v-for="f in rows" :key="f.nutrient" :data-nutrient="f.nutrient" :data-row-status="f.row_status" :aria-pressed="fieldKey===f.nutrient" :class="['frow',fieldKey===f.nutrient&&'selected']" @click="selectField(f.nutrient)">
               <span>{{labels[f.nutrient]}}</span>
-              <span :class="{uncertain:f.status!=='ok'}">{{f.raw_text.amount||(f.status==='missing'?'未识别':'待核对')}}</span>
-              <span>{{f.raw_text.reference||'—'}}</span>
-              <CircleAlert v-if="f.needs_review||f.reference_status!=='ok'" class="amber"/><ChevronRight v-else/>
+              <span :class="{uncertain:f.view.amountReview}" :data-status="f.amount_status">{{f.view.amount}}</span>
+              <span :class="{uncertain:f.view.referenceReview}" :data-status="f.reference_status">{{f.view.reference}}</span>
+              <CircleAlert v-if="f.view.review" class="amber" aria-label="该行待核对"/><ChevronRight v-else/>
             </button>
           </div>
-          <div class="detail">
-            <div class="rowtitle"><b><ZoomIn/>原文证据</b><small v-if="selectedRegion">{{kinds[selectedRegion.kind]}} · OCR {{fmt(selectedRegion.ocr_confidence)}}</small></div>
-            <div class="crop" v-if="selectedRegion">
-              <svg :viewBox="focusBox" preserveAspectRatio="xMidYMid meet"><image :href="url" :width="result.width" :height="result.height"/></svg>
-              <strong>{{selectedRegion.text||'文字待确认'}}</strong>
-            </div>
-            <p v-else class="noevidence">该项没有匹配的原文框，可在左图点选其他区域。</p>
-            <p v-if="selectedField?.issues.length" class="issuelist">{{selectedField.issues.map(t=>issues[t]||'需要人工核对').join(' · ')}}</p>
-          </div>
+          <RowEvidence :result="result" :field="selectedField" :region="selectedRegion" :url="url" @choose="boxId=$event"/>
           <button class="compareaction" @click="addCompare"><ArrowLeftRight/>加入商品对比<ArrowUpRight/></button>
         </div>
         <div class="feedback">
@@ -324,7 +308,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
     <div class="card queue">
       <div v-if="!queue.length" class="center muted">暂无异常图片。识别后点击“有误，反馈”可创建复核任务。</div>
       <article v-for="q in queue" :key="q.uid">
-        <img :src="q.image" alt=""><div class="qdetail"><b>{{reasons[q.error_type]}} <span class="chip">{{states[q.state]}}</span></b><p>{{q.correction||'没有附加更正'}}</p>
+        <img :src="q.image" alt=""><div class="qdetail"><b>{{(q.error_types||[q.error_type]).map(t=>reasons[t]).join('、')}} <span class="chip">{{states[q.state]}}</span></b><p>{{q.correction||'没有附加更正'}}</p>
         <small>任务 {{q.task_id?'#'+q.task_id:'待同步'}}　{{q.reports}} 次上报　优先分 {{q.priority}}　{{q.source==='demo'?'演示图，不入库':q.registration?.consumed?'已入库':q.training_eligible?'已登记':q.source==='live_unverified'?'新上传':''}}</small></div>
         <button class="secondary" @click="openTrace(q)" :aria-expanded="chain?.input===q.uid"><Layers/>{{chain?.input===q.uid?'收起来源':'查看来源'}}</button>
         <button class="secondary" @click="openRecord(q.request_id)">查看原预测</button>
@@ -357,15 +341,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
   </section>
   <footer><span>NutriLoop · 本地识别工作台</span><span>示例图片来自 Open Food Facts contributors · CC BY-SA 3.0</span></footer>
 </main>
-<dialog ref="form" @close="reporting=false">
-  <div class="rowtitle"><h2><Flag/>反馈识别问题</h2><button class="icon" @click="form.close()" aria-label="关闭"><X/></button></div>
-  <p>保留本次图片和预测快照，交给标注人员复核。</p>
-  <div v-if="selectedRegion" class="pickedregion">已选 {{kinds[selectedRegion.kind]}} · {{selectedRegion.text||'未读出'}}</div>
-  <label>错误类型<select v-model="errKind"><option v-for="(txt,key) in reasons" :value="key" :key="key">{{txt}}</option></select></label>
-  <label>更正内容 <small>选填</small><textarea maxlength="250" v-model="correction" placeholder="可注明哪一行、原文和漏掉的小数点"></textarea></label>
-  <p v-if="error" class="amber">{{error}}</p>
-  <button class="primary" :disabled="sending" @click="submitFeedback(false)"><ArrowRight/>提交并生成复核任务</button>
-</dialog>
+<ReportDialog ref="form" :result="result" :field="selectedField" :region="selectedRegion" :sending="sending" :error="error" @report="submitFeedback(false,$event)"/>
 <div v-if="notice" class="toast" role="status"><CircleCheck/>{{notice}}</div>
 </template>
 </template>
