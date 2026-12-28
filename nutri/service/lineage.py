@@ -211,6 +211,10 @@ def comparison(queue, iterations, uid):
     regs = decode(uid, rows[0]["result"], s.width, s.height)
     report["approved"] = [r.as_record() for r in truth(s, regs)]
     report["edits"] = edits(shot.get("editor", []), regs)
+    if shot["source"] == "live_unverified" and "regions" in shot:
+        from nutri.service.recommend import training_signal
+
+        report["training_signal"] = training_signal(s, regs, shot)
     report["approved_at"] = data["history"][-1]["stamp"]
     report["diagnostic"] = diagnostic(iterations, state)
     if state["revision"] != queue.ticket(uid)["revision"]:

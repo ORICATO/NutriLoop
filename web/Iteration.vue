@@ -1,6 +1,7 @@
 <script setup>
 import {ref,computed,onMounted,onUnmounted} from 'vue'
 import {admissionText,taskAdvice,conditionName} from './decisions.mjs'
+import {signalText,selectionIsCurrent} from './feedbackAdvice.mjs'
 import {Layers, FlaskConical, RefreshCw, Play, ShieldCheck, CircleAlert, ArrowLeft, ChevronRight, Check, Hourglass, Save, LoaderCircle} from 'lucide-vue-next'
 
 const emit=defineEmits(['back','changed','models'])
@@ -14,6 +15,9 @@ const jobActive=j=>['building','training','validating'].includes(j.state)
 const live=computed(()=>queue.value.filter(r=>r.source==='live_unverified'&&r.state==='reviewed'&&
   (!r.registration||r.registration.revision!==r.revision&&!r.registration.job)))
 const rehearsal=computed(()=>data.value?.rehearsal)
+const advice=ref(null),limit=ref(5)
+const canSuggest=computed(()=>Number.isInteger(limit.value)&&limit.value>=1&&limit.value<=20)
+const adviceRows=computed(()=>Object.fromEntries((advice.value?.items||[]).map(r=>[r.review_id,r])))
 const waiting=computed(()=>data.value?.jobs.filter(j=>['queued','paused'].includes(j.state)).length||0)
 let timer,rev=0
 async function api(path,body){
@@ -28,6 +32,7 @@ async function refresh(){
     const [d,q]=await Promise.all([api('iterations'),api('queue')])
     if(rev!==n)return
     data.value=d;queue.value=q.items
+    if(advice.value?.items.some(r=>!d.available.some(a=>a.review_id===r.review_id)))advice.value=null
     for(const r of q.items)if(r.supplement_id&&!product.value[r.uid])product.value[r.uid]=r.supplement_id
     selected.value=selected.value.filter(k=>d.available.some(x=>x.review_id===k))
     if(!dirty.value)policy.value={...d.settings}
@@ -52,6 +57,24 @@ function savePolicy(){
 }
 function enqueue(){
   submit('create',()=>api('iterations',{review_ids:selected.value,auto_publish:data.value.settings.auto_publish}),'任务已创建，等待手动启动')
+}
+async function recommend(apply=false){
+  if(pending.value||!canSuggest.value)return
+  pending.value='recommend';error.value='';message.value=''
+  try{
+    const previous=advice.value
+    const latest=await api('iterations/recommend',{limit:limit.value})
+    advice.value=latest
+    if(apply){
+      if(!selectionIsCurrent(previous,latest,data.value.available)){
+        error.value='可选商品或部署已变化。已保留原勾选，请刷新并重新核对。'
+        return
+      }
+      selected.value=[...latest.selected]
+      message.value='已更新勾选。可手动调整，尚未创建训练任务。'
+    }
+  }catch(e){advice.value=null;error.value=e.message}
+  finally{pending.value=''}
 }
 function launch(j){
   if(!confirm('将核验核准版本并启动本机 GPU，训练期间原生 GPU 识别可能暂时不可用。确认继续？'))return
@@ -88,8 +111,23 @@ onUnmounted(()=>clearInterval(timer))
             <label><input type="checkbox" v-model="confirmed[r.uid]">已核实为新商品，并确认可用于本机训练</label></div>
           <button class="secondary" :disabled="!!pending||data.platform_ready===false||!confirmed[r.uid]||!product[r.uid]" @click="register(r)">登记</button>
         </article>
+        <div class="selection" v-if="data.can_queue!==false&&data.available.length">
+          <strong>根据核准结果推荐</strong>
+          <p>优先选择能定位到检测或文字错误的商品。每满 5 个名额，从其余有训练信号的商品中随机留 1 个。仅参考值或解析问题不自动勾选。</p>
+          <div class="selection-actions">
+            <label>最多 <input type="number" min="1" max="20" step="1" v-model.number="limit" aria-label="推荐上限" :disabled="!!pending" @input="advice=null"> 款</label>
+            <button class="secondary" :disabled="!!pending||!canSuggest||data.platform_ready===false" @click="recommend()">查看推荐</button>
+          </div>
+          <small v-if="!canSuggest">请输入 1 至 20 的整数。</small>
+          <div v-if="advice" class="selection-actions" role="status">
+            <small>{{advice.selected.length?'建议选用 '+advice.selected.length+' 款':'暂无符合条件的商品'}}{{advice.invalidated?'，有 '+advice.invalidated+' 款核准已失效':''}}</small>
+            <button v-if="advice.selected.length" class="link" :disabled="!!pending" @click="recommend(true)">用推荐替换勾选</button>
+          </div>
+        </div>
         <label class="choice" v-for="r in data.available" :key="r.review_id">
-          <input type="checkbox" :disabled="data.can_queue===false" v-model="selected" :value="r.review_id"><span>任务 #{{r.task}} · 复核版本 {{r.approval}}</span><code>{{r.review_id.slice(0,12)}}</code>
+          <input type="checkbox" :disabled="data.can_queue===false||!!pending" v-model="selected" :value="r.review_id"><span>任务 #{{r.task}} · 复核版本 {{r.approval}}
+            <small v-if="adviceRows[r.review_id]" class="reason"><b v-if="advice.selected.includes(r.review_id)">推荐 · </b>{{signalText(adviceRows[r.review_id])}}</small>
+          </span><code>{{r.review_id.slice(0,12)}}</code>
         </label>
         <div v-if="data.platform_ready!==false&&!live.length&&!data.available.length" class="emptyInbox"><ShieldCheck/>暂无可添加的真实反馈</div>
         <div class="actions" v-if="data.can_queue!==false"><small>已选 {{selected.length}} 款</small>
@@ -159,6 +197,11 @@ onUnmounted(()=>clearInterval(timer))
 </template>
 <style scoped>
 .iteration{font-variant-numeric:tabular-nums}
+.selection{background:#f3f8f6;border-radius:10px;padding:14px;margin-top:16px;font-size:14px}
+.selection p,.selection small,.reason{font-size:13px;line-height:1.6;color:#4b625b}
+.selection-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:10px}
+.selection-actions input{width:69px}
+.reason{display:block;margin-top:4px}.reason b,.selection .link{color:var(--green)}
 .advice{padding:12px 16px;margin:0 0 16px;border-radius:9px;font-size:14px;background:#e4f2ec;color:#185848}
 .guard-table{padding:12px;background:#f4f7f5;border-radius:10px}
 .guard-line{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;padding:6px 0;font-size:13px}

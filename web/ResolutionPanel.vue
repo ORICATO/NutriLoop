@@ -1,6 +1,7 @@
 <script setup>
 import {computed} from 'vue'
 import {ScanLine,Rows3} from 'lucide-vue-next'
+import {signalText} from './feedbackAdvice.mjs'
 import {explainRow,issueNames,labels,reasons,extraGroups,suspiciousColumn} from './decisions.mjs'
 
 const p=defineProps({snap:Object,history:Object})
@@ -57,6 +58,11 @@ const same=(f,g)=>f&&g&&rowText(f)===rowText(g)&&f.raw_text?.basis===g.raw_text?
       <p v-if="edited.removed_names.length">未保留的名称框　{{edited.removed_names.join('、')}}</p>
       <p v-if="edited.new_names.length">新增的名称框　{{edited.new_names.join('、')}}</p>
       <small>同类框按重叠度 ≥ 50% 配对，坐标变化超过 1 像素计作调整。核准于 {{stamp(history.approved_at)}}</small>
+    </div>
+    <div v-if="history?.training_signal" class="editbox">
+      <b>训练建议 · {{signalText(history.training_signal)}}</b>
+      <p>{{history.training_signal.score?'核心含量错项有可核对的检测或文字差异。可在增量训练中查看推荐。':'目前没有足够证据将核心含量错误归到检测或文字识别，建议先检查解析和附加行。'}}</p>
+      <small>使用首报框、文字和人工核准结果，按完整解析规则复查。实际收益需在其他商品上验证。</small>
     </div>
     <div v-if="probe" class="callout check-fit">
       <b>未发布的候选模型 · 训练图自检</b>

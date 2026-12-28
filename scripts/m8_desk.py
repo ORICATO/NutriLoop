@@ -227,13 +227,17 @@ class ResearchRegistry(DeliveryRegistry):
         return entry
 
 
+def web_assets(root=ROOT):
+    for edition in ("m9", "campus", "m8"):
+        path = root / "outputs" / edition / "desk"
+        if (path / "index.html").is_file():
+            return path
+    raise ValueError("请先运行 npm run build:m9 构建工作台")
+
+
 def run():
     os.umask(0o077)
-    # Keep the original archived M8 web bundle intact when the campus UI is available.
-    assets = ROOT / "outputs/campus/desk"
-    if not (assets / "index.html").is_file():
-        assets = ROOT / "outputs/m8/desk"
-    require((assets / "index.html").is_file(), "先构建 M8 网页")
+    assets = web_assets()
     demos = {
         k: v
         for k, v in images_for("demo").items()

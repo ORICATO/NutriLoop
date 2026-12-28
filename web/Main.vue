@@ -13,6 +13,8 @@ import Ledger from './Ledger.vue'
 import RowEvidence from './RowEvidence.vue'
 import ResolutionPanel from './ResolutionPanel.vue'
 import Verification from './Verification.vue'
+import Attribution from './Attribution.vue'
+const study=Object.values(import.meta.glob('../evidence/m9/summary.json',{eager:true,import:'default'}))[0]
 import {ChartSpline} from 'lucide-vue-next'
 import ReportDialog from './ReportDialog.vue'
 import {labels,kinds,explainRow,fieldForBox,reasons,preview,latestFor} from './decisions.mjs'
@@ -203,7 +205,7 @@ async function setup(){
     const previous=recent.value.find(r=>r.source==='demo'&&r.deployment_id===status.value.deployment_id)
     const replay=new URLSearchParams(location.search).get("request")
     if(replay&&/^[a-f0-9]{32}$/.test(replay))await openRecord(replay)
-    else if(["iterations",...navigation.value.map(p=>p.id)].includes(new URLSearchParams(location.search).get("tab"))){
+    else if(["iterations",...(study&&status.value.optimization?['attribution']:[]),...navigation.value.map(p=>p.id)].includes(new URLSearchParams(location.search).get("tab"))){
       if(previous)apply(await api("requests/"+previous.request_id))
       else if(status.value.demos.length)pick(status.value.demos[0])
       go(new URLSearchParams(location.search).get("tab"))
@@ -234,7 +236,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
 <header class="mast">
   <div class="navbar">
     <button class="wordmark" @click="go('scan')"><span class="logo"><ScanLine/></span> NutriLoop</button>
-    <nav><button v-for="p in navigation" :key="p.id" :class="{active:p.id===page||p.id==='queue'&&page==='iterations'}" @click="go(p.id)"><component :is="p.icon"/>{{p.name}}<b v-if="p.id==='queue'&&totalPending">{{totalPending}}</b></button></nav>
+    <nav><button v-for="p in navigation" :key="p.id" :class="{active:p.id===page||p.id==='queue'&&page==='iterations'||p.id==='revision'&&page==='attribution'}" @click="go(p.id)"><component :is="p.icon"/>{{p.name}}<b v-if="p.id==='queue'&&totalPending">{{totalPending}}</b></button></nav>
     <button class="device" @click="go('models')"><i></i>{{status.device==='gpu'?'本机 GPU':'本机 CPU'}}<span v-if="status.model">{{status.metrics.title||('R0 · '+status.metrics.seed)}}</span></button>
   </div>
 </header>
@@ -377,6 +379,11 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
     </div>
   </section>
   <Timing v-if="page==='timing'"/>
+  <div v-if="study&&status.optimization&&['revision','attribution'].includes(page)" class="revisionTabs" role="group" aria-label="实验记录">
+    <button :aria-pressed="page==='revision'" @click="go('revision')">M8　解析与工时</button>
+    <button :aria-pressed="page==='attribution'" @click="go('attribution')">M9　选样归因</button>
+  </div>
+  <Attribution v-if="page==='attribution'&&status.optimization&&study" :record="study"/>
   <Verification v-if="page==='revision'&&status.optimization"/>
   <Ledger v-if="page==='ledger'&&status.ledger_available"/>
   <Iteration v-if="page==='iterations'" @back="go('queue')" @changed="refreshStatus()" @models="go('models')"/>

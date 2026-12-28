@@ -478,6 +478,18 @@ def make_app(db, model, demos, *, blocked, port=8811, assets=None, iterations=No
                 training_notice=getattr(iterations, "training_notice", ""),
             )
 
+        @app.post("/api/iterations/recommend")
+        def recommendation(body: dict):
+            from nutri.service.recommend import advise
+
+            require_queue()
+            if set(body) != {"limit"}:
+                raise ValueError("只接受推荐商品数量")
+            try:
+                return advise(iterations, body["limit"])
+            except TEMPORARY:
+                raise HTTPException(503, "无法核对标注平台，未生成推荐或创建训练任务") from None
+
         @app.post("/api/iterations/settings")
         def settings(body: dict):
             require_queue()

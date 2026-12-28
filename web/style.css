@@ -1,4 +1,7 @@
 *{box-sizing:border-box}
+.revisionTabs{display:flex;gap:7px;margin:16px 0 4px;flex-wrap:wrap}
+.revisionTabs button{border-radius:8px;padding:10px 14px;color:#39574d;background:#eef3ef;font-size:14px}
+.revisionTabs button[aria-pressed=true]{color:white;background:#11634f}
 .container>.m6{padding-top:20px}
 @media(max-width:590px){
   header.mast .navbar nav{gap:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible}
