@@ -42,3 +42,19 @@ export function validateStudy(data){
   }
   return data
 }
+
+export function supplementFor(main,packet){
+  if(!packet)return null
+  const {data:d,summary}=packet
+  if(d?.scope!=='unused_public_ai_reading'||d.human_verified!==false||d.plan!==main.plan||
+     !Number.isInteger(d.included)||d.included<1||d.included>80||d.positions>d.candidates||
+     (d.included<80&&d.positions!==d.candidates)||d.repeat>d.included)
+    throw Error('未入组商品的参考类型、版本或数量不符。')
+  for(const parser of ['full','baseline']){
+    const m=summary?.[parser]?.metrics,effect=summary?.[parser]?.['C-A']
+    if(!['R0','R3A','R3B','R3C'].every(k=>Number.isFinite(m?.[k]?.f1)&&m[k].f1>=0&&m[k].f1<=1)||
+      !Number.isFinite(effect?.mean_pp)||effect.ci95?.length!==2||!effect.ci95.every(Number.isFinite)||
+      Math.abs(100*(m.R3C.f1-m.R3A.f1)-effect.mean_pp)>1e-8)throw Error('补充核验的得分或配对差值不符。')
+  }
+  return {included:d.included,positions:d.positions,repeat:d.repeat,summary}
+}

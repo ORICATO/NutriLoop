@@ -12,4 +12,12 @@ if [[ "${1:-}" == "report" ]]; then
   shift
   exec "$NUTRI_HOME/env/web/bin/python" -u -B -m scripts.m9_report "$@"
 fi
+if [[ "${1:-}" == "supplement" ]]; then
+  shift
+  exec "$NUTRI_HOME/env/web/bin/python" -u -B -m scripts.m9_extra "$@"
+fi
+if [[ "${1:-}" == "receipt" ]]; then
+  shift
+  exec "$NUTRI_HOME/env/web/bin/python" -u -B -m scripts.m9_receipt "$@"
+fi
 exec "$NUTRI_HOME/env/web/bin/python" -u -B -m scripts.m9_run "$@"

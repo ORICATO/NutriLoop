@@ -1,0 +1,85 @@
+{
+  "arms": [
+    "A",
+    "B",
+    "C"
+  ],
+  "candidates": [
+    30,
+    30,
+    28
+  ],
+  "extra_code": {
+    "docs/M9-未入组商品补充核验.md": "2eb67f7815d0bc43188e97b8b7e949159cb4e2221744dc4454c229db0092863b",
+    "scripts/m9_extra.py": "ff3877ed0150cc93c5ccfddba85fc11c4a4d1ad51ee92135f7a9d96510f0e248",
+    "scripts/m9_unseen.py": "abda833c90f4236d53ba25564762cd6842fc79b1ebb3d51f514893107f1eff99"
+  },
+  "models": 65,
+  "nboot": 10000,
+  "plan": "af0bb9213eb3ecf464ec73bed591b4ddbb0eb2975ddd9e99cc1fdd0d83e4c1d6",
+  "primary": "held/exposure/R3/full/C-A",
+  "products": {
+    "held": 24,
+    "validation": 30
+  },
+  "protocol": {
+    "docs/M9-等预算反馈实验方案.md": "07ea47cf9dd2a6496c74b4579e21e4fb5578457e926a50c894b8c141345abc76",
+    "nutri/data/snapshot.py": "15e19b08ac64cd090186a13097cd4a2cfc046465f0ab227dbd2f23bab520b222",
+    "nutri/experiment/actionable.py": "8a21d1494d677fe4230a5857fc246b32c5a4f174844b32e1ff0c0b068c16fa15",
+    "nutri/experiment/diagnostics.py": "15eeedf9ae225ef4b575ee3037a30f5f30cccc65e8d10dd476c0466a8f25fa8e",
+    "nutri/experiment/evaluate.py": "b58c734de2a40f5db5f82b0b1b106573e51e8bf0e60ebd258935b5f64e70e0e7",
+    "nutri/experiment/matched.py": "b7b81118d7b1e79f9163751ed30090c017de4f0fd6496cea1c92d25b4cb98296",
+    "nutri/experiment/select.py": "74560982a6421a1eb11e0b24e4fe25fed2c81bb11f335a47b9d0f66ea1d71f9f",
+    "nutri/fields/layout.py": "02152f4b839aabf499929e8884e22304b3c3c9e8b2da7c255cfca55121326149",
+    "nutri/fields/metrics.py": "c9e160a92c25d5094af6f7c874f14529387b29ece944b981c203a807b0f88eb6",
+    "nutri/fields/parse.py": "c5045f762810cdf06cf1a6314acdfa7a2f141599d4ac5dabb00c3c8442b0bc67",
+    "nutri/fields/refine.py": "7a2073b6287662d261e971325f452a50b79613e769e0b2f03f9563d5be1f9c38",
+    "nutri/service/evolve.py": "9497821a37d86a22f0481b9a82cf79d8bf812c568f383bb5de0049e15930f890",
+    "nutri/service/inference.py": "8220ffc5b56c8f8f0a9e945e05f5c62b1ff02f2878ffa638fd491c061625f49d",
+    "nutri/service/model_worker.py": "04624a2aec84756d4a7555445017dc163ce72b45e70bda21bfd43c8e35941011",
+    "nutri/studio/reference.py": "8383506c533635e177b4e3e58d7539beb1036cc0523fc7960813075a9d688fde",
+    "nutri/train/pair.py": "5b0fdafae4a90b0d9efe757197b43c8b0018f6648c88d5e3a45d71d5f952e8be",
+    "scripts/m5_worker.py": "9c88908421de06920a9ceec9d1e2a1dd3b65a4b57ed8bcbfef278176cfc0b626",
+    "scripts/m9_run.py": "95abc0e1ada34446dea03652bf7a798fc4bd12481af06a89568f8190a20588d4",
+    "scripts/m9_study.py": "923dd2e5dbc759546ef2d5521f4fdb30997cc5ec71ebf01a15946a5265c5c8ce"
+  },
+  "reused": 3,
+  "rng": 20261228,
+  "schema": 1,
+  "scope": "reviewed_pool_replay",
+  "scoring": {
+    "scripts/m9_check.py": "2d7d1a077aa40ca191b2b6eb5dc04d5780eed0976a405ca79fb05b20f268d687",
+    "scripts/m9_report.py": "94bada8b60bbd09d0b0eade20dedcfe8bdb5e1fc2798ccf7fa8327711f2627db"
+  },
+  "seeds": [
+    17,
+    43,
+    89,
+    131,
+    197
+  ],
+  "supplementary": {
+    "basis": {
+      "g": 51,
+      "ml": 11,
+      "serving": 7
+    },
+    "candidates": 267,
+    "exclusions": {
+      "basis": 1,
+      "blur": 9,
+      "crop": 150,
+      "foreign": 9,
+      "layout": 3,
+      "missing": 11,
+      "multiple": 15
+    },
+    "human_verified": false,
+    "included": 69,
+    "positions": 267,
+    "reference": "14cd3a9f6ca33e4541300dcfcbbfa31b0043fea26d5df433dcc669da361a7763",
+    "repeat": 20,
+    "screening": "eacf2e2a6822b83f0fa169f90108b34356854c9b6a315536389768ca2798838c"
+  },
+  "workers": "f8e668a43cf4c10d92c4a19a88dd7e083664fcf0"
+}

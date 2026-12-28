@@ -93,6 +93,7 @@ def offline(browser, width, path, errors):
     )
     page.goto(path.resolve().as_uri())
     page.get_by_text("预定主对照", exact=True).wait_for()
+    page.get_by_text("补充核验 · AI 目视参考", exact=True).wait_for()
     check_width(page)
     assert page.locator(".scroller").evaluate_all(
         "nodes => nodes.every(n => n.scrollWidth <= n.clientWidth+1)"

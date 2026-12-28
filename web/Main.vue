@@ -14,7 +14,10 @@ import RowEvidence from './RowEvidence.vue'
 import ResolutionPanel from './ResolutionPanel.vue'
 import Verification from './Verification.vue'
 import Attribution from './Attribution.vue'
+import {supplementFor} from './attribution.mjs'
 const study=Object.values(import.meta.glob('../evidence/m9/summary.json',{eager:true,import:'default'}))[0]
+const supplementPacket=Object.values(import.meta.glob('../evidence/m9/supplement.json',{eager:true,import:'default'}))[0]
+const supplement=computed(()=>study&&supplementFor(study,supplementPacket))
 import {ChartSpline} from 'lucide-vue-next'
 import ReportDialog from './ReportDialog.vue'
 import {labels,kinds,explainRow,fieldForBox,reasons,preview,latestFor} from './decisions.mjs'
@@ -383,7 +386,7 @@ onUnmounted(()=>{if(localURL)URL.revokeObjectURL(localURL);clearInterval(refresh
     <button :aria-pressed="page==='revision'" @click="go('revision')">M8　解析与工时</button>
     <button :aria-pressed="page==='attribution'" @click="go('attribution')">M9　选样归因</button>
   </div>
-  <Attribution v-if="page==='attribution'&&status.optimization&&study" :record="study"/>
+  <Attribution v-if="page==='attribution'&&status.optimization&&study" :record="study" :supplement="supplement"/>
   <Verification v-if="page==='revision'&&status.optimization"/>
   <Ledger v-if="page==='ledger'&&status.ledger_available"/>
   <Iteration v-if="page==='iterations'" @back="go('queue')" @changed="refreshStatus()" @models="go('models')"/>

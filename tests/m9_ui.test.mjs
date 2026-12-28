@@ -50,3 +50,18 @@ test('a wrong split, parser, missing seed or swapped primary cannot be displayed
     assert.throws(()=>validateStudy({...data,...bad}))
   }
 })
+
+test('an AI-read supplementary check stays separate from the human-reviewed study',async()=>{
+  const {supplementFor}=await import('../web/attribution.mjs')
+  const main={plan:'test'}
+  const m={R0:{f1:0.8},R3A:{f1:0.8},R3B:{f1:0.81},R3C:{f1:0.82}}
+  const summary={full:{metrics:m,'C-A':{mean_pp:2,ci95:[-0.5,4]}},baseline:{metrics:m,'C-A':{mean_pp:2,ci95:[-1,3]}}}
+  const data={scope:'unused_public_ai_reading',human_verified:false,plan:'test',included:69,
+              positions:267,candidates:267,repeat:20,records:{private:'never embedded'}}
+  const display=supplementFor(main,{data,summary})
+  assert.equal(display.included,69)
+  assert.ok(!JSON.stringify(display).includes('private'))
+  assert.equal(supplementFor(main,undefined),null)
+  for(const diff of [{plan:'other'},{included:0},{human_verified:true},{scope:'held'}])
+    assert.throws(()=>supplementFor(main,{data:{...data,...diff},summary}))
+})

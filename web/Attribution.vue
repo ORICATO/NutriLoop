@@ -3,7 +3,7 @@ import {computed,ref} from 'vue'
 import {ArrowRight,Download,RotateCcw} from 'lucide-vue-next'
 import {asPP,explain,isPrimary,validateStudy} from './attribution.mjs'
 
-const props=defineProps({record:{type:Object,required:true}})
+const props=defineProps({record:{type:Object,required:true},supplement:Object})
 const split=ref('held'), parser=ref('full'), round=ref('R3'), arm=ref('C')
 const data=ref(null), error=ref('')
 try{ data.value=validateStudy(props.record) }catch(e){ error.value=e.message }
@@ -116,6 +116,25 @@ function download(){
         <p>C 组每轮保留 4 个随机名额。仅参考值错误，以及换成人工框和原文仍未解决的配行问题，不提高训练优先级。</p>
       </article>
     </div>
+    <article v-if="supplement" class="panel extra9">
+      <div class="titleRow">
+        <h2>另看 {{supplement.included}} 款未入组的公开商品</h2>
+        <span>补充核验 · AI 目视参考</span>
+      </div>
+      <p>按预定顺序查看 {{supplement.positions}} 款，符合条件的 {{supplement.included}} 款没有用于本项目训练。数字与公开 OCR 不完全一致的 {{supplement.repeat}} 款再次目视核对，尚无独立人工复核。这批商品与旧数据来自同一图库，不能代表真实用户反馈。</p>
+      <div class="extraRows">
+        <section v-for="(label,k) in {full:'完整解析',baseline:'原解析'}" :key="k">
+          <strong>{{label}} · 等曝光 R3</strong>
+          <div class="extraF1">
+            <div v-for="group in ['R0','R3A','R3B','R3C']" :key="group">
+              <small>{{group==='R0'?'起点':group.slice(-1)+' 组'}}</small>
+              <b>{{pct(supplement.summary[k].metrics[group].f1)}}</b>
+            </div>
+          </div>
+          <p>C 减 A 为 {{asPP(supplement.summary[k]['C-A'].mean_pp)}} 个百分点，商品配对 95% 区间为 {{ci(supplement.summary[k]['C-A'].ci95)}} 个百分点。</p>
+        </section>
+      </div>
+    </article>
     <footer>主对照固定为内部留出、完整解析、R3 等曝光的 C 减 A。其余结果只作诊断。按商品配对重抽 10,000 次，模型共 {{data.models}} 套，其中复用 {{data.reused}} 套。未据此切换部署。</footer>
   </template>
 </section>
@@ -153,6 +172,13 @@ function download(){
 .study9 tr.active{background:var(--mint)}.lower{margin-top:16px}.cause.totals{margin:16px 0 7px;background:#eef5f0;padding:10px;border-radius:8px;font-weight:650}
 .cause{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;padding:6px 10px;font-size:13px;border-bottom:1px solid #ebf0ee}
 .cause span:not(:first-child){text-align:right}
+.extra9{margin-top:16px}.extra9 .titleRow span{font-size:13px;padding:4px 10px;color:#80410a;background:#fcf1da;border-radius:6px}
+.extraRows{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}
+.extraRows section{padding:15px;border-radius:10px;background:#f4f8f6}
+.extraF1{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px}
+.extraF1 b,.extraF1 small{display:block}.extraF1 small{color:var(--muted)}
+@media(max-width:780px){.extraRows{grid-template-columns:1fr}.extraRows section{padding:12px}.extraF1{font-size:14px}}
+@media(max-width:370px){.extraF1{font-size:12px}}
 @media(max-width:730px){
   .stageTable table,.stageTable tbody{display:block}
   .stageTable thead{display:none}

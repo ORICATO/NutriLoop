@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
 import {build} from 'vite'
 import vue from '@vitejs/plugin-vue'
-import {validateStudy} from '../web/attribution.mjs'
+import {supplementFor,validateStudy} from '../web/attribution.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const preview=process.argv[2]==='--preview'
@@ -15,6 +15,9 @@ for(const file of ['records.json','summary.json']){
   if(hashes[file]!==digest)throw Error('离线汇总与已核查记录不一致')
 }
 const data=validateStudy(JSON.parse(await readFile(resolve(base,'summary.json'),'utf8')))
+const packet=JSON.parse(await readFile(resolve(base,'supplement.json'),'utf8'))
+if(packet.main_sha256!==hashes['records.json'])throw Error('补充评估与主实验没有配对')
+const supplement=supplementFor(data,packet)
 if(preview?data.plan!=='LOCAL_VISUAL_TEST_ONLY':!/^[a-f0-9]{64}$/.test(data.plan)){
   throw Error('测试页面与实际实验结果必须分开')
 }
@@ -30,7 +33,7 @@ if(output.length!==2||!script||!style||/<\/script/i.test(script)||/<\/style|url\
   throw Error('离线页不能依赖外部资源')
 }
 const codeHash=createHash('sha256').update(script).digest('base64')
-const json=JSON.stringify(data).replaceAll('<','\\u003c')
+const json=JSON.stringify({record:data,supplement}).replaceAll('<','\\u003c')
 const mark=preview?'仅测试界面 · 合成数据，不是实验成绩':'M9　/　等预算选样实验'
 const html=`<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">

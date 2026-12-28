@@ -250,9 +250,9 @@ def verify_records(body):
     require(len(models) == 65, "模型重复或缺失")
 
 
-def _indices(seed, size):
+def _indices(seed, size, count=NBOOT):
     rng = random.Random(seed)
-    return [rng.choices(range(size), k=size) for _ in range(NBOOT)]
+    return [rng.choices(range(size), k=size) for _ in range(count)]
 
 
 def _summary(records, split, parser, draws, seed_draws):
@@ -336,6 +336,119 @@ def summarize(body):
     )
 
 
+def verify_extra(main, body):
+    n = body["included"]
+    seen = body["positions"]
+    excluded = body["exclusions"]
+    require(
+        body["schema"] == 1
+        and body["scope"] == "unused_public_ai_reading"
+        and body["human_verified"] is False
+        and re.fullmatch("[0-9a-f]{64}", body["reference"])
+        and body["plan"] == main["plan"]
+        and all(
+            type(v) is int and v >= 0
+            for v in (
+                n,
+                seen,
+                body["candidates"],
+                body["repeat"],
+                *excluded.values(),
+                *body["basis"].values(),
+            )
+        )
+        and 0 < n <= 80
+        and n <= seen <= body["candidates"] == 267
+        and (n == 80 or seen == body["candidates"])
+        and 0 <= body["repeat"] <= n
+        and n + sum(excluded.values()) == seen
+        and set(excluded)
+        <= {"crop", "multiple", "missing", "foreign", "blur", "private", "basis", "layout"}
+        and set(body["basis"]) == {"g", "ml", "serving"}
+        and sum(body["basis"].values()) == n
+        and set(body["records"]) == {"R0", "R3A", "R3B", "R3C"},
+        "未入组商品核验的范围、来源或分母异常",
+    )
+    for group, records in body["records"].items():
+        require(set(records) == set(map(str, SEEDS)), "补充评估缺少种子")
+        for seed, item in records.items():
+            require(
+                item["model"] == main["records"][group][seed]["model"]
+                and re.fullmatch("[0-9a-f]{64}", item["predictions"])
+                and set(item["outcomes"]) == set(PARSERS),
+                "补充评估必须使用相同的完整模型对",
+            )
+            for values in item["outcomes"].values():
+                require(len(values) == n, "补充样本数不一致")
+                aggregate(values)
+
+
+def extra_summary(main, body, *, draw_count=NBOOT):
+    verify_extra(main, body)
+    draws = _indices(RNG, body["included"], draw_count)
+    seeds = _indices(RNG + 1, len(SEEDS), draw_count)
+    sets = {}
+    for mode in PARSERS:
+        groups = {
+            k: [v[str(s)]["outcomes"][mode] for s in SEEDS] for k, v in body["records"].items()
+        }
+        series = {k: resample(trials, draws) for k, trials in groups.items()}
+        metrics = {}
+        for k, values in groups.items():
+            rows = [aggregate(t) for t in values]
+            metrics[k] = {
+                f: mean(r[f] for r in rows)
+                for f in ("f1", "coverage", "nrv", "nrv_wrong", "tables", "tp", "fp", "fn")
+            }
+            metrics[k]["errors"] = dict(sum((Counter(r["errors"]) for r in rows), Counter()))
+        paired = {}
+        for pair, first, last in (
+            ("C-A", "R3A", "R3C"),
+            ("B-A", "R3A", "R3B"),
+            ("C-B", "R3B", "R3C"),
+            ("A-R0", "R0", "R3A"),
+            ("B-R0", "R0", "R3B"),
+            ("C-R0", "R0", "R3C"),
+        ):
+            paired[pair] = contrast(series[first], series[last], seeds)
+        sets[mode] = dict(
+            metrics=metrics, changes=transitions(groups["R3A"], groups["R3C"]), **paired
+        )
+    return sets
+
+
+def verify_commitment(receipt, main, supplement=None, *, root=ROOT):
+    """Check result identity against the pre-assessment commit in this checkout."""
+    for key in ("plan", "primary", "products", "seeds", "protocol", "scoring"):
+        require(main[key] == receipt[key], "实验方案或计分程序版本不同")
+    files = {**receipt["protocol"], **receipt["scoring"], **receipt.get("extra_code", {})}
+    for name, expected in files.items():
+        path = root / name
+        require(
+            path.resolve().is_relative_to(root.resolve())
+            and path.is_file()
+            and sha(path) == expected,
+            "预登记程序或方案变化 " + name,
+        )
+    if supplement is not None:
+        for k in ("reference", "included", "positions", "repeat", "human_verified", "exclusions"):
+            require(supplement[k] == receipt["supplementary"][k], "补充核验参考或分母变化")
+
+
+def check_extra(folder=OUT):
+    packet = json.loads((folder / "supplement.json").read_bytes())
+    main = json.loads((folder / "records.json").read_bytes())
+    require(sha(folder / "records.json") == packet["main_sha256"], "主实验文件与补充评估不匹配")
+    data = packet["data"]
+    if (folder / "protocol.json").exists():
+        verify_commitment(json.loads((folder / "protocol.json").read_bytes()), main, data)
+    payload = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    require(hashlib.sha256(payload).hexdigest() == packet["data_sha256"], "补充核验内容变化")
+    derived = extra_summary(main, data)
+    require(packet["summary"] == derived, "补充核验的原始计数与结论不一致")
+    return packet
+
+
 def check(folder=OUT):
     def load(filename):
         return json.loads((folder / filename).read_text(encoding="utf-8"))
@@ -345,13 +458,26 @@ def check(folder=OUT):
     for file, key in files.items():
         require(sha(folder / file) == key, "文件摘要不一致 " + file)
     raw = load("records.json")
+    if (folder / "protocol.json").exists():
+        verify_commitment(load("protocol.json"), raw)
     result = summarize(raw)
     require(result == load("summary.json"), "分数、区间或结论与逐商品记录不符")
     return result
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--require-extra", action="store_true")
+    args = parser.parse_args()
+    require((OUT / "protocol.json").is_file(), "缺少评估前固定的 protocol.json")
+    require((OUT / "files.json").is_file(), "尚无完整成绩。不能用部分训练记录推断结果。")
     result = check()
     print("65 套记录核验完成。内部留出 24 款，开发验证 30 款。")
     print("主对照 C 减 A（百分点）", json.dumps(result["result"], ensure_ascii=False))
+    if args.require_extra or (OUT / "supplement.json").exists():
+        extra = check_extra()
+        print("另有", extra["data"]["included"], "款未入组公开商品。AI 目视参考未经人工复核。")
+        print("补充核验 C 减 A（百分点）", json.dumps(extra["summary"]["full"]["C-A"]))
     print("仅复算匿名计数，没有加载模型或读取原锁定测试资料。")
